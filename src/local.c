@@ -40,15 +40,10 @@ static void set_problem(LocalDialog *local, const char *text)
 /* The words of a command line after the first, for the entry. */
 static void set_command(LocalDialog *local, char *const *argv)
 {
-	GString *arguments = g_string_new(NULL);
-	for (char *const *word = argv + 1; *word; word++) {
-		g_autofree char *quoted = strpbrk(*word, " \t\"'\\") || !**word ? g_shell_quote(*word) : g_strdup(*word);
-		g_string_append_printf(arguments, "%s%s", arguments->len ? " " : "", quoted);
-	}
+	g_autofree char *arguments = command_text((const char *const *)argv + 1);
 	g_free(local->command);
 	local->command = g_strdup(argv[0]);
-	gtk_entry_set_text(GTK_ENTRY(local->arguments), arguments->str);
-	g_string_free(arguments, TRUE);
+	gtk_entry_set_text(GTK_ENTRY(local->arguments), arguments);
 }
 
 /* Without the %f, %U... that a menu fills in. */
@@ -181,8 +176,10 @@ static void on_file_set(GtkFileChooserButton *button, gpointer data)
 	gtk_entry_set_text(GTK_ENTRY(local->arguments), "");
 	gtk_entry_set_text(GTK_ENTRY(local->icon), "");
 	gtk_label_set_text(GTK_LABEL(local->about), path ? path : "");
-	if (!path)
+	if (!path) {
+		set_problem(local, NULL);
 		return;
+	}
 	if (g_str_has_suffix(path, ".desktop") || g_str_has_suffix(path, ".ini")) {
 		read_descriptor(local, path);
 	} else if (strstr(path, ".pkg.tar")) {
@@ -366,7 +363,7 @@ void local_show_dialog(GtkWindow *parent, Catalog *catalog, LocalDone done, gpoi
 		gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(local->group), group->id, group->name);
 	}
 	gtk_combo_box_set_active_id(GTK_COMBO_BOX(local->group), "tools");
-	add_row(grid, row++, _("_Category:"), local->group);
+	add_row(grid, row++, _("Ca_tegory:"), local->group);
 	local->kind = gtk_combo_box_text_new();
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->kind), _("X11 (both sessions)"));
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->kind), _("Wayland (wlmaker)"));

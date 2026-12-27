@@ -37,30 +37,51 @@ static gboolean save(GKeyFile *file, const char *path, GError **error)
 	return g_file_set_contents(path, contents, (gssize)length, error);
 }
 
-GHashTable *store_load_favorites(void)
+/* contents NULL: there is no such file yet. */
+static gboolean read_text(const char *path, char **contents, GError **error)
 {
-	GHashTable *favorites = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+	GError *failure = NULL;
+	if (g_file_get_contents(path, contents, NULL, &failure))
+		return TRUE;
+	if (!g_error_matches(failure, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
+		g_propagate_error(error, failure);
+		return FALSE;
+	}
+	g_error_free(failure);
+	return TRUE;
+}
+
+GHashTable *store_load_favorites(GError **error)
+{
 	g_autofree char *path = config_path("dockapp-favorites");
 	g_autofree char *contents = NULL;
-	if (g_file_get_contents(path, &contents, NULL, NULL)) {
-		g_auto(GStrv) ids = g_strsplit(contents, "\n", -1);
-		for (char **id = ids; *id; id++)
-			if (**id)
-				g_hash_table_add(favorites, g_strdup(*id));
-	}
+	if (!read_text(path, &contents, error))
+		return NULL;
+	GHashTable *favorites = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+	g_auto(GStrv) ids = g_strsplit(contents ?: "", "\n", -1);
+	for (char **id = ids; *id; id++)
+		if (**id)
+			g_hash_table_add(favorites, g_strdup(*id));
 	return favorites;
 }
 
-gboolean store_save_favorites(GHashTable *favorites, GError **error)
+gboolean store_set_favorite(const char *id, gboolean favorite, GError **error)
 {
 	g_autofree char *path = config_path("dockapp-favorites");
 	g_autofree char *directory = g_path_get_dirname(path);
+	g_autoptr(GHashTable) favorites = store_load_favorites(error);
+	if (!favorites)
+		return FALSE;
+	if (favorite)
+		g_hash_table_add(favorites, g_strdup(id));
+	else
+		g_hash_table_remove(favorites, id);
 	g_autoptr(GString) contents = g_string_new(NULL);
 	GHashTableIter iter;
-	gpointer id;
+	gpointer other;
 	g_hash_table_iter_init(&iter, favorites);
-	while (g_hash_table_iter_next(&iter, &id, NULL))
-		g_string_append_printf(contents, "%s\n", (char *)id);
+	while (g_hash_table_iter_next(&iter, &other, NULL))
+		g_string_append_printf(contents, "%s\n", (char *)other);
 	g_mkdir_with_parents(directory, 0700);
 	return g_file_set_contents(path, contents->str, (gssize)contents->len, error);
 }
@@ -69,14 +90,8 @@ gboolean store_keep_autostart(const char *tile, GError **error)
 {
 	g_autofree char *path = config_path("dockapps-autolaunch");
 	g_autofree char *contents = NULL;
-	GError *failure = NULL;
-	if (!g_file_get_contents(path, &contents, NULL, &failure)) {
-		if (!g_error_matches(failure, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
-			g_propagate_error(error, failure);
-			return FALSE;
-		}
-		g_error_free(failure);
-	}
+	if (!read_text(path, &contents, error))
+		return FALSE;
 	g_auto(GStrv) tiles = g_strsplit(contents ?: "", "\n", -1);
 	if (g_strv_contains((const char *const *)tiles, tile))
 		return TRUE;

@@ -193,11 +193,10 @@ static void test_broken_user_file(void)
 
 static void test_favorites(void)
 {
-	g_autoptr(GHashTable) favorites = store_load_favorites();
+	g_autoptr(GHashTable) favorites = store_load_favorites(NULL);
 	g_assert_cmpuint(g_hash_table_size(favorites), ==, 0);
-	g_hash_table_add(favorites, g_strdup("wmcube"));
-	g_assert_true(store_save_favorites(favorites, NULL));
-	g_autoptr(GHashTable) again = store_load_favorites();
+	g_assert_true(store_set_favorite("wmcube", TRUE, NULL));
+	g_autoptr(GHashTable) again = store_load_favorites(NULL);
 	g_assert_true(g_hash_table_contains(again, "wmcube"));
 	g_assert_cmpuint(g_hash_table_size(again), ==, 1);
 }

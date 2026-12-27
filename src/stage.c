@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <glib-unix.h>
+#include <linux/input-event-codes.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -14,8 +15,11 @@
 
 /* Room a native dockapp gets inside the tile's bevel, as on wlmaker. */
 #define DOCKAPP_SIZE (TILE_SIZE - 6)
-/* Frames a second a dockapp is asked for at most. */
+/* Between the frames a dockapp is asked for, at least. */
 #define FRAME_MS 40
+/* What the stage takes from a client: more than any dockapp needs. */
+#define MAX_SURFACES 64
+#define MAX_BUFFER_SIZE 1024
 
 typedef enum { ROLE_NONE, ROLE_ICON, ROLE_TOPLEVEL, ROLE_POPUP } Role;
 
@@ -31,6 +35,7 @@ typedef struct {
 	struct wl_resource *pending_buffer;
 	struct wl_listener pending_buffer_destroyed;
 	gboolean pending_attach;
+	struct wl_list pending_callbacks;
 	struct wl_list frame_callbacks;
 
 	cairo_surface_t *image; /* what the client drew last, or NULL */
@@ -58,7 +63,7 @@ struct _Stage {
 	struct wl_list observers; /* Observer */
 	Surface *pointed;
 	double pointer_x, pointer_y;
-	guint buttons;
+	guint buttons; /* held: a bit for each, from BTN_LEFT */
 	void (*changed)(gpointer);
 	gpointer data;
 };
@@ -74,6 +79,15 @@ static void destroy_resource(struct wl_client *client, struct wl_resource *resou
 }
 
 /* Frames */
+
+static gboolean waits_for_frame(const Stage *stage)
+{
+	Surface *surface;
+	wl_list_for_each(surface, &stage->surfaces, link)
+		if (!wl_list_empty(&surface->frame_callbacks))
+			return TRUE;
+	return FALSE;
+}
 
 static gboolean send_frames(gpointer data)
 {
@@ -135,7 +149,7 @@ static void surface_frame(struct wl_client *client, struct wl_resource *resource
 		return;
 	}
 	wl_resource_set_implementation(callback, NULL, NULL, callback_unlink);
-	wl_list_insert(surface->frame_callbacks.prev, wl_resource_get_link(callback));
+	wl_list_insert(surface->pending_callbacks.prev, wl_resource_get_link(callback));
 }
 
 static void surface_set_region(struct wl_client *client, struct wl_resource *resource,
@@ -171,8 +185,10 @@ static void take_buffer(Surface *surface)
 	struct wl_shm_buffer *shm = wl_shm_buffer_get(surface->pending_buffer);
 	int width = shm ? wl_shm_buffer_get_width(shm) : 0;
 	int height = shm ? wl_shm_buffer_get_height(shm) : 0;
+	int stride = shm ? wl_shm_buffer_get_stride(shm) : 0;
 	guint32 format = shm ? wl_shm_buffer_get_format(shm) : 0;
-	if (!shm || width > 4096 || height > 4096 ||
+	/* libwayland leaves a stride shorter than a row to the compositor. */
+	if (!shm || width > MAX_BUFFER_SIZE || height > MAX_BUFFER_SIZE || stride < width * 4 ||
 	    (format != WL_SHM_FORMAT_ARGB8888 && format != WL_SHM_FORMAT_XRGB8888)) {
 		wl_buffer_send_release(surface->pending_buffer);
 		return;
@@ -188,7 +204,6 @@ static void take_buffer(Surface *surface)
 	cairo_surface_flush(surface->image);
 	guchar *to = cairo_image_surface_get_data(surface->image);
 	int to_stride = cairo_image_surface_get_stride(surface->image);
-	int stride = wl_shm_buffer_get_stride(shm);
 	wl_shm_buffer_begin_access(shm);
 	const guchar *from = wl_shm_buffer_get_data(shm);
 	for (int row = 0; row < height; row++)
@@ -202,6 +217,7 @@ static void surface_commit(struct wl_client *client, struct wl_resource *resourc
 {
 	Surface *surface = wl_resource_get_user_data(resource);
 	Stage *stage = surface->stage;
+	gboolean changed = !wl_list_empty(&surface->pending_callbacks);
 
 	if (surface->pending_attach) {
 		if (surface->pending_buffer)
@@ -210,13 +226,14 @@ static void surface_commit(struct wl_client *client, struct wl_resource *resourc
 			g_clear_pointer(&surface->image, cairo_surface_destroy);
 		set_pending_buffer(surface, NULL);
 		surface->pending_attach = FALSE;
-		if (surface->role != ROLE_NONE)
-			stage->changed(stage->data);
+		changed |= surface->role != ROLE_NONE;
 	}
+	wl_list_insert_list(surface->frame_callbacks.prev, &surface->pending_callbacks);
+	wl_list_init(&surface->pending_callbacks);
 	if (surface->role_resource && !surface->configured)
 		configure(surface);
-	if (!wl_list_empty(&surface->frame_callbacks) && !stage->frame_source)
-		stage->frame_source = g_timeout_add(FRAME_MS, send_frames, stage);
+	if (changed)
+		stage->changed(stage->data);
 }
 
 static void surface_damage_buffer(struct wl_client *client, struct wl_resource *resource, int32_t x,
@@ -242,13 +259,19 @@ static const struct wl_surface_interface surface_implementation = {
 	.offset = surface_offset,
 };
 
+static void destroy_callbacks(struct wl_list *callbacks)
+{
+	struct wl_resource *callback, *next;
+	wl_resource_for_each_safe(callback, next, callbacks)
+		wl_resource_destroy(callback);
+}
+
 static void surface_destroyed(struct wl_resource *resource)
 {
 	Surface *surface = wl_resource_get_user_data(resource);
 	Stage *stage = surface->stage;
-	struct wl_resource *callback, *next;
-	wl_resource_for_each_safe(callback, next, &surface->frame_callbacks)
-		wl_resource_destroy(callback);
+	destroy_callbacks(&surface->pending_callbacks);
+	destroy_callbacks(&surface->frame_callbacks);
 	set_pending_buffer(surface, NULL);
 	/* The role objects may outlive the surface when a client dies. */
 	if (surface->role_resource)
@@ -287,6 +310,10 @@ static const struct wl_region_interface region_implementation = {
 static void compositor_create_surface(struct wl_client *client, struct wl_resource *resource, uint32_t id)
 {
 	Stage *stage = wl_resource_get_user_data(resource);
+	if (wl_list_length(&stage->surfaces) >= MAX_SURFACES) {
+		wl_client_post_no_memory(client);
+		return;
+	}
 	struct wl_resource *created =
 		wl_resource_create(client, &wl_surface_interface, wl_resource_get_version(resource), id);
 	if (!created) {
@@ -297,6 +324,7 @@ static void compositor_create_surface(struct wl_client *client, struct wl_resour
 	surface->stage = stage;
 	surface->resource = created;
 	surface->pending_buffer_destroyed.notify = on_pending_buffer_destroyed;
+	wl_list_init(&surface->pending_callbacks);
 	wl_list_init(&surface->frame_callbacks);
 	wl_list_insert(stage->surfaces.prev, &surface->link);
 	wl_resource_set_implementation(created, &surface_implementation, surface, surface_destroyed);
@@ -327,6 +355,16 @@ static void role_destroyed(struct wl_resource *resource)
 	surface->role = ROLE_NONE;
 	surface->configured = FALSE;
 	surface->stage->changed(surface->stage->data);
+}
+
+/* A surface has one role object at a time; the client that asks for another
+ * has a protocol error, and ends. */
+static gboolean can_construct(const Surface *surface, struct wl_resource *xdg_surface)
+{
+	if (!surface || !surface->role_resource)
+		return TRUE;
+	wl_resource_post_error(xdg_surface, XDG_SURFACE_ERROR_ALREADY_CONSTRUCTED, "the surface has a role");
+	return FALSE;
 }
 
 static void give_role(Surface *surface, Role role, struct wl_resource *resource)
@@ -406,6 +444,8 @@ static void xdg_surface_get_toplevel_request(struct wl_client *client, struct wl
 					     uint32_t id)
 {
 	Surface *surface = wl_resource_get_user_data(resource);
+	if (!can_construct(surface, resource))
+		return;
 	struct wl_resource *toplevel =
 		wl_resource_create(client, &xdg_toplevel_interface, wl_resource_get_version(resource), id);
 	if (!toplevel) {
@@ -421,6 +461,8 @@ static void xdg_surface_get_popup_request(struct wl_client *client, struct wl_re
 					  struct wl_resource *parent, struct wl_resource *positioner_resource)
 {
 	Surface *surface = wl_resource_get_user_data(resource);
+	if (!can_construct(surface, resource))
+		return;
 	struct wl_resource *popup =
 		wl_resource_create(client, &xdg_popup_interface, wl_resource_get_version(resource), id);
 	if (!popup) {
@@ -433,10 +475,10 @@ static void xdg_surface_get_popup_request(struct wl_client *client, struct wl_re
 		return;
 	const Positioner *positioner = wl_resource_get_user_data(positioner_resource);
 	int from_x = above ? above->x : 0, from_y = above ? above->y : 0;
-	int x = from_x + positioner->anchor_x + positioner->offset_x;
-	int y = from_y + positioner->anchor_y + positioner->anchor_height + positioner->offset_y;
-	surface->x = CLAMP(x, 0, MAX(0, STAGE_SIZE - positioner->width));
-	surface->y = CLAMP(y, 0, MAX(0, STAGE_SIZE - positioner->height));
+	gint64 x = (gint64)from_x + positioner->anchor_x + positioner->offset_x;
+	gint64 y = (gint64)from_y + positioner->anchor_y + positioner->anchor_height + positioner->offset_y;
+	surface->x = (int)CLAMP(x, 0, MAX(0, STAGE_SIZE - positioner->width));
+	surface->y = (int)CLAMP(y, 0, MAX(0, STAGE_SIZE - positioner->height));
 	give_role(surface, ROLE_POPUP, popup);
 	xdg_popup_send_configure(popup, surface->x - from_x, surface->y - from_y, positioner->width,
 				 positioner->height);
@@ -451,8 +493,18 @@ static void ack_configure(struct wl_client *client, struct wl_resource *resource
 {
 }
 
+static void xdg_surface_destroy_request(struct wl_client *client, struct wl_resource *resource)
+{
+	const Surface *surface = wl_resource_get_user_data(resource);
+	if (surface && surface->role_resource)
+		wl_resource_post_error(resource, XDG_SURFACE_ERROR_DEFUNCT_ROLE_OBJECT,
+				       "destroyed before its role object");
+	else
+		wl_resource_destroy(resource);
+}
+
 static const struct xdg_surface_interface xdg_surface_implementation = {
-	.destroy = destroy_resource,
+	.destroy = xdg_surface_destroy_request,
 	.get_toplevel = xdg_surface_get_toplevel_request,
 	.get_popup = xdg_surface_get_popup_request,
 	.set_window_geometry = xdg_surface_set_geometry,
@@ -470,6 +522,10 @@ static void positioner_set_size(struct wl_client *client, struct wl_resource *re
 				int32_t height)
 {
 	Positioner *positioner = wl_resource_get_user_data(resource);
+	if (width <= 0 || height <= 0) {
+		wl_resource_post_error(resource, XDG_POSITIONER_ERROR_INVALID_INPUT, "an empty size");
+		return;
+	}
 	positioner->width = width;
 	positioner->height = height;
 }
@@ -537,6 +593,10 @@ static void wm_base_get_xdg_surface(struct wl_client *client, struct wl_resource
 				    struct wl_resource *surface_resource)
 {
 	Surface *surface = wl_resource_get_user_data(surface_resource);
+	if (surface->xdg_surface || surface->role_resource) {
+		wl_resource_post_error(resource, XDG_WM_BASE_ERROR_ROLE, "the surface has a role");
+		return;
+	}
 	struct wl_resource *xdg_surface =
 		wl_resource_create(client, &xdg_surface_interface, wl_resource_get_version(resource), id);
 	if (!xdg_surface) {
@@ -570,6 +630,11 @@ static void icon_manager_get_icon(struct wl_client *client, struct wl_resource *
 				  struct wl_resource *toplevel, struct wl_resource *surface_resource)
 {
 	Surface *surface = wl_resource_get_user_data(surface_resource);
+	if (surface->xdg_surface || surface->role_resource) {
+		/* The protocol has no error of its own. */
+		wl_client_post_implementation_error(client, "the icon's surface has a role");
+		return;
+	}
 	struct wl_resource *icon = wl_resource_create(client, &zwlmaker_toplevel_icon_v1_interface, 1, id);
 	if (!icon) {
 		wl_client_post_no_memory(client);
@@ -818,7 +883,9 @@ void stage_pointer_motion(Stage *stage, double x, double y)
 
 void stage_pointer_leave(Stage *stage)
 {
-	stage->buttons = 0;
+	/* A drag goes on outside; the release tells where it ended. */
+	if (stage->buttons)
+		return;
 	set_pointed(stage, NULL);
 	wl_display_flush_clients(stage->display);
 }
@@ -828,10 +895,8 @@ void stage_pointer_button(Stage *stage, guint32 button, gboolean pressed)
 	struct wl_resource *pointer;
 	if (!stage->pointed)
 		return;
-	if (pressed)
-		stage->buttons++;
-	else if (stage->buttons)
-		stage->buttons--;
+	guint bit = 1u << (button - BTN_LEFT);
+	stage->buttons = pressed ? stage->buttons | bit : stage->buttons & ~bit;
 	guint32 serial = wl_display_next_serial(stage->display);
 	FOR_EACH_POINTER(stage, stage->pointed, pointer) {
 		wl_pointer_send_button(pointer, serial, now_ms(), button,
@@ -915,8 +980,10 @@ Stage *stage_new(const char *socket_path, void (*changed)(gpointer), gpointer da
 	wl_global_create(stage->display, &zwlmaker_icon_manager_v1_interface, 1, stage, bind_icon_manager);
 	wl_global_create(stage->display, &ext_input_observation_manager_v1_interface, 1, stage,
 			 bind_observation);
-	stage->event_source = g_unix_fd_add(wl_event_loop_get_fd(wl_display_get_event_loop(stage->display)),
-					    G_IO_IN, on_event, stage);
+	/* After GTK's own work: a client that floods it does not stop the window. */
+	stage->event_source = g_unix_fd_add_full(G_PRIORITY_DEFAULT_IDLE,
+						 wl_event_loop_get_fd(wl_display_get_event_loop(stage->display)),
+						 G_IO_IN, on_event, stage, NULL);
 	return stage;
 }
 
@@ -943,6 +1010,12 @@ gboolean stage_has_content(Stage *stage)
 		if (is_shown(surface))
 			return TRUE;
 	return FALSE;
+}
+
+void stage_drawn(Stage *stage)
+{
+	if (!stage->frame_source && waits_for_frame(stage))
+		stage->frame_source = g_timeout_add(FRAME_MS, send_frames, stage);
 }
 
 void stage_draw(Stage *stage, cairo_t *cr)

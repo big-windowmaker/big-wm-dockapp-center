@@ -41,7 +41,7 @@ PreviewState preview_get_state(Preview *preview);
 /* Why it failed: what the dockapp wrote last, or NULL. */
 const char *preview_get_message(Preview *preview);
 /* "instance.Class" of an X11 dockapp once its tile is up, or NULL. */
-const char *preview_get_wm_name(Preview *preview);
+const char *preview_get_wm_class(Preview *preview, const char **instance);
 /* It opened a window and no tile: a program, not a dockapp. */
 gboolean preview_is_ordinary(Preview *preview);
 /* NULL while nothing runs. */

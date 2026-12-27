@@ -10,9 +10,9 @@
  *
  *   tile <TAB> WM_CLASS instance <TAB> WM_CLASS class
  *   window <TAB> instance <TAB> class   an ordinary window, no tile so far
- *   exit <TAB> status
  *
- * Everything here dies with the sandbox's process namespace. */
+ * It ends with the dockapp, and everything here with it: the sandbox has a
+ * process namespace of its own. */
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -59,11 +59,22 @@ static pid_t start(char *const argv[], bool quiet)
 		int null = quiet ? open("/dev/null", O_WRONLY | O_CLOEXEC) : -1;
 		if (null >= 0)
 			dup2(null, STDERR_FILENO);
+		/* What goes to stdout is preview-init's to say. */
+		dup2(STDERR_FILENO, STDOUT_FILENO);
 		execvp(argv[0], argv);
 		fprintf(stderr, "%s: %s\n", argv[0], strerror(errno));
 		_exit(127);
 	}
 	return pid;
+}
+
+/* The files a demonstration's home starts with. */
+static void fill_home(void)
+{
+	if (access("/run/home", F_OK) != 0)
+		return;
+	pid_t pid = start((char *[]){"cp", "-rT", "--no-preserve=all", "/run/home", "/home/demo", NULL}, false);
+	waitpid(pid, NULL, 0);
 }
 
 /* Window manager */
@@ -77,15 +88,46 @@ static xcb_atom_t atom(const char *name)
 	return value;
 }
 
-static void report(const char *what, xcb_window_t window)
+/* The window whose WM_CLASS names the dockapp for the window managers: of GTK
+ * programs, the leader of the group and not the one with the tile. */
+static xcb_window_t leader_of(xcb_window_t window)
+{
+	enum { GROUP_HINT = 1 << 6 };
+	xcb_get_property_reply_t *reply = xcb_get_property_reply(
+		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_HINTS, XCB_ATOM_WM_HINTS, 0, 9), NULL);
+	xcb_window_t leader = window;
+	if (reply && xcb_get_property_value_length(reply) >= 9 * 4) {
+		const uint32_t *hints = xcb_get_property_value(reply);
+		if ((hints[0] & GROUP_HINT) && hints[8])
+			leader = hints[8];
+	}
+	free(reply);
+	return leader;
+}
+
+static xcb_get_property_reply_t *get_class(xcb_window_t window)
 {
 	xcb_get_property_reply_t *reply = xcb_get_property_reply(
 		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 0, 64), NULL);
+	if (reply && xcb_get_property_value_length(reply) > 0)
+		return reply;
+	free(reply);
+	return NULL;
+}
+
+static void report(const char *what, xcb_window_t window)
+{
+	xcb_get_property_reply_t *reply = get_class(leader_of(window));
+	if (!reply)
+		reply = get_class(window);
 	int length = reply ? xcb_get_property_value_length(reply) : 0;
 	char value[257] = "";
 	if (length > 0)
 		memcpy(value, xcb_get_property_value(reply), length < 256 ? length : 256);
 	free(reply);
+	for (char *c = value; *c; c++)
+		if (*c == '\t' || *c == '\n')
+			*c = ' ';
 	size_t instance = strlen(value);
 	const char *class = (int)instance + 1 < length ? value + instance + 1 : "";
 	printf("%s\t%s\t%s\n", what, value, class);
@@ -195,13 +237,13 @@ static pid_t start_x(void)
 	pid_t pid = start(argv, true);
 	close(ready[1]);
 	char reply[8];
-	if (read(ready[0], reply, sizeof reply) <= 0)
-		die("Xwayland");
+	bool started = read(ready[0], reply, sizeof reply) > 0;
 	close(ready[0]);
-
-	x = xcb_connect(":0", NULL);
-	if (xcb_connection_has_error(x))
-		die("X11");
+	x = started ? xcb_connect(":0", NULL) : NULL;
+	if (!x || xcb_connection_has_error(x)) {
+		fputs("preview-init: Xwayland did not start\n", stderr);
+		exit(1);
+	}
 	screen = xcb_setup_roots_iterator(xcb_get_setup(x)).data;
 	uint32_t mask = XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY;
 	xcb_change_window_attributes(x, screen->root, XCB_CW_EVENT_MASK, &mask);
@@ -342,6 +384,7 @@ int main(int argc, char **argv)
 	sigprocmask(SIG_BLOCK, &child, NULL);
 	int signals = signalfd(-1, &child, SFD_CLOEXEC | SFD_NONBLOCK);
 
+	fill_home();
 	pid_t server = x11 ? start_x() : 0;
 	start_demo(argv[2]);
 	if (x11) {
@@ -366,14 +409,9 @@ int main(int argc, char **argv)
 		while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
 			if (pid == server)
 				return 1;
-			if (pid == dockapp) {
-				int code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
-				/* wmeyes goes on in the background: its tile tells. */
-				if (code == 0 && x11)
-					continue;
-				printf("exit\t%d\n", code);
+			/* wmeyes goes on in the background: its tile tells. */
+			if (pid == dockapp && !(x11 && WIFEXITED(status) && WEXITSTATUS(status) == 0))
 				return 0;
-			}
 		}
 	}
 }

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "pictures.h"
 
-static GHashTable *cache; /* "ID SIZE SCALE": surface */
+static GHashTable *cache; /* "ID SIZE SCALE ICON": surface */
 
 static const char *directory(void)
 {
@@ -51,7 +51,7 @@ cairo_surface_t *pictures_get(const Dockapp *dockapp, int size, int scale)
 {
 	if (!cache)
 		cache = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, (GDestroyNotify)cairo_surface_destroy);
-	g_autofree char *key = g_strdup_printf("%s %d %d", dockapp->id, size, scale);
+	g_autofree char *key = g_strdup_printf("%s %d %d %s", dockapp->id, size, scale, dockapp->icon ?: "");
 	cairo_surface_t *surface = g_hash_table_lookup(cache, key);
 	if (surface)
 		return surface;

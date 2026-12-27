@@ -4,10 +4,12 @@
 #include <cairo-gobject.h>
 #include <glib/gi18n.h>
 #include <linux/input-event-codes.h>
+#include <string.h>
 
 #include "catalog.h"
 #include "details.h"
 #include "fetch.h"
+#include "files.h"
 #include "local.h"
 #include "packages.h"
 #include "picker.h"
@@ -21,7 +23,7 @@
 #define PREVIEW_WIDTH 176
 #define PREVIEW_HEIGHT 136
 
-enum { COLUMN_ID, COLUMN_PICTURE, COLUMN_CAPTION, COLUMN_NAME, COLUMNS };
+enum { COLUMN_ID, COLUMN_PICTURE, COLUMN_CAPTION, COLUMN_NAME, COLUMN_TOOLTIP, COLUMNS };
 
 typedef enum {
 	FILTER_ALL,
@@ -36,10 +38,10 @@ typedef struct _Window Window;
 
 /* What the button of the status line does. */
 typedef struct {
-	char *label;
 	void (*run)(Window *window);
 	char *id;
-	SessionIcon icon; /* only place, workspace, x, y, autostart */
+	SessionIcon icon;     /* only place, workspace, x, y, autostart, locked */
+	SessionSpot moved_to; /* undo_move: where that one is now */
 } Offer;
 
 /* The status line speaks of a dockapp that has this many icons. */
@@ -58,7 +60,7 @@ struct _Window {
 	GtkWidget *name, *description, *state, *authors, *package, *sessions, *favorite;
 	GtkWidget *instance, *place, *map, *everywhere, *autostart;
 	GtkWidget *details_button, *configure, *uninstall, *main_action;
-	GtkWidget *status, *offer_button, *spinner, *restore_item;
+	GtkWidget *status, *offer_button, *spinner;
 
 	Catalog *catalog;
 	GFileMonitor *catalog_monitor;
@@ -74,7 +76,7 @@ struct _Window {
 	gboolean install_when_read;
 	GCancellable *query;
 	GCancellable *fetching;
-	char *fetched; /* unpacked packages of the dockapp being tested */
+	char *fetched; /* where the packages of the dockapp being tested are unpacked */
 	gboolean busy, filling;
 	PreviewState last_state;
 	Offer offer;
@@ -184,7 +186,6 @@ static char *unavailable_reason(const Window *window, const Dockapp *dockapp)
 
 static void clear_offer(Window *window)
 {
-	g_clear_pointer(&window->offer.label, g_free);
 	g_clear_pointer(&window->offer.id, g_free);
 	window->offer.run = NULL;
 	gtk_widget_hide(window->offer_button);
@@ -202,7 +203,6 @@ static void set_status(Window *window, const char *text)
 
 static void set_offer(Window *window, const char *label, void (*run)(Window *), const char *id, const SessionIcon *icon)
 {
-	window->offer.label = g_strdup(label);
 	window->offer.run = run;
 	window->offer.id = g_strdup(id);
 	if (icon)
@@ -339,10 +339,11 @@ static void refresh_gallery(Window *window)
 			continue;
 		g_autofree char *program = g_path_get_basename(dockapp->program);
 		g_autofree char *caption = g_markup_printf_escaped("<small>%s</small>", dockapp->name);
-		g_autofree char *tooltip = g_strdup_printf("%s (%s)", dockapp->name, program);
+		g_autofree char *name = g_strdup_printf("%s (%s)", dockapp->name, program);
+		g_autofree char *tooltip = g_markup_escape_text(name, -1);
 		gtk_list_store_insert_with_values(window->items, &iter, -1, COLUMN_ID, dockapp->id, COLUMN_PICTURE,
 						  pictures_get(dockapp, PICTURE_SIZE, scale), COLUMN_CAPTION, caption,
-						  COLUMN_NAME, tooltip, -1);
+						  COLUMN_NAME, name, COLUMN_TOOLTIP, tooltip, -1);
 		if (!has_first)
 			first = iter;
 		has_first = TRUE;
@@ -438,8 +439,11 @@ static gboolean on_stage_draw(GtkWidget *widget, cairo_t *cr, gpointer data)
 	cairo_translate(cr, x, y);
 	cairo_scale(cr, zoom_factor(window), zoom_factor(window));
 	preview_draw_background(cr);
+	Stage *stage = preview_get_stage(window->preview);
+	if (stage)
+		stage_drawn(stage);
 	if (preview_get_state(window->preview) == PREVIEW_RUNNING) {
-		stage_draw(preview_get_stage(window->preview), cr);
+		stage_draw(stage, cr);
 		return GDK_EVENT_STOP;
 	}
 	const Dockapp *dockapp = selected_dockapp(window);
@@ -495,7 +499,7 @@ static void forget_fetched(Window *window)
 		g_cancellable_cancel(window->fetching);
 	g_clear_object(&window->fetching);
 	if (window->fetched)
-		fetch_remove(window->fetched);
+		files_remove_tree(window->fetched);
 	g_clear_pointer(&window->fetched, g_free);
 }
 
@@ -508,6 +512,7 @@ static void stop_preview(Window *window)
 static void start_preview(Window *window, const Dockapp *dockapp)
 {
 	g_autofree char *home = dockapp->preview_home ? preview_demo_home(dockapp->preview_home) : NULL;
+	g_autofree char *root = window->fetched ? g_build_filename(window->fetched, "root", NULL) : NULL;
 	char **argv = dockapp->preview_command ?: dockapp->command;
 	gboolean outside = g_path_is_absolute(argv[0]) && !g_str_has_prefix(argv[0], "/usr/");
 	PreviewSpec spec = {
@@ -516,7 +521,7 @@ static void start_preview(Window *window, const Dockapp *dockapp)
 		.demo = dockapp->preview_demo,
 		.home = home,
 		.program = outside ? argv[0] : NULL,
-		.extra_root = window->fetched,
+		.extra_root = root,
 	};
 	g_autoptr(GError) error = NULL;
 	set_status(window, "");
@@ -527,13 +532,13 @@ static void start_preview(Window *window, const Dockapp *dockapp)
 static void on_fetched(GObject *source, GAsyncResult *result, gpointer data)
 {
 	g_autoptr(GError) error = NULL;
-	char *root = fetch_finish(result, &error);
+	char *directory = fetch_finish(result, &error);
 	if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
 		return;
 	Window *window = data;
 	g_clear_object(&window->fetching);
-	if (root) {
-		window->fetched = root;
+	if (directory) {
+		window->fetched = directory;
 		start_preview(window, selected_dockapp(window));
 	} else {
 		g_autofree char *text = g_strdup_printf(_("It could not be downloaded for the test: %s"), error->message);
@@ -542,17 +547,27 @@ static void on_fetched(GObject *source, GAsyncResult *result, gpointer data)
 	refresh_card(window);
 }
 
+static gboolean confirm(Window *window, const char *title, const char *text, const char *action);
+
 static void on_test_clicked(GtkButton *button, gpointer data)
 {
 	Window *window = data;
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
 	const Dockapp *dockapp = selected_dockapp(window);
 	PreviewState state = preview_get_state(window->preview);
 	if (window->fetching || state == PREVIEW_STARTING || state == PREVIEW_RUNNING) {
 		stop_preview(window);
 		set_status(window, "");
-	} else if (is_installed(window, dockapp)) {
+	} else if (is_installed(window, dockapp) || window->fetched) {
 		start_preview(window, dockapp);
 	} else {
+		const char *size = window->package_details ? window->package_details->download_size : NULL;
+		g_autofree char *text = g_strdup_printf(
+			_("Package: %s\nDownload: %s, and what it needs that is not here\n\nNothing is installed: the files are "
+			  "deleted when the test ends."),
+			dockapp->package, size ?: _("not known"));
+		if (!confirm(window, _("Download it for a test?"), text, _("_Download and test")))
+			return;
 		window->fetching = g_cancellable_new();
 		set_status(window, _("Downloading it for the test only; nothing is installed."));
 		fetch_async(dockapp->package, window->fetching, on_fetched, window);
@@ -564,11 +579,13 @@ static void on_test_clicked(GtkButton *button, gpointer data)
 static void learn_class(Window *window)
 {
 	const Dockapp *dockapp = selected_dockapp(window);
-	const char *wm_class = preview_get_wm_name(window->preview);
+	const char *instance;
+	const char *wm_class = preview_get_wm_class(window->preview, &instance);
 	if (!dockapp || !dockapp->local || dockapp->wm_class || !wm_class)
 		return;
 	g_autoptr(GError) error = NULL;
-	if (store_set_string(dockapp->id, "Class", wm_class, &error))
+	if ((!strchr(instance, '.') || store_set_string(dockapp->id, "Instance", instance, &error)) &&
+	    store_set_string(dockapp->id, "Class", wm_class, &error))
 		load_catalog(window);
 	else
 		set_status(window, error->message);
@@ -614,11 +631,15 @@ static void on_details_ready(GObject *source, GAsyncResult *result, gpointer dat
 	if (!window->install_when_read)
 		return;
 	window->install_when_read = FALSE;
-	if (details)
+	if (details) {
 		install_selected(window);
-	else
+	} else if (error) {
+		g_autofree char *text = g_strdup_printf(_("The package's details could not be read: %s"), error->message);
+		set_status(window, text);
+	} else {
 		set_status(window, _("No repository of this system has its package. If the package list is old or "
 				     "missing, update it in Add/Remove Programs."));
+	}
 }
 
 static void query_package(Window *window)
@@ -627,12 +648,34 @@ static void query_package(Window *window)
 		g_cancellable_cancel(window->query);
 	g_clear_object(&window->query);
 	g_clear_pointer(&window->package_details, package_details_free);
-	window->install_when_read = FALSE;
 	const Dockapp *dockapp = selected_dockapp(window);
 	if (!dockapp || !dockapp->package)
 		return;
 	window->query = g_cancellable_new();
 	packages_query_async(window->packages, dockapp->package, window->query, on_details_ready, window);
+}
+
+/* The controls start with what is there of the dockapp, not with what was
+ * chosen for another one. */
+static void show_icon_place(Window *window)
+{
+	const SessionIcon *icon = selected_icon(window);
+	if (!icon || icon->place == PLACE_DRAWER)
+		return;
+	window->filling = TRUE;
+	gtk_combo_box_set_active(GTK_COMBO_BOX(window->place), icon->place == PLACE_DOCK);
+	window->filling = FALSE;
+}
+
+static void reset_choices(Window *window)
+{
+	window->instance_index = 0;
+	window->spot.first_free = TRUE;
+	window->install_when_read = FALSE;
+	window->filling = TRUE;
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(window->autostart), TRUE);
+	window->filling = FALSE;
+	show_icon_place(window);
 }
 
 /* An icon view gives its items a text but no name, and Orca reads the name. */
@@ -662,8 +705,7 @@ static void on_selection_changed(GtkIconView *view, gpointer data)
 		return;
 	stop_preview(window);
 	g_set_str(&window->selected, id);
-	window->instance_index = 0;
-	window->spot.first_free = TRUE;
+	reset_choices(window);
 	if (!window->busy)
 		set_status(window, "");
 	query_package(window);
@@ -842,7 +884,8 @@ typedef struct {
 	Window *window;
 	char *id;
 	SessionIcon before;
-	guint icons; /* that it has when this is done */
+	SessionSpot after; /* of a move, for undo_move */
+	guint icons;	   /* that it has when this is done */
 	char *success;
 	void (*undo)(Window *window);
 } Job;
@@ -863,13 +906,16 @@ static void on_job_done(SessionResult result, gpointer data)
 	Job *job = data;
 	Window *window = job->window;
 	set_status(window, result == SESSION_OK ? job->success : result_text(result));
-	if (result == SESSION_OK && job->undo)
+	if (result == SESSION_OK && job->undo) {
 		set_offer(window, _("_Undo"), job->undo, job->id, &job->before);
+		window->offer.moved_to = job->after;
+	}
 	if (result == SESSION_OK)
 		window->claim = (Claim){.id = g_strdup(job->id), .icons = job->icons};
 	g_free(job->id);
 	g_free(job->success);
 	g_free(job);
+	show_icon_place(window);
 	set_busy(window, FALSE);
 	check_claim(window);
 }
@@ -1002,10 +1048,19 @@ static void undo_move(Window *window)
 	const Dockapp *dockapp = catalog_find(window->catalog, window->offer.id);
 	if (!dockapp)
 		return;
+	const SessionSpot *now = &window->offer.moved_to;
+	const SessionIcon *icon = NULL;
 	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
-	if (!icons->len)
+	for (guint i = 0; i < icons->len; i++) {
+		const SessionIcon *other = icons->pdata[i];
+		if (icons->len == 1 || (other->place == now->place && other->workspace == now->workspace &&
+					other->x == now->x && other->y == now->y))
+			icon = other;
+	}
+	if (!icon) {
+		set_status(window, result_text(SESSION_GONE));
 		return;
-	const SessionIcon *icon = icons->pdata[MIN((guint)MAX(window->instance_index, 0), icons->len - 1)];
+	}
 	SessionSpot spot = spot_of(&window->offer.icon);
 	Job *job = new_job(window, dockapp, _("It is back where it was."));
 	set_busy(window, TRUE);
@@ -1026,12 +1081,15 @@ static void on_spot_chosen(const SessionSpot *spot, gpointer data)
 	}
 	if (target.place == icon->place && !target.first_free && target.x == icon->x && target.y == icon->y)
 		return;
-	if (target.place == PLACE_CLIP)
-		target.workspace = icon->place == PLACE_CLIP ? icon->workspace : spot->workspace;
+	/* What the Dock or a drawer showed everywhere, the Clip does too. */
+	target.workspace = icon->place == PLACE_CLIP && target.place == PLACE_CLIP ? icon->workspace : ALL_WORKSPACES;
 	g_autofree char *success = g_strdup_printf(_("%s was moved."), dockapp->name);
 	Job *job = new_job(window, dockapp, success);
 	job->before = *icon;
-	job->undo = icon->place == PLACE_DRAWER ? NULL : undo_move;
+	job->after = target;
+	g_autoptr(GPtrArray) copies = icons_of(window, dockapp);
+	/* Among several, the first free place does not tell which one moved. */
+	job->undo = icon->place == PLACE_DRAWER || (target.first_free && copies->len > 1) ? NULL : undo_move;
 	set_busy(window, TRUE);
 	session_move(window->session, icon, &target, on_job_done, job);
 }
@@ -1056,6 +1114,8 @@ static void on_map_opened(GtkToggleButton *button, gpointer data)
 static void on_place_changed(GtkComboBox *combo, gpointer data)
 {
 	Window *window = data;
+	if (window->filling)
+		return;
 	window->spot.first_free = TRUE;
 	refresh_card(window);
 }
@@ -1068,6 +1128,7 @@ static void on_instance_changed(GtkComboBox *combo, gpointer data)
 	g_autoptr(GPtrArray) icons = icons_of(window, selected_dockapp(window));
 	int active = gtk_combo_box_get_active(combo);
 	window->instance_index = active >= (int)icons->len ? -1 : active;
+	show_icon_place(window);
 	refresh_card(window);
 }
 
@@ -1123,6 +1184,7 @@ static void on_installed(GObject *source, GAsyncResult *result, gpointer data)
 
 static void install_selected(Window *window)
 {
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
 	const Dockapp *dockapp = selected_dockapp(window);
 	const PackageDetails *details = window->package_details;
 	if (!details) {
@@ -1149,6 +1211,12 @@ static void install_selected(Window *window)
 	packages_change_async(dockapp->package, FALSE, NULL, on_installed, job);
 }
 
+static void on_orphan_removed(SessionResult result, gpointer data)
+{
+	if (result != SESSION_OK && result != SESSION_GONE)
+		set_status(data, result_text(result));
+}
+
 /* The package is gone; so go the icons that would start nothing. */
 static void remove_icons_of_package(Window *window, const char *package)
 {
@@ -1158,7 +1226,7 @@ static void remove_icons_of_package(Window *window, const char *package)
 			continue;
 		g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
 		for (guint j = 0; j < icons->len; j++)
-			session_remove(window->session, icons->pdata[j], on_job_done, new_job(window, dockapp, ""));
+			session_remove(window->session, icons->pdata[j], on_orphan_removed, window);
 	}
 }
 
@@ -1322,6 +1390,9 @@ static void open_config_file(Window *window, const Dockapp *dockapp)
 		set_status(window, error->message);
 		return;
 	}
+	/* What was saved in the Center would go on hiding the file. */
+	if (dockapp->command_override)
+		apply_command(window, NULL);
 	g_autofree char *uri = g_file_get_uri(file);
 	if (!gtk_show_uri_on_window(GTK_WINDOW(window->window), uri, GDK_CURRENT_TIME, &error)) {
 		set_status(window, error->message);
@@ -1427,13 +1498,16 @@ static void on_favorite_toggled(GtkToggleButton *button, gpointer data)
 	Window *window = data;
 	if (window->filling || !window->selected)
 		return;
-	if (gtk_toggle_button_get_active(button))
-		g_hash_table_add(window->favorites, g_strdup(window->selected));
-	else
-		g_hash_table_remove(window->favorites, window->selected);
+	gboolean favorite = gtk_toggle_button_get_active(button);
 	g_autoptr(GError) error = NULL;
-	if (!store_save_favorites(window->favorites, &error))
+	if (!store_set_favorite(window->selected, favorite, &error)) {
 		set_status(window, error->message);
+		refresh_card(window);
+	} else if (favorite) {
+		g_hash_table_add(window->favorites, g_strdup(window->selected));
+	} else {
+		g_hash_table_remove(window->favorites, window->selected);
+	}
 }
 
 static void on_details_clicked(GtkButton *button, gpointer data)
@@ -1462,6 +1536,7 @@ static void on_local_added(const char *id, gpointer data)
 	stop_preview(window);
 	g_set_str(&window->selected, id);
 	load_catalog(window);
+	reset_choices(window);
 	on_show_all(NULL, window);
 	query_package(window);
 	refresh_card(window);
@@ -1493,11 +1568,16 @@ static void on_x11_note(GtkMenuItem *item, gpointer data)
 
 static void on_about(GtkMenuItem *item, gpointer data)
 {
+	static const char *const authors[] = {"Rafael Ruscher <rruscher@gmail.com>", NULL};
 	Window *window = data;
-	gtk_show_about_dialog(GTK_WINDOW(window->window), "program-name", _("DockApp Center"), "version", VERSION,
-			      "logo-icon-name", "big-wm-dockapp-center", "license-type", GTK_LICENSE_GPL_2_0, "website",
+	/* GTK makes a title of its own from the program's name. */
+	gtk_show_about_dialog(GTK_WINDOW(window->window), "program-name", _("DockApp Center"), "title",
+			      _("About DockApp Center"), "version", VERSION, "logo-icon-name", "big-wm-dockapp-center",
+			      "license-type", GTK_LICENSE_GPL_2_0, "website",
 			      "https://github.com/big-windowmaker/big-wm-dockapp-center", "comments",
-			      _("Find, try and place the dockapps of Big WindowMaker."), NULL);
+			      _("Find, try and place the dockapps of Big WindowMaker."), "copyright",
+			      "© 2026 Rafael Ruscher", "authors", authors, "translator-credits",
+			      _("translator-credits"), NULL);
 }
 
 static GtkWidget *add_menu_item(GtkWidget *menu, const char *label, GCallback callback, Window *window)
@@ -1553,7 +1633,8 @@ static void on_catalog_file_changed(GFileMonitor *monitor, GFile *file, GFile *o
 				    gpointer data)
 {
 	if (event == G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT || event == G_FILE_MONITOR_EVENT_DELETED ||
-	    event == G_FILE_MONITOR_EVENT_RENAMED)
+	    event == G_FILE_MONITOR_EVENT_RENAMED || event == G_FILE_MONITOR_EVENT_MOVED_IN ||
+	    event == G_FILE_MONITOR_EVENT_MOVED_OUT)
 		load_catalog(data);
 }
 
@@ -1687,7 +1768,7 @@ static void on_gallery_style(GtkWidget *view, gpointer caption)
 static GtkWidget *build_gallery(Window *window)
 {
 	window->items = gtk_list_store_new(COLUMNS, G_TYPE_STRING, CAIRO_GOBJECT_TYPE_SURFACE, G_TYPE_STRING,
-					   G_TYPE_STRING);
+					   G_TYPE_STRING, G_TYPE_STRING);
 	window->gallery = gtk_icon_view_new_with_model(GTK_TREE_MODEL(window->items));
 	g_object_unref(window->items);
 	GtkIconView *view = GTK_ICON_VIEW(window->gallery);
@@ -1700,7 +1781,7 @@ static GtkWidget *build_gallery(Window *window)
 		     PANGO_WRAP_WORD_CHAR, "wrap-width", ITEM_WIDTH - 8, NULL);
 	gtk_cell_layout_pack_start(layout, caption, FALSE);
 	gtk_cell_layout_add_attribute(layout, caption, "markup", COLUMN_CAPTION);
-	gtk_icon_view_set_tooltip_column(view, COLUMN_NAME);
+	gtk_icon_view_set_tooltip_column(view, COLUMN_TOOLTIP);
 	gtk_icon_view_set_selection_mode(view, GTK_SELECTION_BROWSE);
 	gtk_icon_view_set_item_width(view, ITEM_WIDTH - 8);
 	gtk_icon_view_set_item_padding(view, 2);
@@ -1931,7 +2012,6 @@ static void window_free(gpointer data)
 	catalog_unref(window->catalog);
 	packages_free(window->packages);
 	g_hash_table_unref(window->favorites);
-	g_free(window->offer.label);
 	g_free(window->offer.id);
 	g_free(window->claim.id);
 	g_free(window->selected);
@@ -1965,7 +2045,9 @@ GtkWidget *window_new(GtkApplication *application)
 	window->catalog = catalog;
 	window->filling = TRUE;
 	window->spot.first_free = TRUE;
-	window->favorites = store_load_favorites();
+	g_autoptr(GError) favorites_error = NULL;
+	window->favorites = store_load_favorites(&favorites_error) ?:
+				    g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
 	window->packages = packages_new(on_packages_changed, window);
 	window->preview = preview_new(on_preview_changed, window);
 	window->session = session_new(gdk_display_get_default(), on_session_changed, window);
@@ -2002,6 +2084,8 @@ GtkWidget *window_new(GtkApplication *application)
 	window->filling = FALSE;
 	refresh_gallery(window);
 	show_warning(window, warning);
+	if (favorites_error)
+		set_status(window, favorites_error->message);
 	gtk_widget_grab_focus(window->gallery);
 	return window->window;
 }

@@ -13,7 +13,6 @@ typedef struct {
 	/* What the compositor sent since the last done. */
 	GPtrArray *icons;
 	gboolean places[2];
-	char *start; /* the catalog id to start once its place is kept */
 } WaylandState;
 
 static void on_place(void *data, struct zwlmaker_dock_control_v1 *control, uint32_t place)
@@ -68,7 +67,6 @@ static SessionResult start_program(const char *id)
 static void on_result(void *data, struct zwlmaker_dock_control_v1 *control, uint32_t code)
 {
 	Session *session = data;
-	WaylandState *wayland = session->state;
 	SessionRequest *request = g_queue_peek_head(&session->requests);
 	if (!request)
 		return;
@@ -80,11 +78,10 @@ static void on_result(void *data, struct zwlmaker_dock_control_v1 *control, uint
 		[ZWLMAKER_DOCK_CONTROL_V1_CODE_BUSY] = SESSION_BUSY,
 	};
 	SessionResult result = code < G_N_ELEMENTS(results) ? results[code] : SESSION_REFUSED;
-	if (request->backend == wayland->start && wayland->start) {
-		if (result == SESSION_WAITING)
-			result = start_program(wayland->start);
-		g_clear_pointer(&wayland->start, g_free);
-	}
+	/* Not for an answer that came too late: its caller gave up. */
+	if (request->backend && request->done && result == SESSION_WAITING)
+		result = start_program(request->backend);
+	session->backend->forget(session, request);
 	session_answer(session, request, result);
 }
 
@@ -122,10 +119,7 @@ static void put(Session *session, const char *name, const SessionSpot *spot)
 static void wayland_add(Session *session, const SessionDockapp *dockapp, const SessionSpot *spot,
 			SessionRequest *request)
 {
-	WaylandState *wayland = session->state;
-	g_free(wayland->start);
-	wayland->start = g_strdup(dockapp->id);
-	request->backend = wayland->start;
+	request->backend = g_strdup(dockapp->id);
 	put(session, dockapp->name, spot);
 }
 
@@ -148,6 +142,7 @@ static void wayland_set_autostart(Session *session, const SessionIcon *icon, gbo
 
 static void wayland_forget(Session *session, SessionRequest *request)
 {
+	g_clear_pointer(&request->backend, g_free);
 }
 
 static void wayland_free(Session *session)
@@ -157,7 +152,6 @@ static void wayland_free(Session *session)
 		zwlmaker_dock_control_v1_destroy(wayland->control);
 	wl_registry_destroy(wayland->registry);
 	g_ptr_array_unref(wayland->icons);
-	g_free(wayland->start);
 	g_free(wayland);
 }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Window Maker's _WINDOWMAKER_DOCK_STATE and _WINDOWMAKER_DOCK_REQUEST. */
+#include "catalog.h"
 #include "session-backend.h"
 #include "store.h"
 
@@ -171,32 +172,18 @@ static char *format_spot(const SessionSpot *spot)
 	return g_strdup_printf("%s\t%d\t%d\t%d", place_name(spot->place), workspace, spot->x, spot->y);
 }
 
-static char *format_class(const char *wm_class)
+/* INSTANCE CLASS, of "instance.Class". */
+static char *format_class(const char *instance, const char *wm_class)
 {
-	char *fields = g_strdup(wm_class);
-	char *dot = strchr(fields, '.');
-	if (dot)
-		*dot = '\t';
-	return fields;
+	gsize length = strlen(instance);
+	return g_strdup_printf("%s\t%s", instance, strlen(wm_class) > length ? wm_class + length + 1 : "");
 }
 
 static char *format_icon(const SessionIcon *icon)
 {
-	g_autofree char *class = format_class(icon->wm_class);
+	g_autofree char *class = format_class(icon->name, icon->wm_class);
 	return g_strdup_printf("%s\t%d\t%d\t%d\t%s", place_name(icon->place), icon->workspace, icon->x, icon->y,
 			       class);
-}
-
-/* Window Maker splits a command into words by itself, quotes included; no
- * shell reads it. */
-static char *format_command(const char *const *argv)
-{
-	GString *command = g_string_new(NULL);
-	for (; *argv; argv++) {
-		g_autofree char *word = strpbrk(*argv, " \t\"'\\") || !**argv ? g_shell_quote(*argv) : g_strdup(*argv);
-		g_string_append_printf(command, "%s%s", command->len ? " " : "", word);
-	}
-	return g_string_free(command, FALSE);
 }
 
 static void keep_autostart(const char *tile)
@@ -210,8 +197,8 @@ static void x11_add(Session *session, const SessionDockapp *dockapp, const Sessi
 {
 	keep_autostart(dockapp->wm_class);
 	g_autofree char *place = format_spot(spot);
-	g_autofree char *class = format_class(dockapp->wm_class);
-	g_autofree char *command = format_command(dockapp->argv);
+	g_autofree char *class = format_class(dockapp->name, dockapp->wm_class);
+	g_autofree char *command = command_text(dockapp->argv);
 	g_autofree char *text =
 		g_strdup_printf("add\t%s\t%s\t%d\t%d\t%s", place, class, dockapp->autostart ? 1 : 0,
 				dockapp->locked ? 1 : 0, command);

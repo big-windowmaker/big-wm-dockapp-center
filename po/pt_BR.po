@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:28-0300\n"
+"POT-Creation-Date: 2026-12-27 18:17-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -190,6 +190,22 @@ msgid "processor;load;monitor;"
 msgstr "processador;carga;monitor;"
 
 #: catalog/dockapps.desktop.in
+msgid "Processor cores"
+msgstr "Núcleos do processador"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The use of each processor core in a bar of its own, and of all of them on "
+"top."
+msgstr ""
+"O uso de cada núcleo do processador em uma barra própria e, no alto, o de "
+"todos juntos."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;cpu;cores;load;monitor;"
+msgstr "processador;cpu;núcleos;carga;monitor;"
+
+#: catalog/dockapps.desktop.in
 msgid "3D CPU cube"
 msgstr "Cubo 3D da CPU"
 
@@ -243,6 +259,22 @@ msgstr "processos;tarefas;monitor;"
 #: catalog/dockapps.desktop.in
 msgid "Lists made-up programs."
 msgstr "Lista programas inventados."
+
+#: catalog/dockapps.desktop.in
+msgid "Users, processes and load"
+msgstr "Usuários, processos e carga"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Logged-in users, processes, how long the computer has been on and its "
+"average load."
+msgstr ""
+"Usuários conectados, processos, há quanto tempo o computador está ligado e a "
+"carga média."
+
+#: catalog/dockapps.desktop.in
+msgid "uptime;load average;processes;users;monitor;"
+msgstr "tempo ligado;uptime;carga média;processos;usuários;monitor;"
 
 #: catalog/dockapps.desktop.in
 msgid "Memory and swap"
@@ -328,6 +360,26 @@ msgstr "internet;velocidade;download;upload;"
 #: catalog/dockapps.desktop.in
 msgid "Shows made-up traffic: the preview has no network."
 msgstr "Mostra um tráfego fictício: a prévia não tem rede."
+
+#: catalog/dockapps.desktop.in
+msgid "Network addresses"
+msgstr "Endereços de rede"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"IP address, mask, gateway and MAC address of the connection. A click shows "
+"the next interface."
+msgstr ""
+"Endereço IP, máscara, gateway e endereço MAC da conexão. Um clique mostra a "
+"próxima interface."
+
+#: catalog/dockapps.desktop.in
+msgid "ip;mac;gateway;interface;ethernet;wifi;"
+msgstr "ip;mac;gateway;roteador;interface;ethernet;wifi;"
+
+#: catalog/dockapps.desktop.in
+msgid "A picture with made-up addresses: the preview has no network to show."
+msgstr "Imagem com endereços fictícios: a prévia não tem rede para mostrar."
 
 #: catalog/dockapps.desktop.in
 msgid "Wi-Fi signal"
@@ -596,6 +648,48 @@ msgid "math;sum;numbers;"
 msgstr "matemática;conta;soma;números;"
 
 #: catalog/dockapps.desktop.in
+msgid "Work timer"
+msgstr "Cronômetro de trabalho"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Measures the time spent in each project, with start, pause and stop buttons."
+msgstr ""
+"Mede o tempo gasto em cada projeto, com botões de iniciar, pausar e parar."
+
+#: catalog/dockapps.desktop.in
+msgid "stopwatch;hours;project;timesheet;"
+msgstr "cronômetro;horas;projeto;ponto;"
+
+#: catalog/dockapps.desktop.in
+msgid "Caps Lock and Num Lock"
+msgstr "Caps Lock e Num Lock"
+
+#: catalog/dockapps.desktop.in
+msgid "Lights up while Caps Lock, Num Lock or Scroll Lock is on."
+msgstr "Acende enquanto o Caps Lock, o Num Lock ou o Scroll Lock está ligado."
+
+#: catalog/dockapps.desktop.in
+msgid "keyboard;caps lock;num lock;scroll lock;indicator;"
+msgstr "teclado;maiúsculas;caps lock;num lock;scroll lock;indicador;"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The Wayland session tells X11 programs about the keyboard only while one of "
+"them has the focus."
+msgstr ""
+"A sessão Wayland só informa o teclado aos programas X11 enquanto um deles "
+"tem o foco."
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A picture with two lights on: the preview has no keyboard. With every light "
+"off the tile is black."
+msgstr ""
+"Imagem com duas luzes acesas: a prévia não tem teclado. Com todas apagadas, "
+"o ladrilho fica preto."
+
+#: catalog/dockapps.desktop.in
 msgid "Workspace pager"
 msgstr "Áreas de trabalho"
 
@@ -737,6 +831,34 @@ msgstr "xeyes;mouse;"
 #: catalog/dockapps.desktop.in
 msgid "The eyes follow the pointer only over the preview."
 msgstr "Os olhos seguem o ponteiro só sobre a prévia."
+
+#: catalog/dockapps.desktop.in
+msgid "The Matrix"
+msgstr "Matrix"
+
+#: catalog/dockapps.desktop.in
+msgid "The green characters of The Matrix falling down the tile."
+msgstr "Os caracteres verdes de Matrix caindo pelo ladrilho."
+
+#: catalog/dockapps.desktop.in
+msgid "screensaver;animation;movie;"
+msgstr "protetor de tela;animação;filme;"
+
+#: catalog/dockapps.desktop.in
+msgid "Tic-tac-toe"
+msgstr "Jogo da velha"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A game against the computer in a tile. The right button switches between the "
+"board and the score."
+msgstr ""
+"Uma partida contra o computador em um ladrilho. O botão direito alterna "
+"entre o tabuleiro e o placar."
+
+#: catalog/dockapps.desktop.in
+msgid "game;noughts and crosses;"
+msgstr "jogo;velha;tabuleiro;"
 
 #: catalog/dockapps.desktop.in
 msgid "Native eyes"
@@ -1056,10 +1178,10 @@ msgstr "Nome ou caminho; opcional"
 
 #: src/local.c
 msgid "_Icon:"
-msgstr "Í_cone:"
+msgstr "Ícon_e:"
 
 #: src/local.c
-msgid "_Category:"
+msgid "Ca_tegory:"
 msgstr "Ca_tegoria:"
 
 #: src/local.c
@@ -1148,7 +1270,7 @@ msgid "Pick where it goes. An icon already there moves on."
 msgstr "Escolha onde ele fica. Um ícone que já esteja lá abre espaço."
 
 #: src/picker.c
-msgid "_First free place"
+msgid "First free _place"
 msgstr "_Primeiro lugar livre"
 
 #: src/window.c
@@ -1233,6 +1355,31 @@ msgid "It could not be downloaded for the test: %s"
 msgstr "Não foi possível baixar para o teste: %s"
 
 #: src/window.c
+#, c-format
+msgid ""
+"Package: %s\n"
+"Download: %s, and what it needs that is not here\n"
+"\n"
+"Nothing is installed: the files are deleted when the test ends."
+msgstr ""
+"Pacote: %s\n"
+"Download: %s, mais o que ele precisa e não está aqui\n"
+"\n"
+"Nada é instalado: os arquivos são apagados quando o teste termina."
+
+#: src/window.c
+msgid "not known"
+msgstr "não informado"
+
+#: src/window.c
+msgid "Download it for a test?"
+msgstr "Baixar para um teste?"
+
+#: src/window.c
+msgid "_Download and test"
+msgstr "_Baixar e testar"
+
+#: src/window.c
 msgid "Downloading it for the test only; nothing is installed."
 msgstr "Baixando só para o teste; nada é instalado."
 
@@ -1248,6 +1395,11 @@ msgstr "Ele não mostrou nada. A mensagem foi: %s"
 #: src/window.c
 msgid "It showed nothing."
 msgstr "Ele não mostrou nada."
+
+#: src/window.c
+#, c-format
+msgid "The package's details could not be read: %s"
+msgstr "Não foi possível ler os dados do pacote: %s"
 
 #: src/window.c
 msgid ""
@@ -1489,10 +1641,6 @@ msgstr ""
 "Dock nem ao Clip."
 
 #: src/window.c
-msgid "not known"
-msgstr "não informado"
-
-#: src/window.c
 msgid "nothing else"
 msgstr "mais nada"
 
@@ -1629,8 +1777,16 @@ msgid "Volume and music go back to their places in the Dock at the next login."
 msgstr "O volume e a música voltam aos seus lugares no Dock no próximo login."
 
 #: src/window.c
+msgid "About DockApp Center"
+msgstr "Sobre a Central de DockApps"
+
+#: src/window.c
 msgid "Find, try and place the dockapps of Big WindowMaker."
 msgstr "Encontre, teste e posicione os dockapps do Big WindowMaker."
+
+#: src/window.c
+msgid "translator-credits"
+msgstr "Rafael Ruscher <rruscher@gmail.com>"
 
 #: src/window.c
 msgid "Add a _local dockapp…"

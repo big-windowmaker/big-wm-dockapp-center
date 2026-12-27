@@ -210,7 +210,7 @@ GtkWidget *picker_new(const Session *session, const Catalog *catalog, SessionPla
 	gtk_container_add(GTK_CONTAINER(scrolled), grid);
 	gtk_container_add(GTK_CONTAINER(box), scrolled);
 
-	GtkWidget *first_free = gtk_button_new_with_mnemonic(_("_First free place"));
+	GtkWidget *first_free = gtk_button_new_with_mnemonic(_("First free _place"));
 	g_signal_connect(first_free, "clicked", G_CALLBACK(on_first_free_clicked), picker);
 	gtk_container_add(GTK_CONTAINER(box), first_free);
 	gtk_widget_show_all(box);

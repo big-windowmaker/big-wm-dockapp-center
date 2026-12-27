@@ -8,7 +8,7 @@ typedef struct {
 	SessionDone done;
 	gpointer data;
 	gint64 deadline;
-	gpointer backend; /* session-x11.c: the window that asked */
+	gpointer backend; /* session-x11.c: the window that asked; session-wayland.c: the id to start */
 } SessionRequest;
 
 typedef struct {

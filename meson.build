@@ -104,3 +104,10 @@ test('catalog',
 
 test('mnemonics', find_program('tests/check-mnemonics.py'),
   args: files('src/window.c', 'src/local.c', 'src/details.c', 'src/picker.c', 'po/es.po', 'po/pt_BR.po'))
+
+xdg_shell = wayland_protocols / 'stable/xdg-shell/xdg-shell.xml'
+test('stage',
+  executable('test-stage', 'tests/test-stage.c',
+    custom_target(input: xdg_shell, output: '@BASENAME@-client-protocol.h',
+      command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@']),
+    dependencies: [preview_dep, dependency('wayland-client')]))

@@ -23,6 +23,7 @@ static void dockapp_free(gpointer data)
 	g_strfreev(dockapp->command_override);
 	g_free(dockapp->wayland_reason);
 	g_free(dockapp->wm_class);
+	g_free(dockapp->wm_instance);
 	for (int i = 0; i < DOCKAPP_OPTIONS; i++) {
 		g_free(dockapp->options[i].flag);
 		g_free(dockapp->options[i].name);
@@ -136,6 +137,9 @@ static Dockapp *read_dockapp(GKeyFile *file, const char *id)
 	dockapp->command_configured = get_list(file, id, "CommandConfigured");
 	dockapp->wayland_reason = get_text(file, id, "WaylandReason");
 	dockapp->wm_class = get_string(file, id, "Class");
+	dockapp->wm_instance = get_string(file, id, "Instance");
+	if (dockapp->wm_class && !dockapp->wm_instance)
+		dockapp->wm_instance = g_strndup(dockapp->wm_class, strcspn(dockapp->wm_class, "."));
 	dockapp->multiple = g_key_file_get_boolean(file, id, "Multiple", NULL);
 	dockapp->essential = g_key_file_get_boolean(file, id, "Essential", NULL);
 	for (int i = 0; i < DOCKAPP_OPTIONS; i++) {
@@ -261,13 +265,19 @@ char **dockapp_command(const Dockapp *dockapp, gboolean wayland)
 	return wayland && dockapp->command_xwayland ? dockapp->command_xwayland : dockapp->command;
 }
 
+char *command_text(const char *const *argv)
+{
+	GString *text = g_string_new(NULL);
+	for (; *argv; argv++) {
+		g_autofree char *word = strpbrk(*argv, " \t\"'\\") || !**argv ? g_shell_quote(*argv) : g_strdup(*argv);
+		g_string_append_printf(text, "%s%s", text->len ? " " : "", word);
+	}
+	return g_string_free(text, FALSE);
+}
+
 char *dockapp_tile_name(const Dockapp *dockapp)
 {
-	if (dockapp->wm_class) {
-		const char *dot = strchr(dockapp->wm_class, '.');
-		return dot ? g_strndup(dockapp->wm_class, (gsize)(dot - dockapp->wm_class)) : g_strdup(dockapp->wm_class);
-	}
-	if (dockapp->sessions & SESSION_WAYLAND)
-		return g_path_get_basename(dockapp->program);
-	return NULL;
+	if (dockapp->wm_instance)
+		return g_strdup(dockapp->wm_instance);
+	return dockapp->sessions & SESSION_WAYLAND ? g_path_get_basename(dockapp->program) : NULL;
 }

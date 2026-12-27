@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 14:28-0300\n"
+"POT-Creation-Date: 2026-12-27 18:17-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -191,6 +191,20 @@ msgid "processor;load;monitor;"
 msgstr ""
 
 #: catalog/dockapps.desktop.in
+msgid "Processor cores"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The use of each processor core in a bar of its own, and of all of them on "
+"top."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;cpu;cores;load;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
 msgid "3D CPU cube"
 msgstr ""
 
@@ -242,6 +256,20 @@ msgstr ""
 
 #: catalog/dockapps.desktop.in
 msgid "Lists made-up programs."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Users, processes and load"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Logged-in users, processes, how long the computer has been on and its "
+"average load."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "uptime;load average;processes;users;monitor;"
 msgstr ""
 
 #: catalog/dockapps.desktop.in
@@ -326,6 +354,24 @@ msgstr ""
 
 #: catalog/dockapps.desktop.in
 msgid "Shows made-up traffic: the preview has no network."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Network addresses"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"IP address, mask, gateway and MAC address of the connection. A click shows "
+"the next interface."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "ip;mac;gateway;interface;ethernet;wifi;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A picture with made-up addresses: the preview has no network to show."
 msgstr ""
 
 #: catalog/dockapps.desktop.in
@@ -593,6 +639,43 @@ msgid "math;sum;numbers;"
 msgstr ""
 
 #: catalog/dockapps.desktop.in
+msgid "Work timer"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Measures the time spent in each project, with start, pause and stop buttons."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "stopwatch;hours;project;timesheet;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Caps Lock and Num Lock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Lights up while Caps Lock, Num Lock or Scroll Lock is on."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "keyboard;caps lock;num lock;scroll lock;indicator;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The Wayland session tells X11 programs about the keyboard only while one of "
+"them has the focus."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A picture with two lights on: the preview has no keyboard. With every light "
+"off the tile is black."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
 msgid "Workspace pager"
 msgstr ""
 
@@ -728,6 +811,32 @@ msgstr ""
 
 #: catalog/dockapps.desktop.in
 msgid "The eyes follow the pointer only over the preview."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The Matrix"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The green characters of The Matrix falling down the tile."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "screensaver;animation;movie;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Tic-tac-toe"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A game against the computer in a tile. The right button switches between the "
+"board and the score."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "game;noughts and crosses;"
 msgstr ""
 
 #: catalog/dockapps.desktop.in
@@ -1043,7 +1152,7 @@ msgid "_Icon:"
 msgstr ""
 
 #: src/local.c
-msgid "_Category:"
+msgid "Ca_tegory:"
 msgstr ""
 
 #: src/local.c
@@ -1132,7 +1241,7 @@ msgid "Pick where it goes. An icon already there moves on."
 msgstr ""
 
 #: src/picker.c
-msgid "_First free place"
+msgid "First free _place"
 msgstr ""
 
 #: src/window.c
@@ -1214,6 +1323,27 @@ msgid "It could not be downloaded for the test: %s"
 msgstr ""
 
 #: src/window.c
+#, c-format
+msgid ""
+"Package: %s\n"
+"Download: %s, and what it needs that is not here\n"
+"\n"
+"Nothing is installed: the files are deleted when the test ends."
+msgstr ""
+
+#: src/window.c
+msgid "not known"
+msgstr ""
+
+#: src/window.c
+msgid "Download it for a test?"
+msgstr ""
+
+#: src/window.c
+msgid "_Download and test"
+msgstr ""
+
+#: src/window.c
 msgid "Downloading it for the test only; nothing is installed."
 msgstr ""
 
@@ -1228,6 +1358,11 @@ msgstr ""
 
 #: src/window.c
 msgid "It showed nothing."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "The package's details could not be read: %s"
 msgstr ""
 
 #: src/window.c
@@ -1454,10 +1589,6 @@ msgid ""
 msgstr ""
 
 #: src/window.c
-msgid "not known"
-msgstr ""
-
-#: src/window.c
 msgid "nothing else"
 msgstr ""
 
@@ -1584,7 +1715,15 @@ msgid "Volume and music go back to their places in the Dock at the next login."
 msgstr ""
 
 #: src/window.c
+msgid "About DockApp Center"
+msgstr ""
+
+#: src/window.c
 msgid "Find, try and place the dockapps of Big WindowMaker."
+msgstr ""
+
+#: src/window.c
+msgid "translator-credits"
 msgstr ""
 
 #: src/window.c

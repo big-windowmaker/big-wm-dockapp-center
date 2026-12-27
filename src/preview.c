@@ -5,11 +5,11 @@
 #include <glib/gstdio.h>
 #include <unistd.h>
 
-#include "files.h"
-
 /* A dockapp that showed nothing by then is not going to. */
 #define START_TIMEOUT_S 8
 #define MESSAGE_MAX 400
+/* Each of the sandbox's own directories in memory: 64 MiB. */
+#define TMPFS_SIZE "67108864"
 
 struct _Preview {
 	PreviewState state;
@@ -18,8 +18,9 @@ struct _Preview {
 	GCancellable *cancellable;
 	char *directory;
 	char *message;
-	char *wm_name;
-	gboolean ordinary;
+	char *instance, *wm_class;
+	gboolean tile, ordinary;
+	guint open_streams;
 	guint timeout;
 	void (*changed)(gpointer);
 	gpointer data;
@@ -74,28 +75,16 @@ static gboolean write_passwd(const char *directory, GError **error)
 	return g_file_set_contents(path, line, -1, error);
 }
 
-/* Copies a demonstration's home. */
-static gboolean copy_files(const char *from, const char *to, GError **error)
+/* What the sandbox gets from here, in a directory that it only reads. */
+static const char *const shared_files[] = {"wayland", "passwd", "background"};
+
+static void remove_directory(const char *directory)
 {
-	g_autoptr(GDir) dir = g_dir_open(from, 0, error);
-	if (!dir)
-		return FALSE;
-	const char *name;
-	while ((name = g_dir_read_name(dir))) {
-		g_autofree char *source = g_build_filename(from, name, NULL);
-		g_autofree char *target = g_build_filename(to, name, NULL);
-		if (g_file_test(source, G_FILE_TEST_IS_DIR)) {
-			if (g_mkdir_with_parents(target, 0700) != 0 || !copy_files(source, target, error))
-				return FALSE;
-			continue;
-		}
-		g_autofree char *contents = NULL;
-		gsize length;
-		if (!g_file_get_contents(source, &contents, &length, error) ||
-		    !g_file_set_contents(target, contents, (gssize)length, error))
-			return FALSE;
+	for (gsize i = 0; i < G_N_ELEMENTS(shared_files); i++) {
+		g_autofree char *path = g_build_filename(directory, shared_files[i], NULL);
+		g_unlink(path);
 	}
-	return TRUE;
+	g_rmdir(directory);
 }
 
 static char *make_directory(GError **error)
@@ -145,7 +134,6 @@ char *preview_demo_home(const char *name)
 static GPtrArray *sandbox_command(const PreviewSpec *spec, const char *directory)
 {
 	GPtrArray *argv = g_ptr_array_new_with_free_func(g_free);
-	g_autofree char *home = g_build_filename(directory, "home", NULL);
 
 	add(argv, "bwrap", "--unshare-all", "--hostname", "demo", "--die-with-parent", "--new-session", "--clearenv", NULL);
 	if (spec->extra_root) {
@@ -155,7 +143,10 @@ static GPtrArray *sandbox_command(const PreviewSpec *spec, const char *directory
 		add(argv, "--ro-bind", "/usr", "/usr", NULL);
 	}
 	add(argv, "--symlink", "usr/bin", "/bin", "--symlink", "usr/bin", "/sbin", "--symlink", "usr/lib", "/lib",
-	    "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", NULL);
+	    "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev", NULL);
+	const char *writable[] = {"/dev/shm", "/tmp", "/home/demo", "/run/user/1000"};
+	for (gsize i = 0; i < G_N_ELEMENTS(writable); i++)
+		add(argv, "--perms", "0700", "--size", TMPFS_SIZE, "--tmpfs", writable[i], NULL);
 	const char *etc[] = {"/etc/alsa",      "/etc/fonts",	 "/etc/gtk-3.0",       "/etc/ld.so.cache", "/etc/minidock",
 			     "/etc/sensors3.conf", "/etc/wmcalc.conf", "/etc/wmtzrc"};
 	for (gsize i = 0; i < G_N_ELEMENTS(etc); i++) {
@@ -179,11 +170,12 @@ static GPtrArray *sandbox_command(const PreviewSpec *spec, const char *directory
 	}
 	g_autofree char *passwd = g_build_filename(directory, "passwd", NULL);
 	add(argv, "--ro-bind", demo_path(), "/run/demo", "--ro-bind", passwd, "/etc/passwd", NULL);
-	add(argv, "--bind", directory, "/run/preview", "--bind", home, "/home/demo", "--perms", "0700", "--tmpfs",
-	    "/run/user/1000", NULL);
-	add(argv, "--ro-bind", helper_path(), "/run/preview-init", NULL);
+	add(argv, "--ro-bind", directory, "/run/preview", "--ro-bind", helper_path(), "/run/preview-init", NULL);
+	if (spec->home)
+		add(argv, "--ro-bind", spec->home, "/run/home", NULL);
 	if (spec->program)
 		add(argv, "--ro-bind", spec->program, spec->argv[0], NULL);
+	add(argv, "--remount-ro", "/dev", "--remount-ro", "/", NULL);
 	add(argv, "--chdir", "/home/demo", "--setenv", "HOME", "/home/demo", "--setenv", "USER", "demo", "--setenv",
 	    "PATH", "/usr/bin", "--setenv", "XDG_RUNTIME_DIR", "/run/user/1000", "--setenv", "WAYLAND_DISPLAY",
 	    "/run/preview/wayland", "--setenv", "DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus",
@@ -204,7 +196,7 @@ static void set_state(Preview *preview, PreviewState state)
 	preview->changed(preview->data);
 }
 
-/* Ends every process of the sandbox and forgets its files. */
+/* Ends every process of the sandbox; its files were in memory. */
 static void tear_down(Preview *preview)
 {
 	g_clear_handle_id(&preview->timeout, g_source_remove);
@@ -216,21 +208,17 @@ static void tear_down(Preview *preview)
 	g_clear_object(&preview->process);
 	g_clear_pointer(&preview->stage, stage_free);
 	if (preview->directory)
-		files_remove_tree(preview->directory);
+		remove_directory(preview->directory);
 	g_clear_pointer(&preview->directory, g_free);
-}
-
-static void fail(Preview *preview)
-{
-	tear_down(preview);
-	set_state(preview, PREVIEW_FAILED);
+	preview->open_streams = 0;
 }
 
 static gboolean on_timeout(gpointer data)
 {
 	Preview *preview = data;
 	preview->timeout = 0;
-	fail(preview);
+	tear_down(preview);
+	set_state(preview, PREVIEW_FAILED);
 	return G_SOURCE_REMOVE;
 }
 
@@ -239,80 +227,124 @@ static void on_stage_changed(gpointer data)
 	Preview *preview = data;
 	/* Xwayland draws its empty screen first; an X11 dockapp is there once
 	 * preview-init found its tile. */
-	if (preview->state == PREVIEW_STARTING && stage_has_content(preview->stage) && preview->wm_name) {
+	if (preview->state == PREVIEW_STARTING && stage_has_content(preview->stage) && preview->tile) {
 		g_clear_handle_id(&preview->timeout, g_source_remove);
 		preview->state = PREVIEW_RUNNING;
 	}
 	preview->changed(preview->data);
 }
 
-static void read_line(Preview *preview, GDataInputStream *stream);
-
-static void on_line(GObject *source, GAsyncResult *result, gpointer data)
+static void ended(Preview *preview)
 {
-	g_autoptr(GError) error = NULL;
-	g_autofree char *line = g_data_input_stream_read_line_finish(G_DATA_INPUT_STREAM(source), result, NULL, &error);
-	if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-		return;
-	Preview *preview = data;
-	g_debug("preview-init: %s", line ? line : "closed");
-	g_auto(GStrv) fields = line ? g_strsplit(line, "\t", 3) : NULL;
-	if (!line || g_str_has_prefix(line, "exit\t")) {
-		if (preview->state == PREVIEW_STARTING) {
-			fail(preview);
-		} else {
-			tear_down(preview);
-			set_state(preview, PREVIEW_STOPPED);
-		}
-		return;
-	}
-	if (g_strcmp0(fields[0], "tile") == 0 && g_strv_length(fields) == 3) {
-		g_free(preview->wm_name);
-		preview->wm_name = g_strdup_printf("%s.%s", fields[1], fields[2]);
+	gboolean failed = preview->state == PREVIEW_STARTING;
+	tear_down(preview);
+	set_state(preview, failed ? PREVIEW_FAILED : PREVIEW_STOPPED);
+}
+
+/* What preview-init reports. */
+static void on_report(Preview *preview, const char *line)
+{
+	g_auto(GStrv) fields = g_strsplit(line, "\t", 3);
+	guint n = g_strv_length(fields);
+	if (n == 3 && g_str_equal(fields[0], "tile")) {
+		g_free(preview->instance);
+		g_free(preview->wm_class);
+		preview->instance = g_strdup(fields[1]);
+		preview->wm_class = g_strdup_printf("%s.%s", fields[1], fields[2]);
+		preview->tile = TRUE;
 		on_stage_changed(preview);
-	} else if (g_strcmp0(fields[0], "window") == 0) {
+	} else if (n && g_str_equal(fields[0], "window")) {
 		preview->ordinary = TRUE;
 	}
-	read_line(preview, G_DATA_INPUT_STREAM(source));
 }
 
-static void read_line(Preview *preview, GDataInputStream *stream)
+static void on_error(Preview *preview, const char *line)
 {
-	g_data_input_stream_read_line_async(stream, G_PRIORITY_DEFAULT, preview->cancellable, on_line, preview);
+	g_set_str(&preview->message, line);
 }
 
-static void on_error_line(GObject *source, GAsyncResult *result, gpointer data)
+/* Reads what a program of the sandbox writes, line by line: however much that
+ * is, the start of each line is all that is kept. */
+typedef struct {
+	Preview *preview;
+	GInputStream *stream;
+	void (*on_line)(Preview *preview, const char *line);
+	gsize length;
+	char line[MESSAGE_MAX];
+	char chunk[1024];
+} Reader;
+
+static void end_line(Reader *reader)
 {
+	if (reader->length) {
+		g_autofree char *line = g_utf8_make_valid(reader->line, (gssize)reader->length);
+		g_debug("%s", line);
+		reader->on_line(reader->preview, line);
+	}
+	reader->length = 0;
+}
+
+static void read_chunk(Reader *reader);
+
+static void on_chunk(GObject *source, GAsyncResult *result, gpointer data)
+{
+	Reader *reader = data;
 	g_autoptr(GError) error = NULL;
-	g_autofree char *line = g_data_input_stream_read_line_finish(G_DATA_INPUT_STREAM(source), result, NULL, &error);
-	if (!line)
+	gssize length = g_input_stream_read_finish(G_INPUT_STREAM(source), result, &error);
+	gboolean cancelled = g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+	if (length > 0) {
+		for (gssize i = 0; i < length; i++) {
+			if (reader->chunk[i] == '\n')
+				end_line(reader);
+			else if (reader->length < sizeof reader->line)
+				reader->line[reader->length++] = reader->chunk[i];
+		}
+		read_chunk(reader);
 		return;
-	Preview *preview = data;
-	g_debug("%s", line);
-	g_free(preview->message);
-	preview->message = g_utf8_make_valid(line, MIN(strlen(line), MESSAGE_MAX));
-	g_data_input_stream_read_line_async(G_DATA_INPUT_STREAM(source), G_PRIORITY_DEFAULT, preview->cancellable,
-					    on_error_line, preview);
+	}
+	Preview *preview = reader->preview;
+	if (!cancelled)
+		end_line(reader);
+	g_object_unref(reader->stream);
+	g_free(reader);
+	/* Both end with the last process of the sandbox: all was read by then. */
+	if (!cancelled && --preview->open_streams == 0)
+		ended(preview);
+}
+
+/* After GTK's own work: a dockapp that floods it does not stop the window. */
+static void read_chunk(Reader *reader)
+{
+	g_input_stream_read_async(reader->stream, reader->chunk, sizeof reader->chunk, G_PRIORITY_DEFAULT_IDLE,
+				  reader->preview->cancellable, on_chunk, reader);
+}
+
+static void read_lines(Preview *preview, GInputStream *stream, void (*on_line)(Preview *, const char *))
+{
+	Reader *reader = g_new0(Reader, 1);
+	reader->preview = preview;
+	reader->stream = g_object_ref(stream);
+	reader->on_line = on_line;
+	preview->open_streams++;
+	read_chunk(reader);
 }
 
 gboolean preview_start(Preview *preview, const PreviewSpec *spec, GError **error)
 {
 	preview_stop(preview);
 	g_clear_pointer(&preview->message, g_free);
-	g_clear_pointer(&preview->wm_name, g_free);
+	g_clear_pointer(&preview->instance, g_free);
+	g_clear_pointer(&preview->wm_class, g_free);
 	preview->ordinary = FALSE;
-	if (!spec->x11)
-		preview->wm_name = g_strdup("");
+	preview->tile = !spec->x11;
 
 	preview->directory = make_directory(error);
 	if (!preview->directory)
 		return FALSE;
-	g_autofree char *home = g_build_filename(preview->directory, "home", NULL);
 	g_autofree char *socket = g_build_filename(preview->directory, "wayland", NULL);
-	g_mkdir(home, 0700);
 	preview->stage = stage_new(socket, on_stage_changed, preview, error);
-	if (!preview->stage || !write_passwd(preview->directory, error) || (spec->x11 && !write_background(preview->directory, error)) ||
-	    (spec->home && !copy_files(spec->home, home, error))) {
+	if (!preview->stage || !write_passwd(preview->directory, error) ||
+	    (spec->x11 && !write_background(preview->directory, error))) {
 		tear_down(preview);
 		return FALSE;
 	}
@@ -325,13 +357,8 @@ gboolean preview_start(Preview *preview, const PreviewSpec *spec, GError **error
 		return FALSE;
 	}
 	preview->cancellable = g_cancellable_new();
-	g_autoptr(GDataInputStream) output =
-		g_data_input_stream_new(g_subprocess_get_stdout_pipe(preview->process));
-	g_autoptr(GDataInputStream) errors =
-		g_data_input_stream_new(g_subprocess_get_stderr_pipe(preview->process));
-	read_line(preview, output);
-	g_data_input_stream_read_line_async(errors, G_PRIORITY_DEFAULT, preview->cancellable, on_error_line,
-					    preview);
+	read_lines(preview, g_subprocess_get_stdout_pipe(preview->process), on_report);
+	read_lines(preview, g_subprocess_get_stderr_pipe(preview->process), on_error);
 	preview->timeout = g_timeout_add_seconds(START_TIMEOUT_S, on_timeout, preview);
 	set_state(preview, PREVIEW_STARTING);
 	return TRUE;
@@ -358,7 +385,8 @@ void preview_free(Preview *preview)
 		return;
 	tear_down(preview);
 	g_free(preview->message);
-	g_free(preview->wm_name);
+	g_free(preview->instance);
+	g_free(preview->wm_class);
 	g_free(preview);
 }
 
@@ -372,9 +400,10 @@ const char *preview_get_message(Preview *preview)
 	return preview->message;
 }
 
-const char *preview_get_wm_name(Preview *preview)
+const char *preview_get_wm_class(Preview *preview, const char **instance)
 {
-	return preview->wm_name && *preview->wm_name ? preview->wm_name : NULL;
+	*instance = preview->instance;
+	return preview->wm_class;
 }
 
 gboolean preview_is_ordinary(Preview *preview)

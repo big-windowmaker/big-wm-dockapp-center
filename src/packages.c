@@ -35,7 +35,9 @@ void packages_reload(Packages *packages)
 			continue;
 		}
 		*version = '\0';
-		g_hash_table_insert(packages->installed, name, version + 1);
+		/* An interrupted transaction can leave two of one package; the
+		 * version goes away with the name it is stored in. */
+		g_hash_table_replace(packages->installed, name, version + 1);
 	}
 }
 
@@ -131,12 +133,16 @@ static void on_query_output(GObject *source, GAsyncResult *result, gpointer data
 {
 	g_autoptr(GTask) task = data;
 	GError *error = NULL;
-	g_autofree char *output = NULL;
-	if (!g_subprocess_communicate_utf8_finish(G_SUBPROCESS(source), result, &output, NULL, &error))
+	g_autofree char *output = NULL, *errors = NULL;
+	if (!g_subprocess_communicate_utf8_finish(G_SUBPROCESS(source), result, &output, &errors, &error)) {
 		g_task_return_error(task, error);
-	else
-		g_task_return_pointer(task, output && *output ? parse_details(output) : NULL,
+	} else if (*output || strstr(errors, "was not found")) {
+		g_task_return_pointer(task, *output ? parse_details(output) : NULL,
 				      (GDestroyNotify)package_details_free);
+	} else {
+		g_strchomp(errors);
+		g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s", errors);
+	}
 }
 
 void packages_query_async(const Packages *packages, const char *name, GCancellable *cancellable,
@@ -145,7 +151,7 @@ void packages_query_async(const Packages *packages, const char *name, GCancellab
 	GTask *task = g_task_new(NULL, cancellable, callback, data);
 	GError *error = NULL;
 	g_autoptr(GSubprocessLauncher) launcher =
-		g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE);
+		g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
 	g_subprocess_launcher_setenv(launcher, "LC_ALL", "C", TRUE);
 	g_autoptr(GSubprocess) process = g_subprocess_launcher_spawn(
 		launcher, &error, "pacman", packages_version(packages, name) ? "-Qi" : "-Si", "--", name, NULL);

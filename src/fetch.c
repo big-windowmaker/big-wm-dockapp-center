@@ -6,11 +6,6 @@
 
 #include "files.h"
 
-void fetch_remove(const char *root)
-{
-	files_remove_tree(root);
-}
-
 static char *make_directory(GError **error)
 {
 	g_autofree char *parent = g_build_filename(g_get_user_cache_dir(), "big-wm-dockapp-center", NULL);
@@ -26,6 +21,13 @@ static char *make_directory(GError **error)
 	return g_steal_pointer(&directory);
 }
 
+static void on_cancelled(GCancellable *cancellable, gpointer process)
+{
+	g_subprocess_force_exit(process);
+}
+
+/* Every process that wrote in the directory is gone by now, cancelled or not:
+ * they hold the pipe that ended. */
 static void on_done(GObject *source, GAsyncResult *result, gpointer data)
 {
 	g_autoptr(GTask) task = data;
@@ -33,14 +35,14 @@ static void on_done(GObject *source, GAsyncResult *result, gpointer data)
 	const char *directory = g_task_get_task_data(task);
 	g_autofree char *errors = NULL;
 	GError *error = NULL;
-	if (g_subprocess_communicate_utf8_finish(process, result, NULL, &errors, &error) &&
-	    g_subprocess_get_successful(process)) {
-		g_task_return_pointer(task, g_build_filename(directory, "root", NULL), g_free);
+	gboolean finished = g_subprocess_communicate_utf8_finish(process, result, NULL, &errors, &error);
+	if (finished && g_subprocess_get_successful(process) &&
+	    !g_cancellable_is_cancelled(g_task_get_cancellable(task))) {
+		g_task_return_pointer(task, g_strdup(directory), g_free);
 		return;
 	}
-	g_subprocess_force_exit(process);
 	files_remove_tree(directory);
-	if (!error) {
+	if (finished) {
 		/* pacman says why in its last line. */
 		g_strchomp(errors);
 		const char *last = strrchr(errors, '\n');
@@ -73,7 +75,8 @@ void fetch_async(const char *package, GCancellable *cancellable, GAsyncReadyCall
 		g_object_unref(task);
 		return;
 	}
-	g_subprocess_communicate_utf8_async(process, NULL, cancellable, on_done, task);
+	g_cancellable_connect(cancellable, G_CALLBACK(on_cancelled), g_object_ref(process), g_object_unref);
+	g_subprocess_communicate_utf8_async(process, NULL, NULL, on_done, task);
 }
 
 char *fetch_finish(GAsyncResult *result, GError **error)

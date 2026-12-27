@@ -76,11 +76,14 @@ static gboolean run_step(gpointer data)
 static void on_changed(gpointer data)
 {
 	static gboolean started;
+	if (preview_get_stage(preview))
+		stage_drawn(preview_get_stage(preview));
 	switch (preview_get_state(preview)) {
 	case PREVIEW_RUNNING:
 		if (!started) {
 			started = TRUE;
-			g_print("name\t%s\n", preview_get_wm_name(preview) ?: "");
+			const char *instance;
+			g_print("name\t%s\n", preview_get_wm_class(preview, &instance) ?: "");
 			g_timeout_add(100, run_step, NULL);
 		}
 		break;

@@ -12,6 +12,7 @@
  *   Sessions           x11, xwayland (an X11 program on wlmaker), wayland
  *   WaylandReason      why there is no variant for the Wayland session
  *   Class              WM_CLASS of the tile, "instance.Class"
+ *   Instance           its instance, when that has a dot
  *   Requires           hardware: battery, cpufreq, sensors, wifi
  *   Gtk                draws with GTK (the session sets its scale apart)
  *   Essential          its package is part of the session: never uninstalled here
@@ -53,7 +54,7 @@ typedef struct {
 	char *program;
 	char **command, **command_xwayland, **command_configured, **command_override;
 	SessionKinds sessions;
-	char *wayland_reason, *wm_class;
+	char *wayland_reason, *wm_class, *wm_instance;
 	gboolean multiple, essential, local, trusted, autostart;
 	DockappOption options[DOCKAPP_OPTIONS];
 	char *config_file, *config_template, **configure;
@@ -90,6 +91,9 @@ gboolean dockapp_matches(const Dockapp *dockapp, char *const *folded_words);
 
 /* The command for a session, with the user's changes; owned by dockapp. */
 char **dockapp_command(const Dockapp *dockapp, gboolean wayland);
+/* The words as one line, quoted where g_shell_parse_argv and Window Maker need
+ * it; no shell reads it. */
+char *command_text(const char *const *argv);
 /* What the window manager calls the tile: the WM_CLASS instance, or the
  * program of a native Wayland dockapp. NULL while unknown (local ones). */
 char *dockapp_tile_name(const Dockapp *dockapp);

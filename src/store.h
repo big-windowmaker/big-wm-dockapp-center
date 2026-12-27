@@ -7,9 +7,10 @@
 
 char *store_catalog_path(void);
 
-/* A set of catalog ids. */
-GHashTable *store_load_favorites(void);
-gboolean store_save_favorites(GHashTable *favorites, GError **error);
+/* A set of catalog ids, or NULL when the file is there and cannot be read:
+ * then it is not replaced either. */
+GHashTable *store_load_favorites(GError **error);
+gboolean store_set_favorite(const char *id, gboolean favorite, GError **error);
 
 /* One key of one entry; the rest of the file stays as it is. */
 gboolean store_set_boolean(const char *id, const char *key, gboolean value, GError **error);

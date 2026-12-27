@@ -6,6 +6,5 @@
 #include <gio/gio.h>
 
 void fetch_async(const char *package, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
-/* The directory with the unpacked files; fetch_remove deletes it. */
+/* A directory for files_remove_tree; the unpacked files are in its "root". */
 char *fetch_finish(GAsyncResult *result, GError **error);
-void fetch_remove(const char *root);

@@ -73,16 +73,6 @@ static char *describe_instances(const Catalog *catalog, const Session *session, 
 	return text->len ? g_string_free(text, FALSE) : (g_string_free(text, TRUE), g_strdup(_("None")));
 }
 
-static char *join_command(char *const *argv)
-{
-	GString *text = g_string_new(NULL);
-	for (; *argv; argv++) {
-		g_autofree char *word = strpbrk(*argv, " \t\"'\\") || !**argv ? g_shell_quote(*argv) : g_strdup(*argv);
-		g_string_append_printf(text, "%s%s", text->len ? " " : "", word);
-	}
-	return g_string_free(text, FALSE);
-}
-
 static char *describe_variants(const Catalog *catalog, const Dockapp *dockapp)
 {
 	GString *text = g_string_new(NULL);
@@ -127,7 +117,8 @@ void details_show(GtkWindow *parent, const Catalog *catalog, const Session *sess
 	gtk_grid_set_row_spacing(grid, 4);
 	int row = 0;
 
-	g_autofree char *command = join_command(dockapp_command(dockapp, session_is_wayland(session)));
+	g_autofree char *command =
+		command_text((const char *const *)dockapp_command(dockapp, session_is_wayland(session)));
 	g_autofree char *sessions = details_sessions(dockapp);
 	g_autofree char *variants = describe_variants(catalog, dockapp);
 	g_autofree char *instances = describe_instances(catalog, session, dockapp);
