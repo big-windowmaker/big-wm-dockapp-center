@@ -2,7 +2,7 @@
 
 | Window Maker (X11) | wlmaker (Wayland) |
 |---|---|
-| ![Cubo em teste no X11](imagens/x11.png) | ![Galeria no wlmaker](imagens/wlmaker.png) |
+| ![Cubo em teste no X11](capturas/teste.png) | ![Galeria no wlmaker](capturas/wlmaker.png) |
 
 ## Comparação com a referência
 
@@ -34,7 +34,7 @@ não percebeu que o Orca dizia apenas "ícone"; os dois defeitos foram corrigido
 
 ## Traduções
 
-Inglês, português do Brasil e espanhol, 406 mensagens cada, sem pendência.
+Inglês, português do Brasil e espanhol, 436 mensagens cada, sem pendência.
 
 ## Verificado
 

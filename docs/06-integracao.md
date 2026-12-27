@@ -5,10 +5,10 @@
 | Repositório | Mudança |
 |---|---|
 | big-wm-dockapp-center | o programa e o catálogo |
-| packages | `windowmaker` -31, `wlmaker` -34, `big-dockapps` 17 |
+| packages | `windowmaker` -32, `wlmaker` -35, `big-dockapps` 18 |
 | big-wm | menu e login leem o catálogo; migração do menu; bandeja respeita o início com a sessão |
 | repo | publica os dois pacotes novos |
-| build-iso, iso-profiles | os dois pacotes na ISO |
+| build-iso, iso-profiles | os dois pacotes na ISO; os sete dockapps extras ficam fora |
 
 ## Menu
 
@@ -64,4 +64,4 @@ versão antiga.
 | ISO gerada com as mudanças | não executado |
 
 Com o `wlmaker` -33 em execução, trocar os pacotes fez os lançadores do Clip sumirem até o login
-seguinte. Com o -34 não acontece.
+seguinte. Desde o -34 não acontece.

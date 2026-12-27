@@ -32,16 +32,19 @@ pkgname = big-wm-dockapp-center
 	depends = libxcb
 	depends = wayland
 	depends = hicolor-icon-theme
-	depends = bubblewrap
+	depends = bubblewrap>=0.11
 	depends = xorg-xwayland
 	depends = bash
 	depends = pacman
 	depends = libarchive
+	depends = dbus
 	depends = python
 	depends = python-gobject
 	optdepends = pamac-gtk: instalar e desinstalar pela Central
-	optdepends = windowmaker>=0.96.0.r130.g558e67f-31: ver e mudar o Dock e o Clip do Window Maker
-	optdepends = wlmaker>=1:0.8.r96.g5576886-34: ver e mudar o Dock e o Clip do wlmaker
+	optdepends = pipewire-pulse: testar os dockapps de volume
+	optdepends = big-wm-session: a entrada em Configurações e os dockapps no login
+	optdepends = windowmaker>=1:0.96.0.r130.g558e67f-32: ver e mudar o Dock e o Clip do Window Maker
+	optdepends = wlmaker>=1:0.8.r96.g5576886-35: ver e mudar o Dock e o Clip do wlmaker
 
 pkgname = big-wm-dockapp-catalog
 	pkgdesc = Big WindowMaker: catálogo dos dockapps (Central de DockApps, menu e login das sessões)

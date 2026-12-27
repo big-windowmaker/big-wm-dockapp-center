@@ -5,21 +5,22 @@ aparece no que foi executado.
 
 | Sessão | passou | falhou | bloqueado | não executado | não aplicável |
 |---|---|---|---|---|---|
-| X11 | 463 | 0 | 15 | 62 | 195 |
-| wlmaker com XWayland | 540 | 0 | 26 | 13 | 156 |
-| wlmaker sem XWayland | 210 | 0 | 8 | 3 | 514 |
+| X11 | 541 | 0 | 15 | 76 | 208 |
+| wlmaker com XWayland | 607 | 0 | 26 | 25 | 182 |
+| wlmaker sem XWayland | 231 | 0 | 8 | 3 | 598 |
 
 - **Bloqueado:** `wmbattery` e `wmix` não iniciam sem bateria e sem placa de som; pacotes que a
   sessão exige não podem ser desinstalados, por decisão do projeto.
 - **Não executado:** instalar e desinstalar pela Central na outra sessão, ou pacotes que não estavam
-  no repositório da máquina virtual.
+  no repositório da máquina virtual, como os sete dockapps extras.
 - **Não aplicável:** variante de outra sessão, programa sem preferências ou de instância única.
 
 ## Onde foi testado
 
 | Ambiente | Usado para |
 |---|---|
-| Testes do Meson e CI: catálogo, leitura do estado, cobertura do inventário | todo commit |
+| Testes do Meson: catálogo e arquivos do usuário, teclas de acesso, compositor da prévia | todo pull request |
+| CI: os mesmos testes, catálogo comparado com o `big-dockapps` e com a ISO, pacote e namcap | todo pull request |
 | Laboratório: Window Maker em Xvfb e wlmaker sem tela, com perfil descartável | matriz, prévias, sessões repetidas, tema escuro, escala 2× |
 | Máquina virtual com a ISO, 2 processadores e 4 GiB, login pelo wdm | prova do cubo, pacotes, migração, conta nova, tempos |
 
@@ -60,7 +61,9 @@ Fechada, a Central não deixa nada em execução.
 
 | Suíte | Resultado |
 |---|---|
-| big-wm `tests/run.sh` | passou, 95 verificações |
+| big-wm `tests/run.sh` | passou |
+| Testes do Meson, também com AddressSanitizer e UBSan | passou, 3 de 3, nenhum erro de memória |
+| Os 53 programas com teste no quadro, um a um | passou, 53 de 53 |
 | wlmaker `ctest` | passou, 30 de 30 |
 | windowmaker, `makepkg` com os testes do pacote | passou |
 | big-dockapps, `makepkg` | passou |
@@ -73,7 +76,7 @@ Fechada, a Central não deixa nada em execução.
 |---|---|
 | Só com o teclado | passou |
 | Orca 51.2 lê galeria, ficha e mensagens | passou |
-| pt_BR, espanhol e inglês (406 mensagens) | passou |
+| pt_BR, espanhol e inglês (436 mensagens) | passou |
 | Tema claro e escuro, escala 1× e 2× | passou |
 | 1280 × 800 e 1360 × 768 | passou |
 
@@ -87,6 +90,8 @@ Fechada, a Central não deixa nada em execução.
 | Mensagem "está no Clip" continuava após o ícone ser arrastado para fora | Central |
 | Quatro dockapps GTK não eram reconhecidos no Window Maker | Central |
 | Dockapp colocado voltava em outro lugar no login | wlmaker, windowmaker |
+| `wmMatrix` preto no wlmaker: desenhava numa janela que ninguém mostrava | big-dockapps |
+| Sair e entrar em menos de um segundo trazia de volta o dockapp X11 removido | big-wm |
 
 ## Não executado
 

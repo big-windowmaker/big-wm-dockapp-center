@@ -5,7 +5,7 @@ escreve em `WMState`, `State.plist` nem `Dockapps.plist`.
 
 ## A extensão em cada gerenciador
 
-| | Window Maker -31 | wlmaker -34 |
+| | Window Maker -32 | wlmaker -35 |
 |---|---|---|
 | Patch | `0042` | `Lets programs put, move and remove dock apps` e mais dois |
 | Estado | propriedade `_WINDOWMAKER_DOCK_STATE` na janela raiz | eventos de `zwlmaker_dock_control_v1` |
@@ -24,7 +24,7 @@ Dock.
 | Mover | entre Dock e Clip e entre ícones, com desfazer |
 | Remover | encerra só aquele ícone; pacote e preferências ficam; com desfazer |
 | Ícone travado | pergunta antes de remover; volta travado ao desfazer |
-| Segunda cópia | só no Window Maker, nos 17 programas que a aceitam |
+| Segunda cópia | só no Window Maker, nos 22 programas que a aceitam |
 | Clique repetido | não cria cópia: enquanto o pedido corre, os botões ficam presos |
 | Sem lugar | diz que está cheio; nada muda |
 
@@ -49,8 +49,8 @@ Dock, remover, adicionar, sair e entrar, remover, sair e entrar.
 
 | Sessão | Resultado |
 |---|---|
-| X11 | 37 de 39; `wmbattery` e `wmix` não iniciam sem bateria e sem placa de som |
-| wlmaker com XWayland | 43 de 45, com as mesmas duas exceções |
+| X11 | 44 de 46; `wmbattery` e `wmix` não iniciam sem bateria e sem placa de som |
+| wlmaker com XWayland | 49 de 51, com as mesmas duas exceções |
 | wlmaker sem XWayland | 10 de 10 |
 
 Depois do login cada item voltou uma vez e no mesmo lugar.
