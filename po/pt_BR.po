@@ -1,0 +1,1951 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-dockapp-center\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 19:25-0300\n"
+"PO-Revision-Date: 2026-12-27 13:00-0300\n"
+"Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: catalog/dockapps.desktop.in
+msgid "Clocks and calendar"
+msgstr "Relógios e calendário"
+
+#: catalog/dockapps.desktop.in
+msgid "System"
+msgstr "Sistema"
+
+#: catalog/dockapps.desktop.in
+msgid "Network and power"
+msgstr "Rede e energia"
+
+#: catalog/dockapps.desktop.in
+msgid "Sound and music"
+msgstr "Som e música"
+
+#: catalog/dockapps.desktop.in
+msgid "Weather and sky"
+msgstr "Clima e céu"
+
+#: catalog/dockapps.desktop.in
+msgid "Tools"
+msgstr "Ferramentas"
+
+#: catalog/dockapps.desktop.in
+msgid "Fun"
+msgstr "Diversão"
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, calendar and agenda"
+msgstr "Relógio, calendário e agenda"
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, month calendar and appointments. A click opens the agenda."
+msgstr "Relógio, calendário do mês e compromissos. Um clique abre a agenda."
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;appointments;events;caldav;"
+msgstr "hora;data;compromissos;eventos;caldav;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up appointments, never your calendars."
+msgstr "Mostra compromissos fictícios, nunca os seus calendários."
+
+#: catalog/dockapps.desktop.in
+msgid "Clock and calendar"
+msgstr "Relógio e calendário"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The classic Window Maker clock: time above, day of the week and date below."
+msgstr ""
+"O relógio clássico do Window Maker: hora em cima, dia da semana e data "
+"embaixo."
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;classic;"
+msgstr "hora;data;clássico;"
+
+#: catalog/dockapps.desktop.in
+msgid "Calendar and clock"
+msgstr "Calendário e relógio"
+
+#: catalog/dockapps.desktop.in
+msgid "Time, day, month and weekday in a dark display."
+msgstr "Hora, dia, mês e dia da semana num visor escuro."
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;"
+msgstr "hora;data;"
+
+#: catalog/dockapps.desktop.in
+msgid "Clock with date"
+msgstr "Relógio com data"
+
+#: catalog/dockapps.desktop.in
+msgid "Analog clock with the date. A click changes it to digital."
+msgstr "Relógio de ponteiros com a data. Um clique muda para digital."
+
+#: catalog/dockapps.desktop.in
+msgid "time;analog;digital;"
+msgstr "hora;ponteiros;digital;"
+
+#: catalog/dockapps.desktop.in
+msgid "Clock with alarms"
+msgstr "Relógio com alarmes"
+
+#: catalog/dockapps.desktop.in
+msgid "LCD clock with alarms, several styles and a calendar."
+msgstr "Relógio em visor LCD com alarmes, vários estilos e calendário."
+
+#: catalog/dockapps.desktop.in
+msgid "time;alarm;lcd;"
+msgstr "hora;alarme;despertador;lcd;"
+
+#: catalog/dockapps.desktop.in
+msgid "World clock"
+msgstr "Relógio mundial"
+
+#: catalog/dockapps.desktop.in
+msgid "The time in five cities or time zones at once."
+msgstr "A hora de cinco cidades ou fusos ao mesmo tempo."
+
+#: catalog/dockapps.desktop.in
+msgid "time;timezone;utc;cities;"
+msgstr "hora;fuso horário;utc;cidades;"
+
+#: catalog/dockapps.desktop.in
+msgid "Analog clock"
+msgstr "Relógio analógico"
+
+#: catalog/dockapps.desktop.in
+msgid "A simple clock with hands."
+msgstr "Um relógio simples de ponteiros."
+
+#: catalog/dockapps.desktop.in
+msgid "time;hands;"
+msgstr "hora;ponteiros;"
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, WPrefs and shutdown"
+msgstr "Relógio, WPrefs e desligar"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A clock with two buttons: the window manager's preferences and the shutdown "
+"dialog."
+msgstr ""
+"Um relógio com dois botões: as preferências do gerenciador de janelas e o "
+"desligamento."
+
+#: catalog/dockapps.desktop.in
+msgid "time;power;preferences;"
+msgstr "hora;desligar;preferências;"
+
+#: catalog/dockapps.desktop.in
+msgid "Runs apart from the session: its buttons change nothing here."
+msgstr "Roda separado da sessão: os botões não mudam nada aqui."
+
+#: catalog/dockapps.desktop.in
+msgid "Clock"
+msgstr "Relógio"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Clock with hands and digits, drawn by the Wayland session's own toolkit."
+msgstr "Relógio de ponteiros e dígitos, desenhado pela própria sessão Wayland."
+
+#: catalog/dockapps.desktop.in
+msgid "time;analog;native;"
+msgstr "hora;ponteiros;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native clock and calendar"
+msgstr "Relógio e calendário nativos"
+
+#: catalog/dockapps.desktop.in
+msgid "The wmclock look without XWayland: time above, day and date below."
+msgstr ""
+"A aparência do wmclock sem o XWayland: hora em cima, dia e data embaixo."
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;native;"
+msgstr "hora;data;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "CPU usage"
+msgstr "Uso da CPU"
+
+#: catalog/dockapps.desktop.in
+msgid "Processor load as a percentage and a graph, on an LCD display."
+msgstr "Uso do processador em porcentagem e gráfico, num visor LCD."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;monitor;"
+msgstr "processador;carga;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "Processor cores"
+msgstr "Núcleos do processador"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The use of each processor core in a bar of its own, and of all of them on "
+"top."
+msgstr ""
+"O uso de cada núcleo do processador em uma barra própria e, no alto, o de "
+"todos juntos."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;cpu;cores;load;monitor;"
+msgstr "processador;cpu;núcleos;carga;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "3D CPU cube"
+msgstr "Cubo 3D da CPU"
+
+#: catalog/dockapps.desktop.in
+msgid "A cube that spins faster the busier the processor is."
+msgstr "Um cubo que gira mais depressa quanto mais o processador trabalha."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;animation;"
+msgstr "processador;carga;animação;"
+
+#: catalog/dockapps.desktop.in
+msgid "CPU frequency"
+msgstr "Frequência da CPU"
+
+#: catalog/dockapps.desktop.in
+msgid "The processor's clock speed and power governor."
+msgstr "A frequência do processador e o modo de energia em uso."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;clock;governor;mhz;"
+msgstr "processador;governador;mhz;"
+
+#: catalog/dockapps.desktop.in
+msgid "CPU, disk and memory"
+msgstr "CPU, disco e memória"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Three graphs that take turns with a click: processor, disk activity and "
+"memory."
+msgstr ""
+"Três gráficos que se alternam com um clique: processador, disco e memória."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;io;monitor;"
+msgstr "processador;carga;es;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "Busiest processes"
+msgstr "Processos mais ativos"
+
+#: catalog/dockapps.desktop.in
+msgid "The three processes that use the most processor or memory."
+msgstr "Os três processos que mais usam processador ou memória."
+
+#: catalog/dockapps.desktop.in
+msgid "processes;top;monitor;"
+msgstr "processos;tarefas;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "Lists made-up programs."
+msgstr "Lista programas inventados."
+
+#: catalog/dockapps.desktop.in
+msgid "Users, processes and load"
+msgstr "Usuários, processos e carga"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Logged-in users, processes, how long the computer has been on and its "
+"average load."
+msgstr ""
+"Usuários conectados, processos, há quanto tempo o computador está ligado e a "
+"carga média."
+
+#: catalog/dockapps.desktop.in
+msgid "uptime;load average;processes;users;monitor;"
+msgstr "tempo ligado;uptime;carga média;processos;usuários;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "Memory and swap"
+msgstr "Memória e swap"
+
+#: catalog/dockapps.desktop.in
+msgid "Memory and swap in use, on an LCD display."
+msgstr "Memória e swap em uso, num visor LCD."
+
+#: catalog/dockapps.desktop.in
+msgid "ram;monitor;"
+msgstr "ram;monitor;"
+
+#: catalog/dockapps.desktop.in
+msgid "Filesystem usage"
+msgstr "Uso dos discos"
+
+#: catalog/dockapps.desktop.in
+msgid "How full each mounted filesystem is, one bar for each."
+msgstr ""
+"A ocupação de cada sistema de arquivos montado, uma barra para cada um."
+
+#: catalog/dockapps.desktop.in
+msgid "disk;space;partitions;"
+msgstr "disco;espaço;partições;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows the disks of the preview, not yours."
+msgstr "Mostra os discos da prévia, não os seus."
+
+#: catalog/dockapps.desktop.in
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: catalog/dockapps.desktop.in
+msgid "Processor and system temperatures, with a graph."
+msgstr "Temperatura do processador e do sistema, com gráfico."
+
+#: catalog/dockapps.desktop.in
+msgid "sensors;heat;celsius;"
+msgstr "sensores;calor;celsius;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up sensor."
+msgstr "Mostra um sensor fictício."
+
+#: catalog/dockapps.desktop.in
+msgid "Native CPU graph"
+msgstr "Gráfico nativo da CPU"
+
+#: catalog/dockapps.desktop.in
+msgid "Load of every processor core as a colored graph."
+msgstr "Uso de cada núcleo do processador num gráfico colorido."
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;cores;native;"
+msgstr "processador;carga;núcleos;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native memory graph"
+msgstr "Gráfico nativo da memória"
+
+#: catalog/dockapps.desktop.in
+msgid "Memory in use as a graph over time."
+msgstr "Memória em uso num gráfico ao longo do tempo."
+
+#: catalog/dockapps.desktop.in
+msgid "ram;native;"
+msgstr "ram;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Network traffic"
+msgstr "Tráfego de rede"
+
+#: catalog/dockapps.desktop.in
+msgid "Data sent and received, as a number and a graph."
+msgstr "Dados enviados e recebidos, em número e gráfico."
+
+#: catalog/dockapps.desktop.in
+msgid "internet;speed;download;upload;"
+msgstr "internet;velocidade;download;upload;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up traffic: the preview has no network."
+msgstr "Mostra um tráfego fictício: a prévia não tem rede."
+
+#: catalog/dockapps.desktop.in
+msgid "Network addresses"
+msgstr "Endereços de rede"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"IP address, mask, gateway and MAC address of the connection. A click shows "
+"the next interface."
+msgstr ""
+"Endereço IP, máscara, gateway e endereço MAC da conexão. Um clique mostra a "
+"próxima interface."
+
+#: catalog/dockapps.desktop.in
+msgid "ip;mac;gateway;interface;ethernet;wifi;"
+msgstr "ip;mac;gateway;roteador;interface;ethernet;wifi;"
+
+#: catalog/dockapps.desktop.in
+msgid "A picture with made-up addresses: the preview has no network to show."
+msgstr "Imagem com endereços fictícios: a prévia não tem rede para mostrar."
+
+#: catalog/dockapps.desktop.in
+msgid "Wi-Fi signal"
+msgstr "Sinal do Wi-Fi"
+
+#: catalog/dockapps.desktop.in
+msgid "Quality of the wireless connection."
+msgstr "Qualidade da conexão sem fio."
+
+#: catalog/dockapps.desktop.in
+msgid "wireless;network;signal;"
+msgstr "sem fio;rede;sinal;"
+
+#: catalog/dockapps.desktop.in
+msgid "The preview has no network: the display reads NO."
+msgstr "A prévia não tem rede: o visor mostra NO."
+
+#: catalog/dockapps.desktop.in
+msgid "Battery"
+msgstr "Bateria"
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge and time left, on a dial."
+msgstr "Carga da bateria e tempo restante, num mostrador."
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;"
+msgstr "energia;carga;notebook;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up battery."
+msgstr "Mostra uma bateria fictícia."
+
+#: catalog/dockapps.desktop.in
+msgid "Battery (LCD display)"
+msgstr "Bateria (visor LCD)"
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge and time left, on an LCD display."
+msgstr "Carga da bateria e tempo restante, num visor LCD."
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;lcd;"
+msgstr "energia;carga;notebook;lcd;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native network graph"
+msgstr "Gráfico nativo da rede"
+
+#: catalog/dockapps.desktop.in
+msgid "Network traffic as a graph over time."
+msgstr "Tráfego de rede num gráfico ao longo do tempo."
+
+#: catalog/dockapps.desktop.in
+msgid "internet;speed;native;"
+msgstr "internet;velocidade;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native battery"
+msgstr "Bateria nativa"
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge, state and time left in plain text."
+msgstr "Carga, estado e tempo restante da bateria em texto."
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;native;"
+msgstr "energia;carga;notebook;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Volume and microphone"
+msgstr "Volume e microfone"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Volume of the speakers and of the microphone, with the choice of device."
+msgstr "Volume da saída de som e do microfone, com escolha do dispositivo."
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;"
+msgstr "som;áudio;mixer;mudo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Moves a pretend volume; your sound does not change."
+msgstr "Move um volume fictício; o seu som não muda."
+
+#: catalog/dockapps.desktop.in
+msgid "Volume"
+msgstr "Volume"
+
+#: catalog/dockapps.desktop.in
+msgid "Mixer with a volume knob, a balance slider and a channel selector."
+msgstr "Mixer com botão giratório de volume, balanço e seletor de canal."
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;knob;"
+msgstr "som;áudio;mixer;mudo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native mixer"
+msgstr "Mixer nativo"
+
+#: catalog/dockapps.desktop.in
+msgid "Volume with the wheel, mute with a click, without XWayland."
+msgstr "Volume pela roda do mouse e mudo com um clique, sem o XWayland."
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;native;"
+msgstr "som;áudio;mudo;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "Music player control"
+msgstr "Controle de música"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Buttons and display for the music player in use. A double click on the "
+"display opens it."
+msgstr ""
+"Botões e visor para o tocador de música em uso. Um clique duplo no visor o "
+"abre."
+
+#: catalog/dockapps.desktop.in
+msgid "audio;mpris;play;pause;"
+msgstr "áudio;mpris;tocar;pausar;player;"
+
+#: catalog/dockapps.desktop.in
+msgid "Controls a pretend player, not yours."
+msgstr "Controla um tocador fictício, não o seu."
+
+#: catalog/dockapps.desktop.in
+msgid "Weather"
+msgstr "Clima"
+
+#: catalog/dockapps.desktop.in
+msgid "Temperature, humidity, pressure and wind at an airport near you."
+msgstr "Temperatura, umidade, pressão e vento num aeroporto perto de você."
+
+#: catalog/dockapps.desktop.in
+msgid "temperature;forecast;metar;rain;"
+msgstr "tempo;temperatura;metar;chuva;"
+
+#: catalog/dockapps.desktop.in
+msgid "Airport (ICAO code)"
+msgstr "Aeroporto (código ICAO)"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up report: the preview has no network."
+msgstr "Mostra um boletim fictício: a prévia não tem rede."
+
+#: catalog/dockapps.desktop.in
+msgid "Sunrise and sunset"
+msgstr "Nascer e pôr do sol"
+
+#: catalog/dockapps.desktop.in
+msgid "The times the sun rises and sets today where you are."
+msgstr "A hora em que o sol nasce e se põe hoje onde você está."
+
+#: catalog/dockapps.desktop.in
+msgid "sun;dawn;dusk;"
+msgstr "sol;amanhecer;anoitecer;"
+
+#: catalog/dockapps.desktop.in
+msgid "Latitude (north positive)"
+msgstr "Latitude (norte positivo)"
+
+#: catalog/dockapps.desktop.in
+msgid "Longitude (west positive)"
+msgstr "Longitude (oeste positivo)"
+
+#: catalog/dockapps.desktop.in
+msgid "Moon phase"
+msgstr "Fase da lua"
+
+#: catalog/dockapps.desktop.in
+msgid "Tonight's moon. Clicks show its age and position."
+msgstr "A lua de hoje. Cliques mostram a idade e a posição dela."
+
+#: catalog/dockapps.desktop.in
+msgid "moon;astronomy;"
+msgstr "lua;astronomia;"
+
+#: catalog/dockapps.desktop.in
+msgid "Earth globe"
+msgstr "Globo terrestre"
+
+#: catalog/dockapps.desktop.in
+msgid "The Earth with day and night, which you can turn and zoom."
+msgstr "A Terra com o dia e a noite, que você pode girar e aproximar."
+
+#: catalog/dockapps.desktop.in
+msgid "earth;world;map;"
+msgstr "terra;mundo;mapa;"
+
+#: catalog/dockapps.desktop.in
+msgid "System tray"
+msgstr "Bandeja do sistema"
+
+#: catalog/dockapps.desktop.in
+msgid "The icons of programs that run in the background."
+msgstr "Os ícones dos programas que ficam em segundo plano."
+
+#: catalog/dockapps.desktop.in
+msgid "icons;notification area;"
+msgstr "ícones;área de notificação;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows pretend icons; your tray stays where it is."
+msgstr "Mostra ícones fictícios; a sua bandeja fica onde está."
+
+#: catalog/dockapps.desktop.in
+msgid "Native system tray"
+msgstr "Bandeja nativa do sistema"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The icons of programs that run in the background, in the Wayland session."
+msgstr "Os ícones dos programas que ficam em segundo plano, na sessão Wayland."
+
+#: catalog/dockapps.desktop.in
+msgid "icons;notification area;native;"
+msgstr "ícones;área de notificação;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "The tray belongs to the session: a second one would take its icons."
+msgstr "A bandeja pertence à sessão: uma segunda tomaria os ícones dela."
+
+#: catalog/dockapps.desktop.in
+msgid "Tabbed Dock controller"
+msgstr "Controlador do Dock com Abas"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows, hides and sets up the Tabbed Dock at the bottom of the screen."
+msgstr "Mostra, esconde e configura o Dock com Abas na parte de baixo da tela."
+
+#: catalog/dockapps.desktop.in
+msgid "taskbar;panel;tabs;"
+msgstr "barra de tarefas;painel;abas;"
+
+#: catalog/dockapps.desktop.in
+msgid "Clipboard history"
+msgstr "Histórico da área de transferência"
+
+#: catalog/dockapps.desktop.in
+msgid "Keeps what you copied so you can paste it again."
+msgstr "Guarda o que você copiou para colar de novo."
+
+#: catalog/dockapps.desktop.in
+msgid "copy;paste;clipboard;"
+msgstr "copiar;colar;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up copies, never your history."
+msgstr "Mostra cópias fictícias, nunca o seu histórico."
+
+#: catalog/dockapps.desktop.in
+msgid "Calculator"
+msgstr "Calculadora"
+
+#: catalog/dockapps.desktop.in
+msgid "A small calculator with memories, right in the tile."
+msgstr "Uma pequena calculadora com memórias, no próprio ladrilho."
+
+#: catalog/dockapps.desktop.in
+msgid "math;sum;numbers;"
+msgstr "matemática;conta;soma;números;"
+
+#: catalog/dockapps.desktop.in
+msgid "Work timer"
+msgstr "Cronômetro de trabalho"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Measures the time spent in each project, with start, pause and stop buttons."
+msgstr ""
+"Mede o tempo gasto em cada projeto, com botões de iniciar, pausar e parar."
+
+#: catalog/dockapps.desktop.in
+msgid "stopwatch;hours;project;timesheet;"
+msgstr "cronômetro;horas;projeto;ponto;"
+
+#: catalog/dockapps.desktop.in
+msgid "Caps Lock and Num Lock"
+msgstr "Caps Lock e Num Lock"
+
+#: catalog/dockapps.desktop.in
+msgid "Lights up while Caps Lock, Num Lock or Scroll Lock is on."
+msgstr "Acende enquanto o Caps Lock, o Num Lock ou o Scroll Lock está ligado."
+
+#: catalog/dockapps.desktop.in
+msgid "keyboard;caps lock;num lock;scroll lock;indicator;"
+msgstr "teclado;maiúsculas;caps lock;num lock;scroll lock;indicador;"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The Wayland session tells X11 programs about the keyboard only while one of "
+"them has the focus."
+msgstr ""
+"A sessão Wayland só informa o teclado aos programas X11 enquanto um deles "
+"tem o foco."
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A picture with two lights on: the preview has no keyboard. With every light "
+"off the tile is black."
+msgstr ""
+"Imagem com duas luzes acesas: a prévia não tem teclado. Com todas apagadas, "
+"o ladrilho fica preto."
+
+#: catalog/dockapps.desktop.in
+msgid "Workspace pager"
+msgstr "Áreas de trabalho"
+
+#: catalog/dockapps.desktop.in
+msgid "A button for each workspace: click to go there."
+msgstr "Um botão para cada área de trabalho: clique para ir até ela."
+
+#: catalog/dockapps.desktop.in
+msgid "workspaces;desktops;switch;"
+msgstr "espaços;desktops;alternar;"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The workspaces of the Wayland session do not reach X11 programs. Use the "
+"Clip's arrows to switch."
+msgstr ""
+"As áreas de trabalho da sessão Wayland não chegam aos programas X11. Use as "
+"setas do Clip para trocar."
+
+#: catalog/dockapps.desktop.in
+msgid "The preview has no workspaces to switch."
+msgstr "A prévia não tem áreas de trabalho para trocar."
+
+#: catalog/dockapps.desktop.in
+msgid "4-button launcher"
+msgstr "Lançador de 4 botões"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Four small buttons in one tile: terminal, files, web browser and "
+"applications."
+msgstr ""
+"Quatro botões pequenos num só ladrilho: terminal, arquivos, navegador e "
+"aplicativos."
+
+#: catalog/dockapps.desktop.in
+msgid "launch;shortcuts;buttons;"
+msgstr "abrir;atalhos;botões;"
+
+#: catalog/dockapps.desktop.in
+msgid "Disks and USB drives"
+msgstr "Discos e pendrives"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Mounts, unmounts and ejects disks and USB drives, and shows their usage."
+msgstr "Monta, desmonta e ejeta discos e pendrives, e mostra a ocupação deles."
+
+#: catalog/dockapps.desktop.in
+msgid "mount;eject;removable;pendrive;"
+msgstr "montar;ejetar;removível;usb;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a pretend USB drive; no disk is touched."
+msgstr "Mostra um pendrive fictício; nenhum disco é tocado."
+
+#: catalog/dockapps.desktop.in
+msgid "Mount fstab partitions"
+msgstr "Montar partições do fstab"
+
+#: catalog/dockapps.desktop.in
+msgid "Mounts and unmounts the partitions listed in /etc/fstab."
+msgstr "Monta e desmonta as partições listadas em /etc/fstab."
+
+#: catalog/dockapps.desktop.in
+msgid "mount;disk;partition;"
+msgstr "montar;disco;partição;"
+
+#: catalog/dockapps.desktop.in
+msgid "Shows pretend partitions; no disk is touched."
+msgstr "Mostra partições fictícias; nenhum disco é tocado."
+
+#: catalog/dockapps.desktop.in
+msgid "Shut down and restart"
+msgstr "Desligar e reiniciar"
+
+#: catalog/dockapps.desktop.in
+msgid "A button that asks whether to shut down or restart the computer."
+msgstr "Um botão que pergunta se é para desligar ou reiniciar o computador."
+
+#: catalog/dockapps.desktop.in
+msgid "power;reboot;halt;"
+msgstr "energia;reiniciar;encerrar;"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The buttons do nothing here: the preview cannot reach the power control."
+msgstr ""
+"Os botões não fazem nada aqui: a prévia não alcança o controle de energia."
+
+#: catalog/dockapps.desktop.in
+msgid "Window organization"
+msgstr "Organização de janelas"
+
+#: catalog/dockapps.desktop.in
+msgid "Chooses how windows share the screen: zones, tiling or scrolling."
+msgstr "Escolhe como as janelas dividem a tela: zonas, mosaico ou rolagem."
+
+#: catalog/dockapps.desktop.in
+msgid "tiling;zones;layout;snap;"
+msgstr "mosaico;zonas;layout;encaixe;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native window organization"
+msgstr "Organização de janelas nativa"
+
+#: catalog/dockapps.desktop.in
+msgid "Chooses how windows share the screen in the Wayland session."
+msgstr "Escolhe como as janelas dividem a tela na sessão Wayland."
+
+#: catalog/dockapps.desktop.in
+msgid "tiling;zones;layout;snap;native;"
+msgstr "mosaico;zonas;layout;encaixe;nativo;"
+
+#: catalog/dockapps.desktop.in
+msgid "On-screen keyboard and gamepad"
+msgstr "Teclado e controle na tela"
+
+#: catalog/dockapps.desktop.in
+msgid "Opens the on-screen keyboard and turns gamepad control on and off."
+msgstr "Abre o teclado na tela e liga ou desliga o uso do controle de jogo."
+
+#: catalog/dockapps.desktop.in
+msgid "accessibility;touch;joystick;"
+msgstr "acessibilidade;toque;joystick;gamepad;"
+
+#: catalog/dockapps.desktop.in
+msgid "Eyes that follow the pointer"
+msgstr "Olhos que seguem o ponteiro"
+
+#: catalog/dockapps.desktop.in
+msgid "A pair of eyes that look at the pointer wherever it goes."
+msgstr "Um par de olhos que acompanha o ponteiro para onde ele for."
+
+#: catalog/dockapps.desktop.in
+msgid "xeyes;mouse;"
+msgstr "xeyes;mouse;"
+
+#: catalog/dockapps.desktop.in
+msgid "The eyes follow the pointer only over the preview."
+msgstr "Os olhos seguem o ponteiro só sobre a prévia."
+
+#: catalog/dockapps.desktop.in
+msgid "The Matrix"
+msgstr "Matrix"
+
+#: catalog/dockapps.desktop.in
+msgid "The green characters of The Matrix falling down the tile."
+msgstr "Os caracteres verdes de Matrix caindo pelo ladrilho."
+
+#: catalog/dockapps.desktop.in
+msgid "screensaver;animation;movie;"
+msgstr "protetor de tela;animação;filme;"
+
+#: catalog/dockapps.desktop.in
+msgid "Tic-tac-toe"
+msgstr "Jogo da velha"
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A game against the computer in a tile. The right button switches between the "
+"board and the score."
+msgstr ""
+"Uma partida contra o computador em um ladrilho. O botão direito alterna "
+"entre o tabuleiro e o placar."
+
+#: catalog/dockapps.desktop.in
+msgid "game;noughts and crosses;"
+msgstr "jogo;velha;tabuleiro;"
+
+#: catalog/dockapps.desktop.in
+msgid "Native eyes"
+msgstr "Olhos nativos"
+
+#: catalog/dockapps.desktop.in
+msgid "A pair of eyes that look at the pointer all over the Wayland session."
+msgstr "Um par de olhos que acompanha o ponteiro por toda a sessão Wayland."
+
+#: catalog/dockapps.desktop.in
+msgid "xeyes;mouse;native;"
+msgstr "xeyes;mouse;nativo;"
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in src/main.c
+#: src/window.c
+msgid "DockApp Center"
+msgstr "Central de DockApps"
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "Dockapp manager"
+msgstr "Gerenciador de dockapps"
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "Find, try and arrange the dockapps of the Dock and the Clip"
+msgstr "Encontre, teste e organize os dockapps do Dock e do Clip"
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "dockapp;dock;clip;widget;applet;monitor;clock;"
+msgstr "dockapp;dock;clip;widget;miniaplicativo;monitor;relógio;"
+
+#: src/details.c src/window.c
+msgid "Not known"
+msgstr "Não informado"
+
+#: src/details.c
+msgid "X11"
+msgstr "X11"
+
+#: src/details.c
+msgid "Wayland, through XWayland"
+msgstr "Wayland, pelo XWayland"
+
+#: src/details.c
+msgid "Wayland"
+msgstr "Wayland"
+
+#: src/details.c
+msgid "a battery"
+msgstr "uma bateria"
+
+#: src/details.c
+msgid "a processor whose frequency can be read"
+msgstr "um processador que informe a frequência"
+
+#: src/details.c
+msgid "temperature sensors"
+msgstr "sensores de temperatura"
+
+#: src/details.c
+msgid "a Wi-Fi card"
+msgstr "uma placa Wi-Fi"
+
+#: src/details.c
+msgid "running"
+msgstr "em execução"
+
+#: src/details.c
+msgid "not running"
+msgstr "parado"
+
+#: src/details.c
+msgid "None"
+msgstr "Nenhum"
+
+#: src/details.c
+msgid "_Close"
+msgstr "_Fechar"
+
+#: src/details.c
+msgid "Live: the dockapp itself, apart from the session"
+msgstr "Ao vivo: o próprio dockapp, separado da sessão"
+
+#: src/details.c
+msgid "Demonstration: the dockapp itself, with made-up data"
+msgstr "Demonstração: o próprio dockapp, com dados inventados"
+
+#: src/details.c src/window.c
+msgid "Picture"
+msgstr "Imagem"
+
+#: src/details.c
+msgid "License"
+msgstr "Licença"
+
+#: src/details.c
+msgid "Home page"
+msgstr "Página do projeto"
+
+#: src/details.c
+msgid "Command"
+msgstr "Comando"
+
+#: src/details.c
+msgid "Origin"
+msgstr "Origem"
+
+#: src/details.c
+msgid "Added by you; the file stays where it is"
+msgstr "Adicionado por você; o arquivo continua onde está"
+
+#: src/details.c src/window.c
+msgid "Package"
+msgstr "Pacote"
+
+#: src/details.c
+msgid "Installed version"
+msgstr "Versão instalada"
+
+#: src/details.c src/window.c
+msgid "Not installed"
+msgstr "Não instalado"
+
+#: src/details.c
+msgid "Repository"
+msgstr "Repositório"
+
+#: src/details.c
+msgid "Version offered"
+msgstr "Versão disponível"
+
+#: src/details.c
+msgid "Download"
+msgstr "Download"
+
+#: src/details.c
+msgid "Size installed"
+msgstr "Tamanho instalado"
+
+#: src/details.c
+msgid "Packaged by"
+msgstr "Empacotado por"
+
+#: src/details.c
+msgid "Needs the packages"
+msgstr "Precisa dos pacotes"
+
+#: src/details.c
+msgid "Needed by"
+msgstr "Necessário para"
+
+#: src/details.c
+msgid "Nothing"
+msgstr "Nada"
+
+#: src/details.c
+msgid "Sessions"
+msgstr "Sessões"
+
+#: src/details.c
+msgid "Needs the hardware"
+msgstr "Precisa do hardware"
+
+#: src/details.c
+msgid "Nothing in particular"
+msgstr "Nada em especial"
+
+#: src/details.c
+msgid "Same function"
+msgstr "Mesma função"
+
+#: src/details.c
+msgid "Several at once"
+msgstr "Vários ao mesmo tempo"
+
+#: src/details.c
+msgid "Yes, in the X11 session"
+msgstr "Sim, na sessão X11"
+
+#: src/details.c
+msgid "No"
+msgstr "Não"
+
+#: src/details.c
+msgid "In the Dock and the Clip"
+msgstr "No Dock e no Clip"
+
+#: src/details.c src/window.c
+msgid "Preview"
+msgstr "Prévia"
+
+#: src/details.c
+msgid "Why"
+msgstr "Motivo"
+
+#: src/details.c
+msgid "X11 dockapps in this session"
+msgstr "Dockapps X11 nesta sessão"
+
+#: src/details.c
+msgid ""
+"X11 dockapps run in the Wayland session through XWayland, on the same Dock "
+"and Clip. These stay in the X11 session:"
+msgstr ""
+"Os dockapps X11 funcionam na sessão Wayland pelo XWayland, no mesmo Dock e "
+"no mesmo Clip. Estes ficam só na sessão X11:"
+
+#: src/details.c
+msgid ""
+"There is no XWayland in this session, so X11 dockapps stay in the X11 "
+"session. These do the same here:"
+msgstr ""
+"Não há XWayland nesta sessão, então os dockapps X11 ficam só na sessão X11. "
+"Aqui, estes fazem o mesmo:"
+
+#: src/local.c
+#, c-format
+msgid "It starts \"%s\", which is not on this computer."
+msgstr "Ele inicia \"%s\", que não está neste computador."
+
+#: src/local.c
+msgid "It does not say which program to start."
+msgstr "Ele não diz qual programa iniciar."
+
+#: src/local.c
+msgid ""
+"This is the launcher of an ordinary program: it may have no tile to show. "
+"The test in the Center tells."
+msgstr ""
+"Este é o lançador de um programa comum: talvez não tenha ladrilho para "
+"mostrar. O teste na Central responde."
+
+#: src/local.c
+msgid "This is not a package with a program in it."
+msgstr "Este arquivo não é um pacote com um programa."
+
+#: src/local.c
+#, c-format
+msgid ""
+"Package %s %s, by %s. %s It is installed for the whole system, after your "
+"confirmation."
+msgstr ""
+"Pacote %s %s, por %s. %s Ele é instalado para todo o sistema, depois da sua "
+"confirmação."
+
+#: src/local.c
+msgid "unknown"
+msgstr "desconhecido"
+
+#: src/local.c
+msgid "It has a signature, which the installer checks."
+msgstr "Tem uma assinatura, que o instalador confere."
+
+#: src/local.c
+msgid "It has no signature: be sure of where it came from."
+msgstr "Não tem assinatura: tenha certeza de onde veio."
+
+#: src/local.c
+msgid "This file is not a program: its permissions do not let it run."
+msgstr "Este arquivo não é um programa: as permissões não deixam executá-lo."
+
+#: src/local.c
+msgid "The arguments have a quote that does not close."
+msgstr "Os argumentos têm uma aspa que não fecha."
+
+#: src/local.c
+#, c-format
+msgid "It is already in My dockapps, as %s."
+msgstr "Já está em Meus dockapps, como %s."
+
+#: src/local.c
+msgid "Give it a name."
+msgstr "Dê um nome a ele."
+
+#: src/local.c
+msgid "The package was not installed."
+msgstr "O pacote não foi instalado."
+
+#: src/local.c
+msgid "Program, .desktop file or package"
+msgstr "Programa, arquivo .desktop ou pacote"
+
+#: src/local.c src/window.c
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/local.c
+msgid "_Open"
+msgstr "_Abrir"
+
+#: src/local.c
+msgid "Add a local dockapp"
+msgstr "Adicionar um dockapp local"
+
+#: src/local.c
+msgid "A_dd to My dockapps"
+msgstr "A_dicionar a Meus dockapps"
+
+#: src/local.c
+msgid "_File:"
+msgstr "_Arquivo:"
+
+#: src/local.c
+msgid "_Name:"
+msgstr "_Nome:"
+
+#: src/local.c
+msgid "_Program:"
+msgstr "_Programa:"
+
+#: src/local.c
+msgid "A_rguments:"
+msgstr "A_rgumentos:"
+
+#: src/local.c
+msgid "Name or path; optional"
+msgstr "Nome ou caminho; opcional"
+
+#: src/local.c
+msgid "_Icon:"
+msgstr "Ícon_e:"
+
+#: src/local.c
+msgid "Ca_tegory:"
+msgstr "Ca_tegoria:"
+
+#: src/local.c
+msgid "X11 (both sessions)"
+msgstr "X11 (as duas sessões)"
+
+#: src/local.c
+msgid "Wayland (wlmaker)"
+msgstr "Wayland (wlmaker)"
+
+#: src/local.c
+msgid "Made f_or:"
+msgstr "_Feito para:"
+
+#: src/local.c
+msgid "Nothing runs before you test it or add it."
+msgstr "Nada é executado antes de você testar ou adicionar."
+
+#: src/packages.c
+msgid "The package installer (pamac-installer, of pamac-gtk) is missing."
+msgstr "Falta o instalador de pacotes (pamac-installer, do pamac-gtk)."
+
+#: src/picker.c
+msgid "In a drawer"
+msgstr "Em uma gaveta"
+
+#: src/picker.c
+#, c-format
+msgid "Dock, position %d"
+msgstr "Dock, posição %d"
+
+#: src/picker.c
+#, c-format
+msgid "Clip, lane %d, position %d"
+msgstr "Clip, faixa %d, posição %d"
+
+#: src/picker.c
+#, c-format
+msgid "Clip, position %d"
+msgstr "Clip, posição %d"
+
+#. TRANSLATORS: tiles counted from the Clip
+#: src/picker.c
+#, c-format
+msgid "%d to the left"
+msgstr "%d à esquerda"
+
+#: src/picker.c
+#, c-format
+msgid "%d to the right"
+msgstr "%d à direita"
+
+#: src/picker.c
+#, c-format
+msgid "%d up"
+msgstr "%d acima"
+
+#: src/picker.c
+#, c-format
+msgid "%d down"
+msgstr "%d abaixo"
+
+#: src/picker.c src/window.c
+msgid "Clip"
+msgstr "Clip"
+
+#: src/picker.c src/window.c
+msgid "Dock"
+msgstr "Dock"
+
+#: src/picker.c
+msgid "free"
+msgstr "livre"
+
+#: src/picker.c
+#, c-format
+msgid "%s: %s (this one)"
+msgstr "%s: %s (este)"
+
+#: src/picker.c
+msgid "Pick where it moves to. An icon already there moves on."
+msgstr "Escolha para onde ele vai. Um ícone que já esteja lá abre espaço."
+
+#: src/picker.c
+msgid "Pick where it goes. An icon already there moves on."
+msgstr "Escolha onde ele fica. Um ícone que já esteja lá abre espaço."
+
+#: src/picker.c
+msgid "First free _place"
+msgstr "_Primeiro lugar livre"
+
+#: src/window.c
+msgid "This computer has no battery."
+msgstr "Este computador não tem bateria."
+
+#: src/window.c
+msgid "This computer does not tell the processor's frequency."
+msgstr "Este computador não informa a frequência do processador."
+
+#: src/window.c
+msgid "This computer has no temperature sensor."
+msgstr "Este computador não tem sensor de temperatura."
+
+#: src/window.c
+msgid "This computer has no Wi-Fi card."
+msgstr "Este computador não tem placa Wi-Fi."
+
+#: src/window.c
+msgid "Only for the Wayland session."
+msgstr "Só para a sessão Wayland."
+
+#: src/window.c
+msgid "It needs XWayland, which this session does not have."
+msgstr "Precisa do XWayland, que esta sessão não tem."
+
+#: src/window.c
+msgid "Only for the X11 session."
+msgstr "Só para a sessão X11."
+
+#: src/window.c
+msgid ""
+"This window manager is older than the Center and does not let it change the "
+"Dock and the Clip. Update the system and log in again."
+msgstr ""
+"Este gerenciador de janelas é mais antigo que a Central e não a deixa "
+"alterar o Dock e o Clip. Atualize o sistema e entre de novo na sessão."
+
+#: src/window.c
+msgid "There is no room there. Pick another place."
+msgstr "Não há espaço ali. Escolha outro lugar."
+
+#: src/window.c
+msgid "It is not there any more."
+msgstr "Ele não está mais lá."
+
+#: src/window.c
+msgid "Something else is being moved. Try again."
+msgstr "Outra coisa está sendo movida. Tente de novo."
+
+#: src/window.c
+msgid "This session has no such place now."
+msgstr "Esta sessão não tem esse lugar agora."
+
+#: src/window.c
+msgid "The window manager refused it."
+msgstr "O gerenciador de janelas recusou."
+
+#: src/window.c
+msgid "The window manager did not answer. What you see is what is there now."
+msgstr ""
+"O gerenciador de janelas não respondeu. O que você vê é o que está lá agora."
+
+#: src/window.c
+msgid "It was started, but no tile came up."
+msgstr "Ele foi iniciado, mas nenhum ladrilho apareceu."
+
+#: src/window.c
+msgid "This window manager does not let the Center do that."
+msgstr "Este gerenciador de janelas não deixa a Central fazer isso."
+
+#: src/window.c
+msgid "Your choice for the login could not be saved. Nothing was changed."
+msgstr "A sua escolha para o início da sessão não pôde ser gravada. Nada mudou."
+
+#: src/window.c
+#, c-format
+msgid "%d dockapp"
+msgid_plural "%d dockapps"
+msgstr[0] "%d dockapp"
+msgstr[1] "%d dockapps"
+
+#: src/window.c
+#, c-format
+msgid "It could not be downloaded for the test: %s"
+msgstr "Não foi possível baixar para o teste: %s"
+
+#: src/window.c
+#, c-format
+msgid ""
+"Package: %s\n"
+"Download: %s, and what it needs that is not here\n"
+"\n"
+"Nothing is installed: the files are deleted when the test ends."
+msgstr ""
+"Pacote: %s\n"
+"Download: %s, mais o que ele precisa e não está aqui\n"
+"\n"
+"Nada é instalado: os arquivos são apagados quando o teste termina."
+
+#: src/window.c
+msgid "not known"
+msgstr "não informado"
+
+#: src/window.c
+msgid "Download it for a test?"
+msgstr "Baixar para um teste?"
+
+#: src/window.c
+msgid "_Download and test"
+msgstr "_Baixar e testar"
+
+#: src/window.c
+msgid "Downloading it for the test only; nothing is installed."
+msgstr "Baixando só para o teste; nada é instalado."
+
+#: src/window.c
+msgid "It opened an ordinary window: this is a program, not a dockapp."
+msgstr "Ele abriu uma janela comum: é um programa, não um dockapp."
+
+#: src/window.c
+#, c-format
+msgid "It showed nothing. It said: %s"
+msgstr "Ele não mostrou nada. A mensagem foi: %s"
+
+#: src/window.c
+msgid "It showed nothing."
+msgstr "Ele não mostrou nada."
+
+#: src/window.c
+#, c-format
+msgid "The package's details could not be read: %s"
+msgstr "Não foi possível ler os dados do pacote: %s"
+
+#: src/window.c
+msgid ""
+"No repository of this system has its package. If the package list is old or "
+"missing, update it in Add/Remove Programs."
+msgstr ""
+"Nenhum repositório deste sistema tem o pacote dele. Se a lista de pacotes "
+"estiver antiga ou faltando, atualize-a em Adicionar/remover programas."
+
+#: src/window.c
+msgid "starts with the session"
+msgstr "inicia com a sessão"
+
+#: src/window.c
+msgid "does not start with the session"
+msgstr "não inicia com a sessão"
+
+#: src/window.c
+msgid "Running"
+msgstr "Em execução"
+
+#: src/window.c
+msgid "Stopped"
+msgstr "Parado"
+
+#: src/window.c
+#, c-format
+msgid "Its program is gone: %s"
+msgstr "O programa dele sumiu: %s"
+
+#: src/window.c
+msgid "Not installed."
+msgstr "Não instalado."
+
+#: src/window.c
+msgid "Installed, not in use."
+msgstr "Instalado, fora de uso."
+
+#: src/window.c
+msgid "Installed."
+msgstr "Instalado."
+
+#: src/window.c
+msgid "Another one"
+msgstr "Mais um"
+
+#: src/window.c
+msgid "Live"
+msgstr "Ao vivo"
+
+#: src/window.c
+msgid "Demonstration"
+msgstr "Demonstração"
+
+#: src/window.c
+msgid "Downloading…"
+msgstr "Baixando…"
+
+#: src/window.c
+msgid "Starting…"
+msgstr "Iniciando…"
+
+#: src/window.c
+msgid "Test: live"
+msgstr "Teste: ao vivo"
+
+#: src/window.c
+msgid "Test: demonstration"
+msgstr "Teste: demonstração"
+
+#: src/window.c
+msgid "Picture only"
+msgstr "Só imagem"
+
+#: src/window.c
+msgid "Stop _test"
+msgstr "Parar _teste"
+
+#: src/window.c
+msgid "_Test here"
+msgstr "_Testar aqui"
+
+#: src/window.c
+msgid "_Remove from the Dock"
+msgstr "_Remover do Dock"
+
+#: src/window.c
+msgid "_Remove from the Clip"
+msgstr "_Remover do Clip"
+
+#: src/window.c
+msgid "_Remove from the drawer"
+msgstr "_Remover da gaveta"
+
+#: src/window.c
+msgid "_Install"
+msgstr "_Instalar"
+
+#: src/window.c
+msgid "_Add to the Dock"
+msgstr "_Adicionar ao Dock"
+
+#: src/window.c
+msgid "_Add to the Clip"
+msgstr "_Adicionar ao Clip"
+
+#: src/window.c
+msgid "F_ind or move…"
+msgstr "Localizar o_u mover…"
+
+#: src/window.c
+msgid "First free p_lace"
+msgstr "Primeiro l_ugar livre"
+
+#: src/window.c
+msgid "F_orget…"
+msgstr "Es_quecer…"
+
+#: src/window.c
+msgid "U_ninstall package…"
+msgstr "_Desinstalar pacote…"
+
+#: src/window.c
+msgid "size not known"
+msgstr "tamanho não informado"
+
+#: src/window.c
+msgid "_Undo"
+msgstr "Desfa_zer"
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"It did not come from the system's packages. Outside the test it can do all "
+"that you can: read your files, use the network. Add it only if you know "
+"where it came from."
+msgstr ""
+"%s\n"
+"\n"
+"Ele não veio dos pacotes do sistema. Fora do teste, pode fazer tudo o que "
+"você pode: ler seus arquivos, usar a rede. Só adicione se souber de onde "
+"veio."
+
+#: src/window.c
+msgid "Let this program run?"
+msgstr "Deixar este programa ser executado?"
+
+#: src/window.c
+msgid "_Let it run"
+msgstr "_Deixar executar"
+
+#: src/window.c
+msgid "Test it once first: the test finds out what its tile is called."
+msgstr "Teste uma vez antes: o teste descobre como o ladrilho dele se chama."
+
+#: src/window.c
+#, c-format
+msgid ""
+"There is already a tile called %s, of another dockapp. Remove that one first."
+msgstr "Já existe um ladrilho chamado %s, de outro dockapp. Remova aquele primeiro."
+
+#: src/window.c
+#, c-format
+msgid "%s is in the Dock."
+msgstr "%s está no Dock."
+
+#: src/window.c
+#, c-format
+msgid "%s is in the Clip."
+msgstr "%s está no Clip."
+
+#: src/window.c
+#, c-format
+msgid "%s is back."
+msgstr "%s voltou."
+
+#: src/window.c
+msgid "This icon is locked. Remove it?"
+msgstr "Este ícone está travado. Remover?"
+
+#: src/window.c
+msgid ""
+"It is locked so that it does not leave by accident. Its package and settings "
+"stay."
+msgstr ""
+"A trava evita que ele saia por acidente. O pacote e as configurações ficam."
+
+#: src/window.c
+msgid "_Remove"
+msgstr "_Remover"
+
+#: src/window.c
+#, c-format
+msgid "%s was removed. Its package and settings stay."
+msgstr "%s foi removido. O pacote e as configurações continuam."
+
+#: src/window.c
+msgid "It is back where it was."
+msgstr "Voltou para onde estava."
+
+#: src/window.c
+#, c-format
+msgid "%s was moved."
+msgstr "%s foi movido."
+
+#: src/window.c
+#, c-format
+msgid "%s starts with the session."
+msgstr "%s inicia com a sessão."
+
+#: src/window.c
+#, c-format
+msgid "%s does not start with the session."
+msgstr "%s não inicia com a sessão."
+
+#: src/window.c
+msgid "Nothing was installed."
+msgstr "Nada foi instalado."
+
+#: src/window.c
+msgid "Reading the package's details…"
+msgstr "Lendo os detalhes do pacote…"
+
+#: src/window.c
+#, c-format
+msgid ""
+"Package: %s %s\n"
+"Repository: %s\n"
+"Download: %s\n"
+"Size installed: %s\n"
+"Needs: %s\n"
+"\n"
+"The system's installer asks for authorization. Installing does not add it to "
+"the Dock or the Clip."
+msgstr ""
+"Pacote: %s %s\n"
+"Repositório: %s\n"
+"Download: %s\n"
+"Tamanho instalado: %s\n"
+"Precisa de: %s\n"
+"\n"
+"O instalador do sistema pede autorização. Instalar não adiciona o dockapp ao "
+"Dock nem ao Clip."
+
+#: src/window.c
+msgid "nothing else"
+msgstr "mais nada"
+
+#: src/window.c
+msgid "Install this dockapp?"
+msgstr "Instalar este dockapp?"
+
+#: src/window.c
+#, c-format
+msgid "%s is installed. Test it or add it."
+msgstr "%s está instalado. Teste ou adicione."
+
+#: src/window.c
+msgid "Installing…"
+msgstr "Instalando…"
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s was uninstalled, but an icon of it is still there. Remove it with the "
+"mouse."
+msgstr "%s foi desinstalado, mas um ícone dele continua lá. Remova-o com o mouse."
+
+#: src/window.c
+msgid "Nothing was uninstalled; the Dock and the Clip are as they were."
+msgstr "Nada foi desinstalado; o Dock e o Clip estão como estavam."
+
+#: src/window.c
+#, c-format
+msgid ""
+"The package %s is part of the session or needed by other packages (%s). You "
+"can remove just the icon from the Dock or the Clip."
+msgstr ""
+"O pacote %s faz parte da sessão ou é necessário para outros pacotes (%s). "
+"Você pode remover só o ícone do Dock ou do Clip."
+
+#: src/window.c
+msgid "Big WindowMaker"
+msgstr "Big WindowMaker"
+
+#: src/window.c
+#, c-format
+msgid ""
+"The package %s leaves the system, for every user. Settings in your home stay."
+msgstr ""
+"O pacote %s sai do sistema, para todos os usuários. As configurações na sua "
+"pasta pessoal continuam."
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"It also has: %s."
+msgstr ""
+"\n"
+"Ele também tem: %s."
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"In use now, and removed too: %s."
+msgstr ""
+"\n"
+"Em uso agora, e também removidos: %s."
+
+#: src/window.c
+msgid "Uninstall this package?"
+msgstr "Desinstalar este pacote?"
+
+#: src/window.c
+msgid "_Uninstall"
+msgstr "_Desinstalar"
+
+#: src/window.c
+#, c-format
+msgid "%s was uninstalled."
+msgstr "%s foi desinstalado."
+
+#: src/window.c
+msgid "Uninstalling…"
+msgstr "Desinstalando…"
+
+#: src/window.c
+msgid "Remove it from the Dock or the Clip first."
+msgstr "Remova antes do Dock ou do Clip."
+
+#: src/window.c
+#, c-format
+msgid "It leaves My dockapps. The file stays: %s"
+msgstr "Ele sai de Meus dockapps. O arquivo continua: %s"
+
+#: src/window.c
+msgid "Forget this dockapp?"
+msgstr "Esquecer este dockapp?"
+
+#: src/window.c
+msgid "_Forget"
+msgstr "_Esquecer"
+
+#: src/window.c
+msgid "Saved."
+msgstr "Salvo."
+
+#: src/window.c
+msgid "Saved; it started again with the new settings."
+msgstr "Salvo; ele reiniciou com as novas configurações."
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s is open in the editor. It applies to every copy, the next time each one "
+"starts."
+msgstr ""
+"%s está aberto no editor. Vale para todas as cópias, na próxima vez que cada "
+"uma iniciar."
+
+#: src/window.c
+msgid "_Defaults"
+msgstr "_Padrões"
+
+#: src/window.c
+msgid "_Save"
+msgstr "_Salvar"
+
+#: src/window.c
+msgid "_Edit its file"
+msgstr "_Editar o arquivo"
+
+#: src/window.c
+#, c-format
+msgid "This value is not valid: %s"
+msgstr "Este valor não é válido: %s"
+
+#: src/window.c
+msgid "It is in My dockapps. Test it here before you add it."
+msgstr "Está em Meus dockapps. Teste aqui antes de adicionar."
+
+#: src/window.c
+msgid "Volume and music go back to their places in the Dock at the next login."
+msgstr "O volume e a música voltam aos seus lugares no Dock no próximo login."
+
+#: src/window.c
+msgid "About DockApp Center"
+msgstr "Sobre a Central de DockApps"
+
+#: src/window.c
+msgid "Find, try and place the dockapps of Big WindowMaker."
+msgstr "Encontre, teste e posicione os dockapps do Big WindowMaker."
+
+#: src/window.c
+msgid "translator-credits"
+msgstr "Rafael Ruscher <rruscher@gmail.com>"
+
+#: src/window.c
+msgid "Add a _local dockapp…"
+msgstr "Adicionar dockapp _local…"
+
+#: src/window.c
+msgid "_Restore volume and music in the Dock"
+msgstr "_Restaurar volume e música no Dock"
+
+#: src/window.c
+msgid "About _X11 dockapps"
+msgstr "Sobre os dockapps _X11"
+
+#: src/window.c
+msgid "_About"
+msgstr "_Sobre"
+
+#: src/window.c
+msgid "Mor_e"
+msgstr "Mai_s"
+
+#: src/window.c
+#, c-format
+msgid "Your own dockapps' file was not used or changed. %s"
+msgstr "O arquivo com os seus dockapps não foi usado nem alterado. %s"
+
+#: src/window.c
+msgid "All"
+msgstr "Todos"
+
+#: src/window.c
+msgid "Installed"
+msgstr "Instalados"
+
+#: src/window.c
+msgid "In use"
+msgstr "Em uso"
+
+#: src/window.c
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: src/window.c
+msgid "My dockapps"
+msgstr "Meus dockapps"
+
+#: src/window.c
+msgid "Sho_w all"
+msgstr "Mostrar t_odos"
+
+#: src/window.c
+msgid "Every category"
+msgstr "Todas as categorias"
+
+#: src/window.c
+msgid "Category"
+msgstr "Categoria"
+
+#: src/window.c
+msgid "Which dockapps"
+msgstr "Quais dockapps"
+
+#: src/window.c
+msgid "Search"
+msgstr "Buscar"
+
+#: src/window.c
+msgid "Search by name, use or package (Ctrl+F)"
+msgstr "Buscar por nome, uso ou pacote (Ctrl+F)"
+
+#: src/window.c
+msgid "Dockapps"
+msgstr "Dockapps"
+
+#: src/window.c
+msgid "No dockapp matches."
+msgstr "Nenhum dockapp corresponde."
+
+#: src/window.c
+msgid "_Clear the filters"
+msgstr "Lim_par os filtros"
+
+#: src/window.c
+msgid "Twice the size"
+msgstr "Dobro do tamanho"
+
+#: src/window.c
+msgid "Kind of preview"
+msgstr "Tipo de prévia"
+
+#: src/window.c
+msgid "Version"
+msgstr "Versão"
+
+#: src/window.c
+msgid "State"
+msgstr "Estado"
+
+#: src/window.c
+msgid "Authors"
+msgstr "Autores"
+
+#: src/window.c
+msgid "Works on"
+msgstr "Funciona em"
+
+#: src/window.c
+msgid "_Details…"
+msgstr "Deta_lhes…"
+
+#: src/window.c
+msgid "Confi_gure…"
+msgstr "Confi_gurar…"
+
+#: src/window.c
+msgid "_Favorite"
+msgstr "_Favorito"
+
+#: src/window.c
+msgid "Description"
+msgstr "Descrição"
+
+#: src/window.c
+msgid "Which one of them"
+msgstr "Qual deles"
+
+#: src/window.c
+msgid "Where it goes"
+msgstr "Onde ele fica"
+
+#: src/window.c
+msgid "Shows the Dock or the Clip and lets you pick a place"
+msgstr "Mostra o Dock ou o Clip e deixa você escolher um lugar"
+
+#: src/window.c
+msgid "In every wor_kspace"
+msgstr "_Em todas as áreas de trabalho"
+
+#: src/window.c
+msgid "Start with the _session"
+msgstr "Iniciar _com a sessão"
+
+#: src/window.c
+msgid "The list of dockapps is missing."
+msgstr "A lista de dockapps não foi encontrada."

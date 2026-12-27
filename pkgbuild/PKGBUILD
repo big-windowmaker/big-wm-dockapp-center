@@ -1,0 +1,60 @@
+# Maintainer: Rafael Ruscher <rruscher@gmail.com>
+# Maintainer: Barnabé Di Kartola <barnabedikartola@gmail.com>
+# Big WindowMaker: https://github.com/big-windowmaker
+#
+# Central de DockApps e, em pacote próprio, o catálogo dos dockapps, que o menu
+# e o login do big-wm-session também leem.
+#
+# Para compilar a cópia local do repositório:
+#   DOCKAPP_CENTER_SOURCE="git+file://$PWD/.." makepkg
+pkgbase=big-wm-dockapp-center
+pkgname=('big-wm-dockapp-center' 'big-wm-dockapp-catalog')
+pkgver=0.1.0
+pkgrel=1
+arch=('x86_64')
+url="https://github.com/big-windowmaker/big-wm-dockapp-center"
+license=('GPL-2.0-or-later')
+makedepends=('git' 'meson' 'gettext' 'gtk3' 'cairo' 'glib2-devel' 'libx11' 'libxcb' 'wayland' 'wayland-protocols')
+checkdepends=('desktop-file-utils')
+source=("$pkgbase::${DOCKAPP_CENTER_SOURCE:-git+$url.git#tag=v$pkgver}")
+sha256sums=('SKIP')
+
+build() {
+	arch-meson "$pkgbase" build
+	meson compile -C build
+}
+
+check() {
+	meson test -C build --print-errorlogs
+	desktop-file-validate build/*.desktop
+}
+
+package_big-wm-dockapp-center() {
+	pkgdesc="Big WindowMaker: Central de DockApps, para testar, instalar e organizar os dockapps do Dock e do Clip"
+	depends=("big-wm-dockapp-catalog=$pkgver-$pkgrel" 'glibc' 'glib2' 'gtk3' 'gdk-pixbuf2' 'cairo' 'pango'
+		'at-spi2-core' 'libx11' 'libxcb' 'wayland' 'hicolor-icon-theme'
+		# O teste: o dockapp isolado, num Xwayland dentro da janela
+		'bubblewrap>=0.11' 'xorg-xwayland'
+		# Baixar um pacote só para o teste (fetch-package)
+		'bash' 'pacman' 'libarchive'
+		# Os serviços das demonstrações (bandeja, música, pendrive)
+		'dbus' 'python' 'python-gobject')
+	optdepends=(
+		'pamac-gtk: instalar e desinstalar pela Central'
+		'pipewire-pulse: testar os dockapps de volume'
+		'big-wm-session: a entrada em Configurações e os dockapps no login'
+		'windowmaker>=1:0.96.0.r130.g558e67f-32: ver e mudar o Dock e o Clip do Window Maker'
+		'wlmaker>=1:0.8.r96.g5576886-35: ver e mudar o Dock e o Clip do wlmaker'
+	)
+
+	meson install -C build --destdir "$pkgdir" --no-rebuild
+	mkdir -p "$srcdir/catalog/usr/share"
+	mv "$pkgdir/usr/share/big-wm-dockapps" "$srcdir/catalog/usr/share/"
+	install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" "$pkgbase"/{README,CHANGELOG}.md
+}
+
+package_big-wm-dockapp-catalog() {
+	pkgdesc="Big WindowMaker: catálogo dos dockapps (Central de DockApps, menu e login das sessões)"
+	arch=('any')
+	mv "$srcdir/catalog/usr" "$pkgdir/"
+}

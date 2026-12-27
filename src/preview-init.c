@@ -5,13 +5,14 @@
  *   preview-init x11|wayland DEMO -- PROGRAM [ARGUMENT...]
  *
  * DEMO names the pretend services to start first ("none", "audio",
- * "traffic", "clipboard", "session"). Reports to stdout, one line each:
+ * "traffic", "programs", "clipboard", "session", "tray"). Reports to stdout,
+ * one line each:
  *
  *   tile <TAB> WM_CLASS instance <TAB> WM_CLASS class
  *   window <TAB> instance <TAB> class   an ordinary window, no tile so far
- *   exit <TAB> status
  *
- * Everything here dies with the sandbox's process namespace. */
+ * It ends with the dockapp, and everything here with it: the sandbox has a
+ * process namespace of its own. */
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -22,9 +23,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/signalfd.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 #include <xcb/xcb.h>
 
@@ -32,10 +36,15 @@
 
 #define RUN "/run/preview/"
 #define DEMO "/run/demo/"
+/* Of the whole sandbox, threads included. */
+#define MAX_PROCESSES 256
+/* Of each process: 1 GiB. */
+#define MAX_DATA (1UL << 30)
 
 static xcb_connection_t *x;
 static xcb_screen_t *screen;
 static xcb_window_t tile;
+static xcb_atom_t current_desktop;
 
 static void die(const char *what)
 {
@@ -55,11 +64,34 @@ static pid_t start(char *const argv[], bool quiet)
 		int null = quiet ? open("/dev/null", O_WRONLY | O_CLOEXEC) : -1;
 		if (null >= 0)
 			dup2(null, STDERR_FILENO);
+		/* What goes to stdout is preview-init's to say. */
+		dup2(STDERR_FILENO, STDOUT_FILENO);
 		execvp(argv[0], argv);
 		fprintf(stderr, "%s: %s\n", argv[0], strerror(errno));
 		_exit(127);
 	}
 	return pid;
+}
+
+/* What a program under test can take from the session outside: a process that
+ * wants more fails, and the kernel looks for memory here before there. */
+static void limit_resources(void)
+{
+	setrlimit(RLIMIT_NPROC, &(struct rlimit){MAX_PROCESSES, MAX_PROCESSES});
+	setrlimit(RLIMIT_DATA, &(struct rlimit){MAX_DATA, MAX_DATA});
+	int fd = open("/proc/self/oom_score_adj", O_WRONLY | O_CLOEXEC);
+	if (fd < 0 || write(fd, "1000", 4) != 4)
+		die("oom_score_adj");
+	close(fd);
+}
+
+/* The files a demonstration's home starts with. */
+static void fill_home(void)
+{
+	if (access("/run/home", F_OK) != 0)
+		return;
+	pid_t pid = start((char *[]){"cp", "-rT", "--no-preserve=all", "/run/home", "/home/demo", NULL}, false);
+	waitpid(pid, NULL, 0);
 }
 
 /* Window manager */
@@ -73,15 +105,46 @@ static xcb_atom_t atom(const char *name)
 	return value;
 }
 
-static void report(const char *what, xcb_window_t window)
+/* The window whose WM_CLASS names the dockapp for the window managers: of GTK
+ * programs, the leader of the group and not the one with the tile. */
+static xcb_window_t leader_of(xcb_window_t window)
+{
+	enum { GROUP_HINT = 1 << 6 };
+	xcb_get_property_reply_t *reply = xcb_get_property_reply(
+		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_HINTS, XCB_ATOM_WM_HINTS, 0, 9), NULL);
+	xcb_window_t leader = window;
+	if (reply && xcb_get_property_value_length(reply) >= 9 * 4) {
+		const uint32_t *hints = xcb_get_property_value(reply);
+		if ((hints[0] & GROUP_HINT) && hints[8])
+			leader = hints[8];
+	}
+	free(reply);
+	return leader;
+}
+
+static xcb_get_property_reply_t *get_class(xcb_window_t window)
 {
 	xcb_get_property_reply_t *reply = xcb_get_property_reply(
 		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 0, 64), NULL);
+	if (reply && xcb_get_property_value_length(reply) > 0)
+		return reply;
+	free(reply);
+	return NULL;
+}
+
+static void report(const char *what, xcb_window_t window)
+{
+	xcb_get_property_reply_t *reply = get_class(leader_of(window));
+	if (!reply)
+		reply = get_class(window);
 	int length = reply ? xcb_get_property_value_length(reply) : 0;
 	char value[257] = "";
 	if (length > 0)
 		memcpy(value, xcb_get_property_value(reply), length < 256 ? length : 256);
 	free(reply);
+	for (char *c = value; *c; c++)
+		if (*c == '\t' || *c == '\n')
+			*c = ' ';
 	size_t instance = strlen(value);
 	const char *class = (int)instance + 1 < length ? value + instance + 1 : "";
 	printf("%s\t%s\t%s\n", what, value, class);
@@ -171,6 +234,11 @@ static void set_background(void)
 	free(pixels);
 }
 
+static void set_cardinal(xcb_atom_t property, uint32_t value)
+{
+	xcb_change_property(x, XCB_PROP_MODE_REPLACE, screen->root, property, XCB_ATOM_CARDINAL, 32, 1, &value);
+}
+
 static pid_t start_x(void)
 {
 	int ready[2];
@@ -186,13 +254,13 @@ static pid_t start_x(void)
 	pid_t pid = start(argv, true);
 	close(ready[1]);
 	char reply[8];
-	if (read(ready[0], reply, sizeof reply) <= 0)
-		die("Xwayland");
+	bool started = read(ready[0], reply, sizeof reply) > 0;
 	close(ready[0]);
-
-	x = xcb_connect(":0", NULL);
-	if (xcb_connection_has_error(x))
-		die("X11");
+	x = started ? xcb_connect(":0", NULL) : NULL;
+	if (!x || xcb_connection_has_error(x)) {
+		fputs("preview-init: Xwayland did not start\n", stderr);
+		exit(1);
+	}
 	screen = xcb_setup_roots_iterator(xcb_get_setup(x)).data;
 	uint32_t mask = XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY;
 	xcb_change_window_attributes(x, screen->root, XCB_CW_EVENT_MASK, &mask);
@@ -203,6 +271,10 @@ static pid_t start_x(void)
 	xcb_atom_t supporting = atom("_NET_SUPPORTING_WM_CHECK");
 	xcb_change_property(x, XCB_PROP_MODE_REPLACE, screen->root, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
 	xcb_change_property(x, XCB_PROP_MODE_REPLACE, check, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
+	/* Four workspaces, for the pager. */
+	set_cardinal(atom("_NET_NUMBER_OF_DESKTOPS"), 4);
+	current_desktop = atom("_NET_CURRENT_DESKTOP");
+	set_cardinal(current_desktop, 0);
 	xcb_flush(x);
 	return pid;
 }
@@ -211,8 +283,15 @@ static pid_t start_x(void)
 static bool handle_x_events(void)
 {
 	bool gone = false;
-	xcb_generic_event_t *event;
-	while ((event = xcb_poll_for_event(x))) {
+	for (;;) {
+		xcb_generic_event_t *event = xcb_poll_for_event(x);
+		if (!event) {
+			/* Writing also reads, and poll() does not see what was read. */
+			xcb_flush(x);
+			event = xcb_poll_for_queued_event(x);
+		}
+		if (!event)
+			break;
 		switch (event->response_type & 0x7f) {
 		case XCB_MAP_REQUEST:
 			on_map_request(((xcb_map_request_event_t *)event)->window);
@@ -220,13 +299,18 @@ static bool handle_x_events(void)
 		case XCB_CONFIGURE_REQUEST:
 			on_configure_request((xcb_configure_request_event_t *)event);
 			break;
+		case XCB_CLIENT_MESSAGE: {
+			const xcb_client_message_event_t *message = (xcb_client_message_event_t *)event;
+			if (message->type == current_desktop && message->format == 32)
+				set_cardinal(current_desktop, message->data.data32[0]);
+			break;
+		}
 		case XCB_DESTROY_NOTIFY:
 			gone |= ((xcb_destroy_notify_event_t *)event)->window == tile;
 			break;
 		}
 		free(event);
 	}
-	xcb_flush(x);
 	return !gone && !xcb_connection_has_error(x);
 }
 
@@ -246,6 +330,26 @@ static void wait_for_file(const char *path)
 {
 	for (int i = 0; i < 100 && access(path, F_OK) != 0; i++)
 		usleep(20000);
+}
+
+/* Programs that take a little of the processor, for what lists them. */
+static void pretend_programs(void)
+{
+	const struct {
+		const char *name;
+		useconds_t rest;
+	} programs[] = {{"editor", 150000}, {"music", 250000}, {"backup", 400000}};
+	for (size_t i = 0; i < sizeof programs / sizeof *programs; i++) {
+		if (fork() != 0)
+			continue;
+		prctl(PR_SET_NAME, programs[i].name);
+		for (;;) {
+			clock_t start = clock();
+			while (clock() - start < CLOCKS_PER_SEC / 100)
+				;
+			usleep(programs[i].rest);
+		}
+	}
 }
 
 /* Traffic on the sandbox's own loopback, the only network it has. */
@@ -272,6 +376,8 @@ static void start_demo(const char *demo)
 		wait_for_file("/run/user/1000/pulse/native");
 	} else if (strcmp(demo, "traffic") == 0) {
 		pretend_traffic();
+	} else if (strcmp(demo, "programs") == 0) {
+		pretend_programs();
 	} else if (strcmp(demo, "clipboard") == 0) {
 		store_copy("Big WindowMaker");
 		store_copy("https://example.org/");
@@ -281,6 +387,8 @@ static void start_demo(const char *demo)
 		wait_for_file("/run/user/1000/bus");
 		start((char *[]){"python3", "-I", DEMO "services.py", NULL}, true);
 		wait_for_file("/run/user/1000/services-ready");
+	} else if (strcmp(demo, "tray") == 0) {
+		start((char *[]){"env", "DISPLAY=:0", "GDK_BACKEND=x11", "python3", "-I", DEMO "tray.py", NULL}, true);
 	}
 }
 
@@ -299,6 +407,8 @@ int main(int argc, char **argv)
 	sigprocmask(SIG_BLOCK, &child, NULL);
 	int signals = signalfd(-1, &child, SFD_CLOEXEC | SFD_NONBLOCK);
 
+	limit_resources();
+	fill_home();
 	pid_t server = x11 ? start_x() : 0;
 	start_demo(argv[2]);
 	if (x11) {
@@ -323,14 +433,9 @@ int main(int argc, char **argv)
 		while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
 			if (pid == server)
 				return 1;
-			if (pid == dockapp) {
-				int code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
-				/* wmeyes goes on in the background: its tile tells. */
-				if (code == 0 && x11)
-					continue;
-				printf("exit\t%d\n", code);
+			/* wmeyes goes on in the background: its tile tells. */
+			if (pid == dockapp && !(x11 && WIFEXITED(status) && WEXITSTATUS(status) == 0))
 				return 0;
-			}
 		}
 	}
 }

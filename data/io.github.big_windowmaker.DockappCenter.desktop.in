@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=DockApp Center
+GenericName=Dockapp manager
+Comment=Find, try and arrange the dockapps of the Dock and the Clip
+Keywords=dockapp;dock;clip;widget;applet;monitor;clock;
+Exec=big-wm-dockapp-center
+Icon=big-wm-dockapp-center
+Terminal=false
+Categories=GTK;Settings;DesktopSettings;
+StartupNotify=true
+StartupWMClass=big-wm-dockapp-center

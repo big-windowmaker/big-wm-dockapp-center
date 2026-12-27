@@ -1,0 +1,51 @@
+pkgbase = big-wm-dockapp-center
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/big-windowmaker/big-wm-dockapp-center
+	arch = x86_64
+	license = GPL-2.0-or-later
+	checkdepends = desktop-file-utils
+	makedepends = git
+	makedepends = meson
+	makedepends = gettext
+	makedepends = gtk3
+	makedepends = cairo
+	makedepends = glib2-devel
+	makedepends = libx11
+	makedepends = libxcb
+	makedepends = wayland
+	makedepends = wayland-protocols
+	source = big-wm-dockapp-center::git+https://github.com/big-windowmaker/big-wm-dockapp-center.git#tag=v0.1.0
+	sha256sums = SKIP
+
+pkgname = big-wm-dockapp-center
+	pkgdesc = Big WindowMaker: Central de DockApps, para testar, instalar e organizar os dockapps do Dock e do Clip
+	depends = big-wm-dockapp-catalog=0.1.0-1
+	depends = glibc
+	depends = glib2
+	depends = gtk3
+	depends = gdk-pixbuf2
+	depends = cairo
+	depends = pango
+	depends = at-spi2-core
+	depends = libx11
+	depends = libxcb
+	depends = wayland
+	depends = hicolor-icon-theme
+	depends = bubblewrap>=0.11
+	depends = xorg-xwayland
+	depends = bash
+	depends = pacman
+	depends = libarchive
+	depends = dbus
+	depends = python
+	depends = python-gobject
+	optdepends = pamac-gtk: instalar e desinstalar pela Central
+	optdepends = pipewire-pulse: testar os dockapps de volume
+	optdepends = big-wm-session: a entrada em Configurações e os dockapps no login
+	optdepends = windowmaker>=1:0.96.0.r130.g558e67f-32: ver e mudar o Dock e o Clip do Window Maker
+	optdepends = wlmaker>=1:0.8.r96.g5576886-35: ver e mudar o Dock e o Clip do wlmaker
+
+pkgname = big-wm-dockapp-catalog
+	pkgdesc = Big WindowMaker: catálogo dos dockapps (Central de DockApps, menu e login das sessões)
+	arch = any

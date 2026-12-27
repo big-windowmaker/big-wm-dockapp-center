@@ -15,15 +15,18 @@
 
 typedef struct _Stage Stage;
 
-/* changed: the picture changed. */
+/* changed: there is something to draw; stage_drawn answers it. */
 Stage *stage_new(const char *socket_path, void (*changed)(gpointer), gpointer data, GError **error);
 void stage_free(Stage *stage);
 
 /* Whether a client has drawn anything yet. */
 gboolean stage_has_content(Stage *stage);
 void stage_draw(Stage *stage, cairo_t *cr);
+/* The picture was shown: the clients may draw the next one. While nobody
+ * looks, they wait. */
+void stage_drawn(Stage *stage);
 
-/* Coordinates in the stage; button is a Linux input code (BTN_LEFT). */
+/* Coordinates in the stage; button is BTN_LEFT, BTN_RIGHT or BTN_MIDDLE. */
 void stage_pointer_motion(Stage *stage, double x, double y);
 void stage_pointer_leave(Stage *stage);
 void stage_pointer_button(Stage *stage, guint32 button, gboolean pressed);

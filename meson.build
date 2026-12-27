@@ -9,6 +9,8 @@ cc = meson.get_compiler('c')
 prefix = get_option('prefix')
 pkgdatadir = prefix / get_option('datadir') / meson.project_name()
 libexecdir = prefix / 'lib' / meson.project_name()
+# The session's scripts read the catalog too: it has a package of its own.
+catalogdir = prefix / get_option('datadir') / 'big-wm-dockapps'
 
 add_project_arguments(
   '-DG_LOG_DOMAIN="big-wm-dockapp-center"',
@@ -17,6 +19,10 @@ add_project_arguments(
   '-DLOCALEDIR="@0@"'.format(prefix / get_option('localedir')),
   '-DPREVIEW_INIT="@0@"'.format(libexecdir / 'preview-init'),
   '-DDEMO_DIR="@0@"'.format(pkgdatadir / 'demo'),
+  '-DFETCH_PACKAGE="@0@"'.format(libexecdir / 'fetch-package'),
+  '-DCATALOG_PATH="@0@"'.format(catalogdir / 'dockapps.ini'),
+  '-DPICTURE_DIR="@0@"'.format(catalogdir / 'previews'),
+  '-DDOCK_AUDIO="/usr/lib/big-wm/big-wm-dock-audio"',
   '-DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_80',
   cc.get_supported_arguments('-Wno-unused-parameter', '-Wno-missing-field-initializers', '-Wformat=2',
                              '-Werror=implicit-function-declaration'),
@@ -42,11 +48,71 @@ foreach xml : [wayland_protocols / 'stable/xdg-shell/xdg-shell.xml',
     command: [scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
 endforeach
 
-preview_lib = static_library('preview', 'src/preview.c', 'src/stage.c', server_protocols,
+dock_control = 'protocols/wlmaker-dock-control-unstable-v1.xml'
+client_protocols = [
+  custom_target(input: dock_control, output: '@BASENAME@-client-protocol.h',
+    command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@']),
+  custom_target(input: dock_control, output: '@BASENAME@-protocol.c',
+    command: [scanner, 'private-code', '@INPUT@', '@OUTPUT@'])]
+
+preview_lib = static_library('preview', 'src/preview.c', 'src/stage.c', 'src/files.c', server_protocols,
   dependencies: [glib, gio, cairo, wayland_server])
 preview_dep = declare_dependency(link_with: preview_lib, include_directories: include_directories('src'),
   dependencies: [glib, gio, cairo])
 
 executable('preview-init', 'src/preview-init.c', dependencies: [xcb, glib, cairo],
   install: true, install_dir: libexecdir)
-snap = executable('dockapp-snap', 'tools/dockapp-snap.c', dependencies: preview_dep)
+install_data('src/fetch-package.sh', rename: 'fetch-package', install_dir: libexecdir, install_mode: 'rwxr-xr-x')
+install_subdir('data/demo', install_dir: pkgdatadir)
+executable('dockapp-snap', 'tools/dockapp-snap.c', dependencies: preview_dep)
+
+gnome = import('gnome')
+gtk = dependency('gtk+-3.0', version: '>= 3.24')
+resources = gnome.compile_resources('dockapp-center', 'src/dockapp-center.gresource.xml', source_dir: 'src')
+executable('big-wm-dockapp-center',
+  'src/main.c', 'src/window.c', 'src/picker.c', 'src/details.c', 'src/local.c', 'src/pictures.c', 'src/fetch.c',
+  'src/catalog.c', 'src/packages.c', 'src/store.c', 'src/session.c', 'src/session-x11.c', 'src/session-wayland.c',
+  client_protocols, resources,
+  dependencies: [preview_dep, gtk, dependency('atk', version: '>= 2.50'), dependency('cairo-gobject'), dependency('gtk+-x11-3.0'), dependency('gtk+-wayland-3.0'), dependency('x11'),
+                 dependency('wayland-client')],
+  install: true)
+
+i18n = import('i18n')
+catalog_keywords = []
+foreach key : ['Name', 'Comment', 'Keywords', 'PreviewNote', 'WaylandReason', 'Option1Name', 'Option2Name']
+  catalog_keywords += '--keyword=' + key
+endforeach
+subdir('po')
+i18n.merge_file(input: 'data/io.github.big_windowmaker.DockappCenter.desktop.in',
+  output: 'io.github.big_windowmaker.DockappCenter.desktop', type: 'desktop', po_dir: 'po',
+  install: true, install_dir: get_option('datadir') / 'applications')
+catalog = i18n.merge_file(input: 'catalog/dockapps.desktop.in', output: 'dockapps.ini', type: 'desktop', po_dir: 'po',
+  args: catalog_keywords, install: true, install_dir: catalogdir)
+install_subdir('catalog/previews', install_dir: catalogdir)
+
+icons = get_option('datadir') / 'icons/hicolor'
+foreach size : ['16x16', '32x32']
+  install_data('data/big-wm-dockapp-center-small.svg', rename: 'big-wm-dockapp-center.svg',
+    install_dir: icons / size / 'apps')
+endforeach
+install_data('data/big-wm-dockapp-center.svg', install_dir: icons / 'scalable/apps')
+
+test('catalog',
+  executable('test-catalog', 'tests/test-catalog.c', 'src/catalog.c', 'src/store.c',
+    include_directories: 'src', dependencies: [glib, gio]),
+  args: [catalog, meson.current_source_dir() / 'catalog/previews', meson.current_source_dir() / 'data/demo'])
+
+test('session',
+  executable('test-session', 'tests/test-session.c', 'src/session.c', 'src/picker.c', 'src/pictures.c',
+    'src/catalog.c', 'src/store.c',
+    include_directories: 'src', dependencies: [gtk]))
+
+test('mnemonics', find_program('tests/check-mnemonics.py'),
+  args: files('src/window.c', 'src/local.c', 'src/details.c', 'src/picker.c', 'po/es.po', 'po/pt_BR.po'))
+
+xdg_shell = wayland_protocols / 'stable/xdg-shell/xdg-shell.xml'
+test('stage',
+  executable('test-stage', 'tests/test-stage.c',
+    custom_target(input: xdg_shell, output: '@BASENAME@-client-protocol.h',
+      command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@']),
+    dependencies: [preview_dep, dependency('wayland-client')]))

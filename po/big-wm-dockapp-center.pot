@@ -1,0 +1,1889 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the big-wm-dockapp-center package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: big-wm-dockapp-center\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 19:25-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: catalog/dockapps.desktop.in
+msgid "Clocks and calendar"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "System"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Network and power"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Sound and music"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Weather and sky"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Tools"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Fun"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, calendar and agenda"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, month calendar and appointments. A click opens the agenda."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;appointments;events;caldav;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up appointments, never your calendars."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock and calendar"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The classic Window Maker clock: time above, day of the week and date below."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;classic;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Calendar and clock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Time, day, month and weekday in a dark display."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock with date"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Analog clock with the date. A click changes it to digital."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;analog;digital;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock with alarms"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "LCD clock with alarms, several styles and a calendar."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;alarm;lcd;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "World clock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The time in five cities or time zones at once."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;timezone;utc;cities;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Analog clock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A simple clock with hands."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;hands;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock, WPrefs and shutdown"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A clock with two buttons: the window manager's preferences and the shutdown "
+"dialog."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;power;preferences;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Runs apart from the session: its buttons change nothing here."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Clock with hands and digits, drawn by the Wayland session's own toolkit."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;analog;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native clock and calendar"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The wmclock look without XWayland: time above, day and date below."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "time;date;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "CPU usage"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Processor load as a percentage and a graph, on an LCD display."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Processor cores"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The use of each processor core in a bar of its own, and of all of them on "
+"top."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;cpu;cores;load;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "3D CPU cube"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A cube that spins faster the busier the processor is."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;animation;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "CPU frequency"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The processor's clock speed and power governor."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;clock;governor;mhz;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "CPU, disk and memory"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Three graphs that take turns with a click: processor, disk activity and "
+"memory."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;io;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Busiest processes"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The three processes that use the most processor or memory."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processes;top;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Lists made-up programs."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Users, processes and load"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Logged-in users, processes, how long the computer has been on and its "
+"average load."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "uptime;load average;processes;users;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Memory and swap"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Memory and swap in use, on an LCD display."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "ram;monitor;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Filesystem usage"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "How full each mounted filesystem is, one bar for each."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "disk;space;partitions;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows the disks of the preview, not yours."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Temperature"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Processor and system temperatures, with a graph."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "sensors;heat;celsius;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up sensor."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native CPU graph"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Load of every processor core as a colored graph."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "processor;load;cores;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native memory graph"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Memory in use as a graph over time."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "ram;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Network traffic"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Data sent and received, as a number and a graph."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "internet;speed;download;upload;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up traffic: the preview has no network."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Network addresses"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"IP address, mask, gateway and MAC address of the connection. A click shows "
+"the next interface."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "ip;mac;gateway;interface;ethernet;wifi;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A picture with made-up addresses: the preview has no network to show."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Wi-Fi signal"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Quality of the wireless connection."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "wireless;network;signal;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The preview has no network: the display reads NO."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Battery"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge and time left, on a dial."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up battery."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Battery (LCD display)"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge and time left, on an LCD display."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;lcd;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native network graph"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Network traffic as a graph over time."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "internet;speed;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native battery"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Battery charge, state and time left in plain text."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "power;charge;laptop;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Volume and microphone"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Volume of the speakers and of the microphone, with the choice of device."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Moves a pretend volume; your sound does not change."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Volume"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Mixer with a volume knob, a balance slider and a channel selector."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;knob;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native mixer"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Volume with the wheel, mute with a click, without XWayland."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "sound;audio;mixer;mute;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Music player control"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Buttons and display for the music player in use. A double click on the "
+"display opens it."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "audio;mpris;play;pause;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Controls a pretend player, not yours."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Weather"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Temperature, humidity, pressure and wind at an airport near you."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "temperature;forecast;metar;rain;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Airport (ICAO code)"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a made-up report: the preview has no network."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Sunrise and sunset"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The times the sun rises and sets today where you are."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "sun;dawn;dusk;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Latitude (north positive)"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Longitude (west positive)"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Moon phase"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Tonight's moon. Clicks show its age and position."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "moon;astronomy;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Earth globe"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The Earth with day and night, which you can turn and zoom."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "earth;world;map;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "System tray"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The icons of programs that run in the background."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "icons;notification area;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows pretend icons; your tray stays where it is."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native system tray"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The icons of programs that run in the background, in the Wayland session."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "icons;notification area;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The tray belongs to the session: a second one would take its icons."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Tabbed Dock controller"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows, hides and sets up the Tabbed Dock at the bottom of the screen."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "taskbar;panel;tabs;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Clipboard history"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Keeps what you copied so you can paste it again."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "copy;paste;clipboard;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows made-up copies, never your history."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Calculator"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A small calculator with memories, right in the tile."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "math;sum;numbers;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Work timer"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Measures the time spent in each project, with start, pause and stop buttons."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "stopwatch;hours;project;timesheet;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Caps Lock and Num Lock"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Lights up while Caps Lock, Num Lock or Scroll Lock is on."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "keyboard;caps lock;num lock;scroll lock;indicator;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The Wayland session tells X11 programs about the keyboard only while one of "
+"them has the focus."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A picture with two lights on: the preview has no keyboard. With every light "
+"off the tile is black."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Workspace pager"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A button for each workspace: click to go there."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "workspaces;desktops;switch;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The workspaces of the Wayland session do not reach X11 programs. Use the "
+"Clip's arrows to switch."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The preview has no workspaces to switch."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "4-button launcher"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Four small buttons in one tile: terminal, files, web browser and "
+"applications."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "launch;shortcuts;buttons;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Disks and USB drives"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"Mounts, unmounts and ejects disks and USB drives, and shows their usage."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "mount;eject;removable;pendrive;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows a pretend USB drive; no disk is touched."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Mount fstab partitions"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Mounts and unmounts the partitions listed in /etc/fstab."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "mount;disk;partition;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shows pretend partitions; no disk is touched."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Shut down and restart"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A button that asks whether to shut down or restart the computer."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "power;reboot;halt;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"The buttons do nothing here: the preview cannot reach the power control."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Window organization"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Chooses how windows share the screen: zones, tiling or scrolling."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "tiling;zones;layout;snap;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native window organization"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Chooses how windows share the screen in the Wayland session."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "tiling;zones;layout;snap;native;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "On-screen keyboard and gamepad"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Opens the on-screen keyboard and turns gamepad control on and off."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "accessibility;touch;joystick;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Eyes that follow the pointer"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A pair of eyes that look at the pointer wherever it goes."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "xeyes;mouse;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The eyes follow the pointer only over the preview."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The Matrix"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "The green characters of The Matrix falling down the tile."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "screensaver;animation;movie;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Tic-tac-toe"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid ""
+"A game against the computer in a tile. The right button switches between the "
+"board and the score."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "game;noughts and crosses;"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "Native eyes"
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "A pair of eyes that look at the pointer all over the Wayland session."
+msgstr ""
+
+#: catalog/dockapps.desktop.in
+msgid "xeyes;mouse;native;"
+msgstr ""
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in src/main.c
+#: src/window.c
+msgid "DockApp Center"
+msgstr ""
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "Dockapp manager"
+msgstr ""
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "Find, try and arrange the dockapps of the Dock and the Clip"
+msgstr ""
+
+#: data/io.github.big_windowmaker.DockappCenter.desktop.in
+msgid "dockapp;dock;clip;widget;applet;monitor;clock;"
+msgstr ""
+
+#: src/details.c src/window.c
+msgid "Not known"
+msgstr ""
+
+#: src/details.c
+msgid "X11"
+msgstr ""
+
+#: src/details.c
+msgid "Wayland, through XWayland"
+msgstr ""
+
+#: src/details.c
+msgid "Wayland"
+msgstr ""
+
+#: src/details.c
+msgid "a battery"
+msgstr ""
+
+#: src/details.c
+msgid "a processor whose frequency can be read"
+msgstr ""
+
+#: src/details.c
+msgid "temperature sensors"
+msgstr ""
+
+#: src/details.c
+msgid "a Wi-Fi card"
+msgstr ""
+
+#: src/details.c
+msgid "running"
+msgstr ""
+
+#: src/details.c
+msgid "not running"
+msgstr ""
+
+#: src/details.c
+msgid "None"
+msgstr ""
+
+#: src/details.c
+msgid "_Close"
+msgstr ""
+
+#: src/details.c
+msgid "Live: the dockapp itself, apart from the session"
+msgstr ""
+
+#: src/details.c
+msgid "Demonstration: the dockapp itself, with made-up data"
+msgstr ""
+
+#: src/details.c src/window.c
+msgid "Picture"
+msgstr ""
+
+#: src/details.c
+msgid "License"
+msgstr ""
+
+#: src/details.c
+msgid "Home page"
+msgstr ""
+
+#: src/details.c
+msgid "Command"
+msgstr ""
+
+#: src/details.c
+msgid "Origin"
+msgstr ""
+
+#: src/details.c
+msgid "Added by you; the file stays where it is"
+msgstr ""
+
+#: src/details.c src/window.c
+msgid "Package"
+msgstr ""
+
+#: src/details.c
+msgid "Installed version"
+msgstr ""
+
+#: src/details.c src/window.c
+msgid "Not installed"
+msgstr ""
+
+#: src/details.c
+msgid "Repository"
+msgstr ""
+
+#: src/details.c
+msgid "Version offered"
+msgstr ""
+
+#: src/details.c
+msgid "Download"
+msgstr ""
+
+#: src/details.c
+msgid "Size installed"
+msgstr ""
+
+#: src/details.c
+msgid "Packaged by"
+msgstr ""
+
+#: src/details.c
+msgid "Needs the packages"
+msgstr ""
+
+#: src/details.c
+msgid "Needed by"
+msgstr ""
+
+#: src/details.c
+msgid "Nothing"
+msgstr ""
+
+#: src/details.c
+msgid "Sessions"
+msgstr ""
+
+#: src/details.c
+msgid "Needs the hardware"
+msgstr ""
+
+#: src/details.c
+msgid "Nothing in particular"
+msgstr ""
+
+#: src/details.c
+msgid "Same function"
+msgstr ""
+
+#: src/details.c
+msgid "Several at once"
+msgstr ""
+
+#: src/details.c
+msgid "Yes, in the X11 session"
+msgstr ""
+
+#: src/details.c
+msgid "No"
+msgstr ""
+
+#: src/details.c
+msgid "In the Dock and the Clip"
+msgstr ""
+
+#: src/details.c src/window.c
+msgid "Preview"
+msgstr ""
+
+#: src/details.c
+msgid "Why"
+msgstr ""
+
+#: src/details.c
+msgid "X11 dockapps in this session"
+msgstr ""
+
+#: src/details.c
+msgid ""
+"X11 dockapps run in the Wayland session through XWayland, on the same Dock "
+"and Clip. These stay in the X11 session:"
+msgstr ""
+
+#: src/details.c
+msgid ""
+"There is no XWayland in this session, so X11 dockapps stay in the X11 "
+"session. These do the same here:"
+msgstr ""
+
+#: src/local.c
+#, c-format
+msgid "It starts \"%s\", which is not on this computer."
+msgstr ""
+
+#: src/local.c
+msgid "It does not say which program to start."
+msgstr ""
+
+#: src/local.c
+msgid ""
+"This is the launcher of an ordinary program: it may have no tile to show. "
+"The test in the Center tells."
+msgstr ""
+
+#: src/local.c
+msgid "This is not a package with a program in it."
+msgstr ""
+
+#: src/local.c
+#, c-format
+msgid ""
+"Package %s %s, by %s. %s It is installed for the whole system, after your "
+"confirmation."
+msgstr ""
+
+#: src/local.c
+msgid "unknown"
+msgstr ""
+
+#: src/local.c
+msgid "It has a signature, which the installer checks."
+msgstr ""
+
+#: src/local.c
+msgid "It has no signature: be sure of where it came from."
+msgstr ""
+
+#: src/local.c
+msgid "This file is not a program: its permissions do not let it run."
+msgstr ""
+
+#: src/local.c
+msgid "The arguments have a quote that does not close."
+msgstr ""
+
+#: src/local.c
+#, c-format
+msgid "It is already in My dockapps, as %s."
+msgstr ""
+
+#: src/local.c
+msgid "Give it a name."
+msgstr ""
+
+#: src/local.c
+msgid "The package was not installed."
+msgstr ""
+
+#: src/local.c
+msgid "Program, .desktop file or package"
+msgstr ""
+
+#: src/local.c src/window.c
+msgid "_Cancel"
+msgstr ""
+
+#: src/local.c
+msgid "_Open"
+msgstr ""
+
+#: src/local.c
+msgid "Add a local dockapp"
+msgstr ""
+
+#: src/local.c
+msgid "A_dd to My dockapps"
+msgstr ""
+
+#: src/local.c
+msgid "_File:"
+msgstr ""
+
+#: src/local.c
+msgid "_Name:"
+msgstr ""
+
+#: src/local.c
+msgid "_Program:"
+msgstr ""
+
+#: src/local.c
+msgid "A_rguments:"
+msgstr ""
+
+#: src/local.c
+msgid "Name or path; optional"
+msgstr ""
+
+#: src/local.c
+msgid "_Icon:"
+msgstr ""
+
+#: src/local.c
+msgid "Ca_tegory:"
+msgstr ""
+
+#: src/local.c
+msgid "X11 (both sessions)"
+msgstr ""
+
+#: src/local.c
+msgid "Wayland (wlmaker)"
+msgstr ""
+
+#: src/local.c
+msgid "Made f_or:"
+msgstr ""
+
+#: src/local.c
+msgid "Nothing runs before you test it or add it."
+msgstr ""
+
+#: src/packages.c
+msgid "The package installer (pamac-installer, of pamac-gtk) is missing."
+msgstr ""
+
+#: src/picker.c
+msgid "In a drawer"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "Dock, position %d"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "Clip, lane %d, position %d"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "Clip, position %d"
+msgstr ""
+
+#. TRANSLATORS: tiles counted from the Clip
+#: src/picker.c
+#, c-format
+msgid "%d to the left"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "%d to the right"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "%d up"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "%d down"
+msgstr ""
+
+#: src/picker.c src/window.c
+msgid "Clip"
+msgstr ""
+
+#: src/picker.c src/window.c
+msgid "Dock"
+msgstr ""
+
+#: src/picker.c
+msgid "free"
+msgstr ""
+
+#: src/picker.c
+#, c-format
+msgid "%s: %s (this one)"
+msgstr ""
+
+#: src/picker.c
+msgid "Pick where it moves to. An icon already there moves on."
+msgstr ""
+
+#: src/picker.c
+msgid "Pick where it goes. An icon already there moves on."
+msgstr ""
+
+#: src/picker.c
+msgid "First free _place"
+msgstr ""
+
+#: src/window.c
+msgid "This computer has no battery."
+msgstr ""
+
+#: src/window.c
+msgid "This computer does not tell the processor's frequency."
+msgstr ""
+
+#: src/window.c
+msgid "This computer has no temperature sensor."
+msgstr ""
+
+#: src/window.c
+msgid "This computer has no Wi-Fi card."
+msgstr ""
+
+#: src/window.c
+msgid "Only for the Wayland session."
+msgstr ""
+
+#: src/window.c
+msgid "It needs XWayland, which this session does not have."
+msgstr ""
+
+#: src/window.c
+msgid "Only for the X11 session."
+msgstr ""
+
+#: src/window.c
+msgid ""
+"This window manager is older than the Center and does not let it change the "
+"Dock and the Clip. Update the system and log in again."
+msgstr ""
+
+#: src/window.c
+msgid "There is no room there. Pick another place."
+msgstr ""
+
+#: src/window.c
+msgid "It is not there any more."
+msgstr ""
+
+#: src/window.c
+msgid "Something else is being moved. Try again."
+msgstr ""
+
+#: src/window.c
+msgid "This session has no such place now."
+msgstr ""
+
+#: src/window.c
+msgid "The window manager refused it."
+msgstr ""
+
+#: src/window.c
+msgid "The window manager did not answer. What you see is what is there now."
+msgstr ""
+
+#: src/window.c
+msgid "It was started, but no tile came up."
+msgstr ""
+
+#: src/window.c
+msgid "This window manager does not let the Center do that."
+msgstr ""
+
+#: src/window.c
+msgid "Your choice for the login could not be saved. Nothing was changed."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%d dockapp"
+msgid_plural "%d dockapps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c
+#, c-format
+msgid "It could not be downloaded for the test: %s"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"Package: %s\n"
+"Download: %s, and what it needs that is not here\n"
+"\n"
+"Nothing is installed: the files are deleted when the test ends."
+msgstr ""
+
+#: src/window.c
+msgid "not known"
+msgstr ""
+
+#: src/window.c
+msgid "Download it for a test?"
+msgstr ""
+
+#: src/window.c
+msgid "_Download and test"
+msgstr ""
+
+#: src/window.c
+msgid "Downloading it for the test only; nothing is installed."
+msgstr ""
+
+#: src/window.c
+msgid "It opened an ordinary window: this is a program, not a dockapp."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "It showed nothing. It said: %s"
+msgstr ""
+
+#: src/window.c
+msgid "It showed nothing."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "The package's details could not be read: %s"
+msgstr ""
+
+#: src/window.c
+msgid ""
+"No repository of this system has its package. If the package list is old or "
+"missing, update it in Add/Remove Programs."
+msgstr ""
+
+#: src/window.c
+msgid "starts with the session"
+msgstr ""
+
+#: src/window.c
+msgid "does not start with the session"
+msgstr ""
+
+#: src/window.c
+msgid "Running"
+msgstr ""
+
+#: src/window.c
+msgid "Stopped"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "Its program is gone: %s"
+msgstr ""
+
+#: src/window.c
+msgid "Not installed."
+msgstr ""
+
+#: src/window.c
+msgid "Installed, not in use."
+msgstr ""
+
+#: src/window.c
+msgid "Installed."
+msgstr ""
+
+#: src/window.c
+msgid "Another one"
+msgstr ""
+
+#: src/window.c
+msgid "Live"
+msgstr ""
+
+#: src/window.c
+msgid "Demonstration"
+msgstr ""
+
+#: src/window.c
+msgid "Downloading…"
+msgstr ""
+
+#: src/window.c
+msgid "Starting…"
+msgstr ""
+
+#: src/window.c
+msgid "Test: live"
+msgstr ""
+
+#: src/window.c
+msgid "Test: demonstration"
+msgstr ""
+
+#: src/window.c
+msgid "Picture only"
+msgstr ""
+
+#: src/window.c
+msgid "Stop _test"
+msgstr ""
+
+#: src/window.c
+msgid "_Test here"
+msgstr ""
+
+#: src/window.c
+msgid "_Remove from the Dock"
+msgstr ""
+
+#: src/window.c
+msgid "_Remove from the Clip"
+msgstr ""
+
+#: src/window.c
+msgid "_Remove from the drawer"
+msgstr ""
+
+#: src/window.c
+msgid "_Install"
+msgstr ""
+
+#: src/window.c
+msgid "_Add to the Dock"
+msgstr ""
+
+#: src/window.c
+msgid "_Add to the Clip"
+msgstr ""
+
+#: src/window.c
+msgid "F_ind or move…"
+msgstr ""
+
+#: src/window.c
+msgid "First free p_lace"
+msgstr ""
+
+#: src/window.c
+msgid "F_orget…"
+msgstr ""
+
+#: src/window.c
+msgid "U_ninstall package…"
+msgstr ""
+
+#: src/window.c
+msgid "size not known"
+msgstr ""
+
+#: src/window.c
+msgid "_Undo"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s\n"
+"\n"
+"It did not come from the system's packages. Outside the test it can do all "
+"that you can: read your files, use the network. Add it only if you know "
+"where it came from."
+msgstr ""
+
+#: src/window.c
+msgid "Let this program run?"
+msgstr ""
+
+#: src/window.c
+msgid "_Let it run"
+msgstr ""
+
+#: src/window.c
+msgid "Test it once first: the test finds out what its tile is called."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"There is already a tile called %s, of another dockapp. Remove that one first."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s is in the Dock."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s is in the Clip."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s is back."
+msgstr ""
+
+#: src/window.c
+msgid "This icon is locked. Remove it?"
+msgstr ""
+
+#: src/window.c
+msgid ""
+"It is locked so that it does not leave by accident. Its package and settings "
+"stay."
+msgstr ""
+
+#: src/window.c
+msgid "_Remove"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s was removed. Its package and settings stay."
+msgstr ""
+
+#: src/window.c
+msgid "It is back where it was."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s was moved."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s starts with the session."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s does not start with the session."
+msgstr ""
+
+#: src/window.c
+msgid "Nothing was installed."
+msgstr ""
+
+#: src/window.c
+msgid "Reading the package's details…"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"Package: %s %s\n"
+"Repository: %s\n"
+"Download: %s\n"
+"Size installed: %s\n"
+"Needs: %s\n"
+"\n"
+"The system's installer asks for authorization. Installing does not add it to "
+"the Dock or the Clip."
+msgstr ""
+
+#: src/window.c
+msgid "nothing else"
+msgstr ""
+
+#: src/window.c
+msgid "Install this dockapp?"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s is installed. Test it or add it."
+msgstr ""
+
+#: src/window.c
+msgid "Installing…"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s was uninstalled, but an icon of it is still there. Remove it with the "
+"mouse."
+msgstr ""
+
+#: src/window.c
+msgid "Nothing was uninstalled; the Dock and the Clip are as they were."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"The package %s is part of the session or needed by other packages (%s). You "
+"can remove just the icon from the Dock or the Clip."
+msgstr ""
+
+#: src/window.c
+msgid "Big WindowMaker"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"The package %s leaves the system, for every user. Settings in your home stay."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"It also has: %s."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"In use now, and removed too: %s."
+msgstr ""
+
+#: src/window.c
+msgid "Uninstall this package?"
+msgstr ""
+
+#: src/window.c
+msgid "_Uninstall"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s was uninstalled."
+msgstr ""
+
+#: src/window.c
+msgid "Uninstalling…"
+msgstr ""
+
+#: src/window.c
+msgid "Remove it from the Dock or the Clip first."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "It leaves My dockapps. The file stays: %s"
+msgstr ""
+
+#: src/window.c
+msgid "Forget this dockapp?"
+msgstr ""
+
+#: src/window.c
+msgid "_Forget"
+msgstr ""
+
+#: src/window.c
+msgid "Saved."
+msgstr ""
+
+#: src/window.c
+msgid "Saved; it started again with the new settings."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s is open in the editor. It applies to every copy, the next time each one "
+"starts."
+msgstr ""
+
+#: src/window.c
+msgid "_Defaults"
+msgstr ""
+
+#: src/window.c
+msgid "_Save"
+msgstr ""
+
+#: src/window.c
+msgid "_Edit its file"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "This value is not valid: %s"
+msgstr ""
+
+#: src/window.c
+msgid "It is in My dockapps. Test it here before you add it."
+msgstr ""
+
+#: src/window.c
+msgid "Volume and music go back to their places in the Dock at the next login."
+msgstr ""
+
+#: src/window.c
+msgid "About DockApp Center"
+msgstr ""
+
+#: src/window.c
+msgid "Find, try and place the dockapps of Big WindowMaker."
+msgstr ""
+
+#: src/window.c
+msgid "translator-credits"
+msgstr ""
+
+#: src/window.c
+msgid "Add a _local dockapp…"
+msgstr ""
+
+#: src/window.c
+msgid "_Restore volume and music in the Dock"
+msgstr ""
+
+#: src/window.c
+msgid "About _X11 dockapps"
+msgstr ""
+
+#: src/window.c
+msgid "_About"
+msgstr ""
+
+#: src/window.c
+msgid "Mor_e"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "Your own dockapps' file was not used or changed. %s"
+msgstr ""
+
+#: src/window.c
+msgid "All"
+msgstr ""
+
+#: src/window.c
+msgid "Installed"
+msgstr ""
+
+#: src/window.c
+msgid "In use"
+msgstr ""
+
+#: src/window.c
+msgid "Favorites"
+msgstr ""
+
+#: src/window.c
+msgid "My dockapps"
+msgstr ""
+
+#: src/window.c
+msgid "Sho_w all"
+msgstr ""
+
+#: src/window.c
+msgid "Every category"
+msgstr ""
+
+#: src/window.c
+msgid "Category"
+msgstr ""
+
+#: src/window.c
+msgid "Which dockapps"
+msgstr ""
+
+#: src/window.c
+msgid "Search"
+msgstr ""
+
+#: src/window.c
+msgid "Search by name, use or package (Ctrl+F)"
+msgstr ""
+
+#: src/window.c
+msgid "Dockapps"
+msgstr ""
+
+#: src/window.c
+msgid "No dockapp matches."
+msgstr ""
+
+#: src/window.c
+msgid "_Clear the filters"
+msgstr ""
+
+#: src/window.c
+msgid "Twice the size"
+msgstr ""
+
+#: src/window.c
+msgid "Kind of preview"
+msgstr ""
+
+#: src/window.c
+msgid "Version"
+msgstr ""
+
+#: src/window.c
+msgid "State"
+msgstr ""
+
+#: src/window.c
+msgid "Authors"
+msgstr ""
+
+#: src/window.c
+msgid "Works on"
+msgstr ""
+
+#: src/window.c
+msgid "_Details…"
+msgstr ""
+
+#: src/window.c
+msgid "Confi_gure…"
+msgstr ""
+
+#: src/window.c
+msgid "_Favorite"
+msgstr ""
+
+#: src/window.c
+msgid "Description"
+msgstr ""
+
+#: src/window.c
+msgid "Which one of them"
+msgstr ""
+
+#: src/window.c
+msgid "Where it goes"
+msgstr ""
+
+#: src/window.c
+msgid "Shows the Dock or the Clip and lets you pick a place"
+msgstr ""
+
+#: src/window.c
+msgid "In every wor_kspace"
+msgstr ""
+
+#: src/window.c
+msgid "Start with the _session"
+msgstr ""
+
+#: src/window.c
+msgid "The list of dockapps is missing."
+msgstr ""
