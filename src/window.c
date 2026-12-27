@@ -187,6 +187,8 @@ static void set_status(Window *window, const char *text)
 	clear_offer(window);
 	gtk_label_set_text(GTK_LABEL(window->status), text);
 	gtk_widget_set_tooltip_text(window->status, *text ? text : NULL);
+	if (*text)
+		g_signal_emit_by_name(gtk_widget_get_accessible(window->status), "notification", text, ATK_LIVE_POLITE);
 }
 
 static void set_offer(Window *window, const char *label, void (*run)(Window *), const char *id, const SessionIcon *icon)

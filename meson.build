@@ -73,7 +73,7 @@ executable('big-wm-dockapp-center',
   'src/main.c', 'src/window.c', 'src/picker.c', 'src/details.c', 'src/local.c', 'src/pictures.c', 'src/fetch.c',
   'src/catalog.c', 'src/packages.c', 'src/store.c', 'src/session.c', 'src/session-x11.c', 'src/session-wayland.c',
   client_protocols, resources,
-  dependencies: [preview_dep, gtk, dependency('cairo-gobject'), dependency('gtk+-x11-3.0'), dependency('gtk+-wayland-3.0'), dependency('x11'),
+  dependencies: [preview_dep, gtk, dependency('atk', version: '>= 2.50'), dependency('cairo-gobject'), dependency('gtk+-x11-3.0'), dependency('gtk+-wayland-3.0'), dependency('x11'),
                  dependency('wayland-client')],
   install: true)
 
