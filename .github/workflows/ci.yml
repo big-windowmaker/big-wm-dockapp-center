@@ -54,6 +54,7 @@ jobs:
 
       - name: Empacotar
         run: |
+          su builder -c 'cd pkgbuild && makepkg --printsrcinfo | diff .SRCINFO -'
           su builder -c "cd pkgbuild && PACKAGER='Big WindowMaker <rruscher@gmail.com>' DOCKAPP_CENTER_SOURCE='git+file://$GITHUB_WORKSPACE#commit=$GITHUB_SHA' makepkg --nodeps --noconfirm"
           ls -l pkgbuild/*.pkg.tar.zst
 
