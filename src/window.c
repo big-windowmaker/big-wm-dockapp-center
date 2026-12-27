@@ -1580,6 +1580,17 @@ static GtkWidget *build_top(Window *window)
 	return box;
 }
 
+/* Room for three lines, so that the height is the same whatever a search leaves. */
+static void on_gallery_style(GtkWidget *view, gpointer caption)
+{
+	g_autoptr(PangoLayout) layout = gtk_widget_create_pango_layout(view, NULL);
+	pango_layout_set_markup(layout, "<small>X\nX\nX</small>", -1);
+	int height, padding;
+	pango_layout_get_pixel_size(layout, NULL, &height);
+	gtk_cell_renderer_get_padding(caption, NULL, &padding);
+	gtk_cell_renderer_set_fixed_size(caption, -1, height + 2 * padding);
+}
+
 static GtkWidget *build_gallery(Window *window)
 {
 	window->items = gtk_list_store_new(COLUMNS, G_TYPE_STRING, CAIRO_GOBJECT_TYPE_SURFACE, G_TYPE_STRING,
@@ -1594,8 +1605,6 @@ static GtkWidget *build_gallery(Window *window)
 	GtkCellRenderer *caption = gtk_cell_renderer_text_new();
 	g_object_set(caption, "alignment", PANGO_ALIGN_CENTER, "xalign", 0.5, "yalign", 0.0, "wrap-mode",
 		     PANGO_WRAP_WORD_CHAR, "wrap-width", ITEM_WIDTH - 8, NULL);
-	/* The same height whatever a search leaves. */
-	gtk_cell_renderer_text_set_fixed_height_from_font(GTK_CELL_RENDERER_TEXT(caption), 3);
 	gtk_cell_layout_pack_start(layout, caption, FALSE);
 	gtk_cell_layout_add_attribute(layout, caption, "markup", COLUMN_CAPTION);
 	gtk_icon_view_set_tooltip_column(view, COLUMN_NAME);
@@ -1607,6 +1616,8 @@ static GtkWidget *build_gallery(Window *window)
 	gtk_icon_view_set_row_spacing(view, 0);
 	atk_object_set_name(gtk_widget_get_accessible(window->gallery), _("Dockapps"));
 	g_signal_connect(view, "selection-changed", G_CALLBACK(on_selection_changed), window);
+	g_signal_connect(view, "style-updated", G_CALLBACK(on_gallery_style), caption);
+	on_gallery_style(window->gallery, caption);
 
 	GtkWidget *scrolled = gtk_scrolled_window_new(NULL, NULL);
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_ALWAYS, GTK_POLICY_NEVER);
