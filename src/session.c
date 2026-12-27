@@ -187,6 +187,9 @@ static SessionRequest *new_request(Session *session, SessionDone done, gpointer 
 static void on_added(SessionResult result, gpointer data)
 {
 	Session *session = data;
+	/* It can come up before the answer. */
+	if (!session->starting.timeout)
+		return;
 	if (result != SESSION_OK && result != SESSION_WAITING)
 		finish_starting(session, result);
 	else if (count_running(session, session->starting.name) > session->starting.before)

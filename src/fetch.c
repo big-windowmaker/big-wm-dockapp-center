@@ -31,6 +31,7 @@ static void on_cancelled(GCancellable *cancellable, gpointer process)
 static void on_done(GObject *source, GAsyncResult *result, gpointer data)
 {
 	g_autoptr(GTask) task = data;
+	g_application_release(g_application_get_default());
 	GSubprocess *process = G_SUBPROCESS(source);
 	const char *directory = g_task_get_task_data(task);
 	g_autofree char *errors = NULL;
@@ -76,6 +77,8 @@ void fetch_async(const char *package, GCancellable *cancellable, GAsyncReadyCall
 		return;
 	}
 	g_cancellable_connect(cancellable, G_CALLBACK(on_cancelled), g_object_ref(process), g_object_unref);
+	/* Its window may close first, and on_done still has the files to delete. */
+	g_application_hold(g_application_get_default());
 	g_subprocess_communicate_utf8_async(process, NULL, NULL, on_done, task);
 }
 

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
+#define _GNU_SOURCE
 #include "stage.h"
 
 #include <errno.h>
@@ -17,7 +18,8 @@
 #define DOCKAPP_SIZE (TILE_SIZE - 6)
 /* Between the frames a dockapp is asked for, at least. */
 #define FRAME_MS 40
-/* What the stage takes from a client: more than any dockapp needs. */
+/* What the stage takes from its clients: more than any dockapp needs. */
+#define MAX_CLIENTS 16
 #define MAX_SURFACES 64
 #define MAX_BUFFER_SIZE 1024
 
@@ -56,6 +58,8 @@ typedef struct {
 
 struct _Stage {
 	struct wl_display *display;
+	int socket;
+	struct wl_event_source *connections;
 	guint event_source;
 	guint frame_source;
 	struct wl_list surfaces;
@@ -941,6 +945,18 @@ static gboolean on_event(gint fd, GIOCondition condition, gpointer data)
 	return G_SOURCE_CONTINUE;
 }
 
+/* Accepts by itself, as libwayland does not limit how many it takes: each one
+ * is a file descriptor of the whole program. */
+static int on_connection(int fd, uint32_t mask, void *data)
+{
+	Stage *stage = data;
+	int client = accept4(fd, NULL, NULL, SOCK_CLOEXEC);
+	if (client >= 0 && (wl_list_length(wl_display_get_client_list(stage->display)) >= MAX_CLIENTS ||
+			    !wl_client_create(stage->display, client)))
+		close(client);
+	return 0;
+}
+
 static int listen_at(const char *path, GError **error)
 {
 	struct sockaddr_un address = {.sun_family = AF_UNIX};
@@ -971,7 +987,9 @@ Stage *stage_new(const char *socket_path, void (*changed)(gpointer), gpointer da
 	wl_list_init(&stage->surfaces);
 	wl_list_init(&stage->pointers);
 	wl_list_init(&stage->observers);
-	wl_display_add_socket_fd(stage->display, fd);
+	stage->socket = fd;
+	stage->connections = wl_event_loop_add_fd(wl_display_get_event_loop(stage->display), fd, WL_EVENT_READABLE,
+						  on_connection, stage);
 	wl_display_init_shm(stage->display);
 	wl_global_create(stage->display, &wl_compositor_interface, 5, stage, bind_compositor);
 	wl_global_create(stage->display, &xdg_wm_base_interface, 3, stage, bind_wm_base);
@@ -999,7 +1017,9 @@ void stage_free(Stage *stage)
 	g_clear_handle_id(&stage->event_source, g_source_remove);
 	wl_display_destroy_clients(stage->display);
 	g_clear_handle_id(&stage->frame_source, g_source_remove);
+	wl_event_source_remove(stage->connections);
 	wl_display_destroy(stage->display);
+	close(stage->socket);
 	g_free(stage);
 }
 

@@ -56,6 +56,8 @@ programa e foi corrigida nele (`big-dockapps` 17).
 
 ## Limites
 
+- O teste inteiro tem até 256 processos e linhas de execução, 1 GiB de dados por processo e 16 conexões
+  com o quadro. Se faltar memória, o kernel encerra o teste antes dos programas da sessão.
 - O `bubblewrap` precisa dos espaços de nomes de usuário do kernel, ligados no Manjaro.
 - Uma janela do dockapp maior que 192 × 192 aparece cortada.
 - O que pede teclado não pode ser testado no quadro.

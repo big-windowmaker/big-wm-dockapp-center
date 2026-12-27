@@ -128,6 +128,22 @@ static void run_many_surfaces(Client *client)
 		wl_compositor_create_surface(client->compositor);
 }
 
+/* The stage's program has 1024 descriptors for everything it opens. */
+static void run_many_connections(Client *client)
+{
+	const char *socket = g_getenv("WAYLAND_DISPLAY");
+	guint refused = 0;
+	struct wl_display *others[200];
+	for (guint i = 0; i < G_N_ELEMENTS(others); i++)
+		others[i] = wl_display_connect(socket);
+	for (guint i = 0; i < G_N_ELEMENTS(others); i++)
+		refused += !others[i] || wl_display_roundtrip(others[i]) < 0;
+	g_assert_cmpint(refused, >, G_N_ELEMENTS(others) / 2);
+	for (guint i = 0; i < G_N_ELEMENTS(others); i++)
+		if (others[i])
+			wl_display_disconnect(others[i]);
+}
+
 static void run_huge_buffer(Client *client)
 {
 	make_toplevel(client);
@@ -156,6 +172,7 @@ static const struct {
 	{"/stage/defunct-role", run_defunct_role, TRUE, FALSE},
 	{"/stage/short-file", run_short_file, TRUE, FALSE},
 	{"/stage/many-surfaces", run_many_surfaces, TRUE, FALSE},
+	{"/stage/many-connections", run_many_connections, FALSE, FALSE},
 	{"/stage/huge-buffer", run_huge_buffer, FALSE, FALSE},
 	{"/stage/surface-first", run_surface_first, FALSE, FALSE},
 };
@@ -165,6 +182,7 @@ static const struct {
 static G_NORETURN void run_client(const char *socket, ClientRun run, int pipe)
 {
 	static const struct wl_registry_listener listener = {on_global, on_global_remove};
+	g_setenv("WAYLAND_DISPLAY", socket, TRUE);
 	Client client = {.display = wl_display_connect(socket)};
 	g_assert_nonnull(client.display);
 	wl_registry_add_listener(wl_display_get_registry(client.display), &listener, &client);

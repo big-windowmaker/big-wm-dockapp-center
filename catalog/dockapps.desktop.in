@@ -164,7 +164,7 @@ Command=wlmclock;
 Sessions=wayland;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=live
 
 [wlmcalclock]
@@ -179,7 +179,7 @@ Command=wlmcalclock;
 Sessions=wayland;
 Authors=Big WindowMaker;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=live
 
 [wmcpuload]
@@ -346,7 +346,7 @@ Command=wlmcpugraph;
 Sessions=wayland;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=live
 
 [wlmmemgraph]
@@ -360,7 +360,7 @@ Command=wlmmemgraph;
 Sessions=wayland;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=live
 
 [wmnet]
@@ -457,7 +457,7 @@ Command=wlmnetgraph;
 Sessions=wayland;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=demo
 PreviewNote=Shows made-up traffic: the preview has no network.
 PreviewDemo=traffic
@@ -475,7 +475,7 @@ Sessions=wayland;
 Requires=battery;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=demo
 PreviewNote=Shows a made-up battery.
 
@@ -525,7 +525,7 @@ Command=wlmmixer;
 Sessions=wayland;
 Authors=Big WindowMaker;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=demo
 PreviewNote=Moves a pretend volume; your sound does not change.
 PreviewDemo=audio
@@ -920,6 +920,6 @@ Command=wlmeyes;--dockapp;
 Sessions=wayland;
 Authors=Philipp Kaeser;
 License=GPL-2.0-or-later
-Homepage=https://www.dockapps.net/wlmaker
+Homepage=https://github.com/phkaeser/wlmaker
 Preview=live
 PreviewNote=The eyes follow the pointer only over the preview.

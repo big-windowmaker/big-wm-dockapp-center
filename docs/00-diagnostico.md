@@ -28,15 +28,10 @@ isso a operação entrou em cada gerenciador, como extensão pequena ([04](04-do
 |---|---|
 | Um teste mexer no computador real | teste isolado, sem rede, sem barramento e sem a pasta pessoal ([03](03-previa.md)) |
 | Perder o arranjo do usuário | só o gerenciador de janelas escreve no próprio estado; cópia do menu antes de migrar |
-| Menu apontar para um programa ausente | o `big-wm-session` depende do pacote da Central; sem ela, o item volta a ser o submenu |
+| Menu apontar para um programa ausente | o `big-wm-session` depende do pacote da Central |
 | Listas divergentes | um catálogo só, num pacote próprio, lido pela Central, pelo menu e pelo login |
 
 ## Escolha técnica
 
 C com GTK 3, GLib, Cairo e Meson: já eram dependências da sessão e a janela fica em 14 MiB de
 PSS. Não há daemon, banco de dados nem servidor.
-
-## Plano executado
-
-Prova do teste isolado, catálogo, janela, operações no Dock e no Clip, instalação, menu e
-login, pacotes, validação em laboratório e em máquina virtual com login real.

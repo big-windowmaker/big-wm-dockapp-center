@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/prctl.h>
+#include <sys/resource.h>
 #include <sys/signalfd.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -35,6 +36,10 @@
 
 #define RUN "/run/preview/"
 #define DEMO "/run/demo/"
+/* Of the whole sandbox, threads included. */
+#define MAX_PROCESSES 256
+/* Of each process: 1 GiB. */
+#define MAX_DATA (1UL << 30)
 
 static xcb_connection_t *x;
 static xcb_screen_t *screen;
@@ -66,6 +71,18 @@ static pid_t start(char *const argv[], bool quiet)
 		_exit(127);
 	}
 	return pid;
+}
+
+/* What a program under test can take from the session outside: a process that
+ * wants more fails, and the kernel looks for memory here before there. */
+static void limit_resources(void)
+{
+	setrlimit(RLIMIT_NPROC, &(struct rlimit){MAX_PROCESSES, MAX_PROCESSES});
+	setrlimit(RLIMIT_DATA, &(struct rlimit){MAX_DATA, MAX_DATA});
+	int fd = open("/proc/self/oom_score_adj", O_WRONLY | O_CLOEXEC);
+	if (fd < 0 || write(fd, "1000", 4) != 4)
+		die("oom_score_adj");
+	close(fd);
 }
 
 /* The files a demonstration's home starts with. */
@@ -266,8 +283,15 @@ static pid_t start_x(void)
 static bool handle_x_events(void)
 {
 	bool gone = false;
-	xcb_generic_event_t *event;
-	while ((event = xcb_poll_for_event(x))) {
+	for (;;) {
+		xcb_generic_event_t *event = xcb_poll_for_event(x);
+		if (!event) {
+			/* Writing also reads, and poll() does not see what was read. */
+			xcb_flush(x);
+			event = xcb_poll_for_queued_event(x);
+		}
+		if (!event)
+			break;
 		switch (event->response_type & 0x7f) {
 		case XCB_MAP_REQUEST:
 			on_map_request(((xcb_map_request_event_t *)event)->window);
@@ -287,7 +311,6 @@ static bool handle_x_events(void)
 		}
 		free(event);
 	}
-	xcb_flush(x);
 	return !gone && !xcb_connection_has_error(x);
 }
 
@@ -384,6 +407,7 @@ int main(int argc, char **argv)
 	sigprocmask(SIG_BLOCK, &child, NULL);
 	int signals = signalfd(-1, &child, SFD_CLOEXEC | SFD_NONBLOCK);
 
+	limit_resources();
 	fill_home();
 	pid_t server = x11 ? start_x() : 0;
 	start_demo(argv[2]);

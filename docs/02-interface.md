@@ -29,8 +29,8 @@ A janela abre com cerca de 720 × 530 e se usa inteira em 800 × 600.
 ## Acessibilidade
 
 Com o Orca 51.2: controles, itens da galeria e do mapa têm nome; "adicionado", "removido" e os
-erros são falados quando acontecem. A primeira conferência olhou só a árvore de acessibilidade e
-não percebeu que o Orca dizia apenas "ícone"; os dois defeitos foram corrigidos.
+erros são falados quando acontecem. A galeria do GTK dá texto aos itens e não dá nome, e o Orca lê
+o nome: a Central o põe no item escolhido.
 
 ## Traduções
 

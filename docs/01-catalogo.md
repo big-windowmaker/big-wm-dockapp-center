@@ -17,11 +17,9 @@ usuário ficam em `~/.config/big-wm/dockapps.ini` e nunca no arquivo do pacote.
 | Variantes nativas do wlmaker | 10 |
 | Teste ao vivo, demonstração, só imagem | 26, 27, 3 |
 
-## Reconciliação com o inventário
+## Nomes e comandos
 
-Os 49 candidatos do inventário existem e estão no catálogo; nenhum foi descartado. Os outros sete
-vieram depois, do window-maker/dockapps. A `libdockapp`
-fica de fora por ser biblioteca (`catalog/exceptions.ini`). Diferenças confirmadas:
+A `libdockapp` fica de fora por ser biblioteca (`catalog/exceptions.ini`). O que não é evidente:
 
 - `wmCalClock` (X11, pacote `wmcalclock`) e `wlmcalclock` (nativo) são programas distintos.
 - `mount.app` é o programa e `mountapp`, o pacote.
@@ -93,5 +91,5 @@ tools/check-coverage.py --iso ../iso-profiles/bigcommunity/wmaker/Packages-Deskt
 ```
 
 O segundo comando falha se um pacote de `big-dockapps` ficar fora do catálogo ou se um pacote do
-catálogo faltar na ISO sem justificativa. Resultado: **passou**. As sete exceções
-da ISO são os extras acima (`catalog/exceptions.ini`).
+catálogo faltar na ISO sem justificativa. As sete exceções da ISO são os extras acima
+(`catalog/exceptions.ini`).

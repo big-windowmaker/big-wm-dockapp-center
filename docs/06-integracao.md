@@ -16,16 +16,7 @@
 volume e música e a explicação sobre dockapps X11 passaram para o "Mais" da Central.
 
 A migração troca só o trecho que o projeto gerou, guarda uma cópia e é feita uma vez. Itens do
-usuário no menu ficam. Se a Central não estiver instalada, o item continua sendo o submenu.
-
-## Ordem para publicar
-
-1. Central e catálogo, `big-dockapps`, `windowmaker` e `wlmaker`.
-2. `big-wm`, que depende deles.
-3. `repo`, `build-iso` e `iso-profiles`.
-
-O CI do `big-wm` e o da Central leem um ao outro e o `packages`: o repositório da Central precisa
-ser público antes do passo 2.
+usuário no menu ficam.
 
 ## Atualizar
 
@@ -37,17 +28,9 @@ Saia e entre na sessão. Enquanto isso não é feito, o gerenciador antigo segue
 
 ## Voltar atrás
 
-Antes de instalar os pacotes antigos, com o seu usuário:
-
-```sh
-/usr/lib/big-wm/big-wm-menu-migrate dockapp-menu ~/GNUstep/Defaults/WMRootMenu x11
-/usr/lib/big-wm/big-wm-menu-migrate dockapp-menu ~/.config/wlmaker/RootMenu.plist wlmaker
-rm -f ~/.config/big-wm/migrations/dockapp-center-menu-*
-```
-
-Depois instale os `big-wm`, `windowmaker` e `wlmaker` anteriores com `pacman -U` e remova
-`big-wm-dockapp-center` e `big-wm-dockapp-catalog`. Sem o primeiro passo o menu fica com uma
-entrada que não abre nada. Um dockapp X11 posto no wlmaker pela Central deixa um lugar vazio na
+Instale os `big-wm`, `windowmaker` e `wlmaker` anteriores com `pacman -U` e remova
+`big-wm-dockapp-center` e `big-wm-dockapp-catalog`. O item da Central continua no menu e não abre
+nada: apague-o no editor de menus. Um dockapp X11 posto no wlmaker pela Central deixa um lugar vazio na
 versão antiga.
 
 ## Verificado
@@ -55,7 +38,7 @@ versão antiga.
 | Cenário | Resultado |
 |---|---|
 | Conta antiga, nas duas sessões: menu migrado, item pessoal mantido | passou |
-| Duas migrações e uma volta | passou |
+| Duas migrações seguidas | passou |
 | Logins repetidos não mudam nada | passou |
 | Conta nova, sessão Wayland | passou |
 | Conta nova, sessão X11 | passou |

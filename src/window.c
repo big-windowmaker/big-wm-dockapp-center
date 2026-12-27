@@ -71,6 +71,7 @@ struct _Window {
 
 	char *selected;
 	int instance_index; /* of the selected one's icons; -1 for a new one */
+	int icon_place;     /* of the selected icon, as last shown; -1 for none */
 	SessionSpot spot;   /* for the next one added */
 	PackageDetails *package_details;
 	gboolean install_when_read;
@@ -317,8 +318,10 @@ static void select_path(Window *window, GtkTreeIter *iter)
 
 static void on_show_all(GtkWidget *widget, gpointer data);
 
-/* Fills the gallery for the filters; the selection stays when it can. */
-static void refresh_gallery(Window *window)
+/* Fills the gallery for the filters; the selection stays when it can. After a
+ * change that is not in the filters it always can: the selected one is in the
+ * gallery, whatever they say, until another is selected. */
+static void fill_gallery(Window *window, gboolean filters_changed)
 {
 	const char *group = gtk_combo_box_get_active_id(GTK_COMBO_BOX(window->category));
 	Filter filter = (Filter)MAX(0, gtk_combo_box_get_active(GTK_COMBO_BOX(window->filter)));
@@ -333,9 +336,10 @@ static void refresh_gallery(Window *window)
 	gtk_list_store_clear(window->items);
 	for (guint i = 0; i < window->catalog->dockapps->len; i++) {
 		const Dockapp *dockapp = window->catalog->dockapps->pdata[i];
-		if (*group && g_strcmp0(group, dockapp->group) != 0)
-			continue;
-		if (!is_shown(window, dockapp, words) || !passes_filter(window, dockapp, filter))
+		gboolean selected = g_strcmp0(dockapp->id, window->selected) == 0;
+		gboolean passes = (!*group || g_strcmp0(group, dockapp->group) == 0) &&
+				  is_shown(window, dockapp, words) && passes_filter(window, dockapp, filter);
+		if (!passes && (!selected || filters_changed))
 			continue;
 		g_autofree char *program = g_path_get_basename(dockapp->program);
 		g_autofree char *caption = g_markup_printf_escaped("<small>%s</small>", dockapp->name);
@@ -347,7 +351,7 @@ static void refresh_gallery(Window *window)
 		if (!has_first)
 			first = iter;
 		has_first = TRUE;
-		if (g_strcmp0(dockapp->id, window->selected) == 0) {
+		if (selected) {
 			kept = iter;
 			has_kept = TRUE;
 		}
@@ -364,11 +368,16 @@ static void refresh_gallery(Window *window)
 		on_show_all(NULL, window);
 }
 
+static void refresh_gallery(Window *window)
+{
+	fill_gallery(window, FALSE);
+}
+
 static void on_filter_changed(GtkWidget *widget, gpointer data)
 {
 	Window *window = data;
 	if (!window->filling && window->catalog)
-		refresh_gallery(window);
+		fill_gallery(window, TRUE);
 }
 
 /* A program's whole name selects it, whatever else matches. */
@@ -399,7 +408,7 @@ static void on_show_all(GtkWidget *widget, gpointer data)
 	gtk_combo_box_set_active(GTK_COMBO_BOX(window->filter), FILTER_ALL);
 	gtk_entry_set_text(GTK_ENTRY(window->search), "");
 	window->filling = FALSE;
-	refresh_gallery(window);
+	fill_gallery(window, TRUE);
 	gtk_widget_grab_focus(window->gallery);
 }
 
@@ -558,7 +567,7 @@ static void on_test_clicked(GtkButton *button, gpointer data)
 	if (window->fetching || state == PREVIEW_STARTING || state == PREVIEW_RUNNING) {
 		stop_preview(window);
 		set_status(window, "");
-	} else if (is_installed(window, dockapp) || window->fetched) {
+	} else if (is_installed(window, dockapp)) {
 		start_preview(window, dockapp);
 	} else {
 		const char *size = window->package_details ? window->package_details->download_size : NULL;
@@ -598,6 +607,8 @@ static void on_preview_changed(gpointer data)
 	gtk_widget_queue_draw(window->stage);
 	if (state == window->last_state)
 		return;
+	if (state == PREVIEW_FAILED || (state == PREVIEW_STOPPED && window->last_state == PREVIEW_RUNNING))
+		forget_fetched(window);
 	window->last_state = state;
 	if (state == PREVIEW_RUNNING) {
 		learn_class(window);
@@ -655,11 +666,17 @@ static void query_package(Window *window)
 	packages_query_async(window->packages, dockapp->package, window->query, on_details_ready, window);
 }
 
+static int place_of(const SessionIcon *icon)
+{
+	return icon ? (int)icon->place : -1;
+}
+
 /* The controls start with what is there of the dockapp, not with what was
  * chosen for another one. */
 static void show_icon_place(Window *window)
 {
 	const SessionIcon *icon = selected_icon(window);
+	window->icon_place = place_of(icon);
 	if (!icon || icon->place == PLACE_DRAWER)
 		return;
 	window->filling = TRUE;
@@ -1622,10 +1639,10 @@ static void on_session_changed(gpointer data)
 	if (!window->session || !window->catalog)
 		return;
 	check_claim(window);
-	/* What was just removed stays in sight while it can be undone. */
-	if (gtk_combo_box_get_active(GTK_COMBO_BOX(window->filter)) == FILTER_ACTIVE && !window->busy &&
-	    !window->offer.run)
+	if (gtk_combo_box_get_active(GTK_COMBO_BOX(window->filter)) == FILTER_ACTIVE && !window->busy)
 		refresh_gallery(window);
+	if (place_of(selected_icon(window)) != window->icon_place)
+		show_icon_place(window);
 	refresh_card(window);
 }
 
@@ -1979,11 +1996,12 @@ static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer dat
 {
 	Window *window = data;
 	guint modifiers = event->state & gtk_accelerator_get_default_mod_mask();
-	if (modifiers == GDK_CONTROL_MASK && gdk_keyval_to_lower(event->keyval) == GDK_KEY_f) {
+	guint key = gdk_keyval_to_lower(event->keyval);
+	if (modifiers == GDK_CONTROL_MASK && key == GDK_KEY_f) {
 		gtk_widget_grab_focus(window->search);
 		return GDK_EVENT_STOP;
 	}
-	if (modifiers == GDK_CONTROL_MASK && (event->keyval == GDK_KEY_w || event->keyval == GDK_KEY_q)) {
+	if (modifiers == GDK_CONTROL_MASK && (key == GDK_KEY_w || key == GDK_KEY_q)) {
 		gtk_window_close(GTK_WINDOW(widget));
 		return GDK_EVENT_STOP;
 	}

@@ -118,16 +118,16 @@ Abra pelo menu de aplicativos, em **Central de DockApps**, ou com `big-wm-dockap
 > Para **pôr, mover e remover** dockapps, a Central precisa de um gerenciador de janelas que aceite a mudança com a
 > sessão aberta: `windowmaker` `1:0.96.0.r130.g558e67f-32` ou `wlmaker` `1:0.8.r96.g5576886-35`, do
 > [Big WindowMaker](https://github.com/big-windowmaker/packages), ou mais novos. Confira com
-> `pacman -Q windowmaker wlmaker`. Com um mais antigo, a galeria, o teste e a instalação funcionam, e a Central avisa que o
-> Dock não pode ser mudado.
+> `pacman -Q windowmaker wlmaker`. Se o `pacman -Syu` ainda não trouxe essas versões, a galeria, o teste e a instalação já
+> funcionam, e a Central avisa que o Dock não pode ser mudado.
 
 ### Remover
 
 ```sh
-sudo pacman -Rn big-wm-dockapp-center
+sudo pacman -Rn big-wm-dockapp-center big-wm-dockapp-catalog
 ```
 
-Os dockapps que você pôs no Dock e no Clip continuam lá. As suas escolhas ficam em `~/.config/big-wm/dockapps.ini`.
+Onde o `big-wm-session` já depende da Central, ela faz parte da sessão e o pacman recusa a remoção. Os dockapps que você pôs no Dock e no Clip continuam lá. As suas escolhas ficam em `~/.config/big-wm/dockapps.ini`.
 
 ## 📚 Dependências
 
@@ -198,7 +198,8 @@ Segure <kbd>Alt</kbd> para ver a letra de cada botão. O leitor de tela Orca lê
 | 👀 **Diversão** | `wmeyes`, `wlmeyes`, `wmMatrix` ✚, `wmtictactoe` ✚ |
 
 ✚ Extras do [window-maker/dockapps](https://github.com/window-maker/dockapps): não vêm na ISO, instale pela Central. Precisam
-do `big-dockapps` 20260412-18 ou mais novo no repositório [`[big-wm]`](https://github.com/big-windowmaker/repo#ativar). O
+do `big-dockapps` 20260412-18 ou mais novo no repositório [`[big-wm]`](https://github.com/big-windowmaker/repo#ativar);
+antes dele, **Instalar** diz que nenhum repositório tem o pacote. O
 [catálogo](docs/01-catalogo.md#o-repositório-window-makerdockapps) conta quais ficaram de fora e por quê.
 
 Os que começam com `wlm`, o `big-wm-tray` e o `wmake-zones-wl` são nativos do Wayland e só aparecem no wlmaker.
@@ -211,7 +212,7 @@ Os que começam com `wlm`, o `big-wm-tray` e o `wmake-zones-wl` são nativos do 
 | O dockapp não cabe onde você quer | Escolha outro lugar no mapa, ou deixe em **Primeiro lugar livre**. |
 | "Este computador não tem bateria" (ou sensor, ou Wi-Fi) | O teste mostra dados inventados. O programa não funciona sem o aparelho. |
 | O pacote não é encontrado | Atualize a lista com `sudo pacman -Syu`. Alguns dockapps vêm do repositório [`[big-wm]`](https://github.com/big-windowmaker/repo#ativar). |
-| **Instalar** não abre nada | Instale o `pamac-gtk`. |
+| **Instalar** diz que falta o instalador | Instale o `pamac-gtk`. |
 | **Desinstalar pacote…** diz que não pode | O pacote faz parte da sessão ou outro precisa dele. Remova só o ícone. |
 | Quero de volta o volume e a música do Dock | **Mais → Restaurar volume e música no Dock**; eles voltam no próximo login. |
 
@@ -265,8 +266,8 @@ DOCKAPP_CENTER_SOURCE="git+file://$PWD/.." makepkg -si
 ## 🤝 Contribuir
 
 Um dockapp novo entra com uma seção em `catalog/dockapps.desktop.in` e uma imagem de 64 × 64 em
-`catalog/previews/ID.png`; `meson test` confere os dois. `tools/check-coverage.py` compara o catálogo com os pacotes e com
-a lista da ISO.
+`catalog/previews/ID.png`; `meson test` confere os dois. `tools/check-coverage.py` acusa um pacote do `big-dockapps` fora
+do catálogo e um do catálogo fora da lista da ISO.
 
 Traduções ficam em `po/`. Depois de mudar um texto do programa, rode `meson compile -C build big-wm-dockapp-center-update-po`.
 
@@ -277,8 +278,8 @@ Traduções ficam em `po/`. Depois de mudar um texto do programa, rode `meson co
 - **Mantenedor dos pacotes:** Barnabé Di Kartola.
 - **Os dockapps** são dos seus autores; a Central mostra os nomes, a licença e a página de cada um. Boa parte vem do
   [window-maker/dockapps](https://github.com/window-maker/dockapps).
-- **[Window Maker](https://www.windowmaker.org/)** e **[wlmaker](https://github.com/phkaeser/wlmaker)**, de Philipp
-  Kaeser, pelo Dock e pelo Clip.
+- **[Window Maker](https://www.windowmaker.org/)**, de Alfredo Kojima, Dan Pascu e colaboradores, e
+  **[wlmaker](https://github.com/phkaeser/wlmaker)**, de Philipp Kaeser, pelo Dock e pelo Clip.
 - A janela segue o desenho das Preferências do Sistema do **NeXTSTEP** e do **[GNUstep](https://www.gnustep.org/)**.
 
 ## 📄 Licença

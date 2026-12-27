@@ -15,6 +15,10 @@ aparece no que foi executado.
   no repositório da máquina virtual, como os sete dockapps extras.
 - **Não aplicável:** variante de outra sessão, programa sem preferências ou de instância única.
 
+A coluna "Evidência" diz a versão de cada linha: windowmaker -31 e wlmaker -34 na maior parte. Nas
+versões -32 e -35, que a Central exige, foram repetidos os sete extras e, pela janela, adicionar,
+mover, desfazer e remover em cada sessão.
+
 ## Onde foi testado
 
 | Ambiente | Usado para |
@@ -79,19 +83,6 @@ Fechada, a Central não deixa nada em execução.
 | pt_BR, espanhol e inglês (436 mensagens) | passou |
 | Tema claro e escuro, escala 1× e 2× | passou |
 | 1280 × 800 e 1360 × 768 | passou |
-
-## Defeitos encontrados e corrigidos
-
-| Defeito | Onde |
-|---|---|
-| Bandeja nativa voltava no login depois de desligada | big-wm |
-| `wmcube` com 3 s de quadro branco | big-dockapps |
-| "Configurar" falhava antes de o programa criar o arquivo | Central |
-| Mensagem "está no Clip" continuava após o ícone ser arrastado para fora | Central |
-| Quatro dockapps GTK não eram reconhecidos no Window Maker | Central |
-| Dockapp colocado voltava em outro lugar no login | wlmaker, windowmaker |
-| `wmMatrix` preto no wlmaker: desenhava numa janela que ninguém mostrava | big-dockapps |
-| Sair e entrar em menos de um segundo trazia de volta o dockapp X11 removido | big-wm |
 
 ## Não executado
 
