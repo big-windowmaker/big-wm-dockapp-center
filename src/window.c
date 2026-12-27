@@ -344,6 +344,26 @@ static void on_filter_changed(GtkWidget *widget, gpointer data)
 		refresh_gallery(window);
 }
 
+/* A program's whole name selects it, whatever else matches. */
+static void on_search_changed(GtkWidget *widget, gpointer data)
+{
+	Window *window = data;
+	GtkTreeModel *model = GTK_TREE_MODEL(window->items);
+	GtkTreeIter iter;
+	on_filter_changed(widget, data);
+	if (window->filling)
+		return;
+	for (gboolean more = gtk_tree_model_get_iter_first(model, &iter); more;
+	     more = gtk_tree_model_iter_next(model, &iter)) {
+		g_autofree char *id = NULL;
+		gtk_tree_model_get(model, &iter, COLUMN_ID, &id, -1);
+		if (g_ascii_strcasecmp(id, gtk_entry_get_text(GTK_ENTRY(widget))) != 0)
+			continue;
+		select_path(window, &iter);
+		return;
+	}
+}
+
 static void on_show_all(GtkWidget *widget, gpointer data)
 {
 	Window *window = data;
@@ -1576,7 +1596,7 @@ static GtkWidget *build_top(Window *window)
 	gtk_box_pack_end(GTK_BOX(box), window->search, FALSE, FALSE, 0);
 	g_signal_connect(window->category, "changed", G_CALLBACK(on_filter_changed), window);
 	g_signal_connect(window->filter, "changed", G_CALLBACK(on_filter_changed), window);
-	g_signal_connect(window->search, "changed", G_CALLBACK(on_filter_changed), window);
+	g_signal_connect(window->search, "changed", G_CALLBACK(on_search_changed), window);
 	return box;
 }
 
