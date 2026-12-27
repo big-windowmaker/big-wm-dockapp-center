@@ -186,6 +186,7 @@ static void set_status(Window *window, const char *text)
 {
 	clear_offer(window);
 	gtk_label_set_text(GTK_LABEL(window->status), text);
+	gtk_widget_set_tooltip_text(window->status, *text ? text : NULL);
 }
 
 static void set_offer(Window *window, const char *label, void (*run)(Window *), const char *id, const SessionIcon *icon)
@@ -1813,6 +1814,8 @@ static GtkWidget *build_actions(Window *window)
 	window->spinner = gtk_spinner_new();
 	gtk_widget_set_no_show_all(window->spinner, TRUE);
 	window->status = text_label(NULL);
+	gtk_label_set_line_wrap(GTK_LABEL(window->status), TRUE);
+	gtk_label_set_lines(GTK_LABEL(window->status), 2);
 	atk_object_set_role(gtk_widget_get_accessible(window->status), ATK_ROLE_STATUSBAR);
 	window->offer_button = button_new("", G_CALLBACK(on_offer_clicked), window);
 	gtk_widget_set_no_show_all(window->offer_button, TRUE);
