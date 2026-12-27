@@ -197,6 +197,21 @@ License=GPL-2.0-or-later
 Homepage=https://www.dockapps.net/wmcpuload
 Preview=live
 
+[wmcore]
+Name=Processor cores
+Comment=The use of each processor core in a bar of its own, and of all of them on top.
+Keywords=processor;cpu;cores;load;monitor;
+Group=system
+Package=wmcore
+Command=wmcore;
+Sessions=x11;xwayland;
+Class=wmcore.wmcore
+Multiple=true
+Authors=bitman;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmcore
+Preview=live
+
 [wmcube]
 Name=3D CPU cube
 Comment=A cube that spins faster the busier the processor is.
@@ -257,6 +272,21 @@ Homepage=https://www.dockapps.net/wmtop
 Preview=demo
 PreviewNote=Lists made-up programs.
 PreviewDemo=programs
+
+[wmmisc]
+Name=Users, processes and load
+Comment=Logged-in users, processes, how long the computer has been on and its average load.
+Keywords=uptime;load average;processes;users;monitor;
+Group=system
+Package=wmmisc
+Command=wmmisc;
+Sessions=x11;xwayland;
+Class=wmmisc.wmmisc
+Multiple=true
+Authors=Jesse S.;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmmisc
+Preview=live
 
 [wmmemload]
 Name=Memory and swap
@@ -351,6 +381,22 @@ Preview=demo
 PreviewNote=Shows made-up traffic: the preview has no network.
 PreviewCommand=wmnet;-w;-W;lo;
 PreviewDemo=traffic
+
+[wmifinfo]
+Name=Network addresses
+Comment=IP address, mask, gateway and MAC address of the connection. A click shows the next interface.
+Keywords=ip;mac;gateway;interface;ethernet;wifi;
+Group=net
+Package=wmifinfo
+Command=wmifinfo;
+Sessions=x11;xwayland;
+Class=wmifinfo.wmifinfo
+Multiple=true
+Authors=Ico Doornekamp;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmifinfo
+Preview=image
+PreviewNote=A picture with made-up addresses: the preview has no network to show.
 
 [wmwifi]
 Name=Wi-Fi signal
@@ -659,6 +705,37 @@ License=GPL-2.0-only
 Homepage=https://www.dockapps.net/wmcalc
 Preview=live
 
+[wmwork]
+Name=Work timer
+Comment=Measures the time spent in each project, with start, pause and stop buttons.
+Keywords=stopwatch;hours;project;timesheet;
+Group=tools
+Package=wmwork
+Command=wmwork;
+Sessions=x11;xwayland;
+Class=wmwork.wmwork
+Authors=Martin A. Godisch;
+License=GPL-2.0-only
+Homepage=https://www.dockapps.net/wmwork
+Preview=live
+
+[cnslock]
+Name=Caps Lock and Num Lock
+Comment=Lights up while Caps Lock, Num Lock or Scroll Lock is on.
+Keywords=keyboard;caps lock;num lock;scroll lock;indicator;
+Group=tools
+Package=cnslock
+Command=cnslock;
+Sessions=x11;
+Class=cnslock.DockApp
+WaylandReason=The Wayland session tells X11 programs about the keyboard only while one of them has the focus.
+Multiple=true
+Authors=Simon Hunter;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/cnslock
+Preview=image
+PreviewNote=A picture with two lights on: the preview has no keyboard. With every light off the tile is black.
+
 [wmpager]
 Name=Workspace pager
 Comment=A button for each workspace: click to go there.
@@ -801,6 +878,35 @@ License=MIT
 Homepage=https://www.dockapps.net/wmeyes
 Preview=live
 PreviewNote=The eyes follow the pointer only over the preview.
+
+[wmMatrix]
+Name=The Matrix
+Comment=The green characters of The Matrix falling down the tile.
+Keywords=screensaver;animation;movie;
+Group=fun
+Package=wmmatrix
+Command=wmMatrix;
+Sessions=x11;xwayland;
+Class=wmMatrix.wmMatrix
+Multiple=true
+Authors=Jamie Zawinski;Michael G. Henderson;
+License=GPL-2.0-or-later AND HPND-sell-variant
+Homepage=https://www.dockapps.net/wmmatrix
+Preview=live
+
+[wmtictactoe]
+Name=Tic-tac-toe
+Comment=A game against the computer in a tile. The right button switches between the board and the score.
+Keywords=game;noughts and crosses;
+Group=fun
+Package=wmtictactoe
+Command=wmtictactoe;
+Sessions=x11;xwayland;
+Class=wmtictactoe.wmtictactoe
+Authors=André R. Camargo;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmtictactoe
+Preview=live
 
 [wlmeyes]
 Product=wmeyes
