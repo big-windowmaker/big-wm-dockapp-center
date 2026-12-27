@@ -17,6 +17,10 @@ gboolean store_set_string(const char *id, const char *key, const char *value, GE
 /* value NULL: back to the catalog's own. */
 gboolean store_set_list(const char *id, const char *key, const char *const *value, GError **error);
 
+/* The login starts every dockapp it sees docked for the first time; a tile
+ * ("instance.Class") in this list keeps the choice made here. */
+gboolean store_keep_autostart(const char *tile, GError **error);
+
 typedef struct {
 	const char *name, *comment, *group, *icon;
 	const char *const *argv;

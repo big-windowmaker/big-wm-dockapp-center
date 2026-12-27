@@ -44,6 +44,7 @@ gettext e meson. Em execução: `bubblewrap` (o teste) e, para dockapps X11,
 
 Um dockapp novo entra com uma seção em `catalog/dockapps.desktop.in` e uma
 imagem de 64×64 em `catalog/previews/ID.png`; `meson test` confere os dois.
+`tools/check-coverage.py` compara o catálogo com os pacotes e com a lista da ISO.
 
 As decisões e os resultados dos testes estão em [`docs/`](docs/).
 

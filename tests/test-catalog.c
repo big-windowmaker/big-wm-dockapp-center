@@ -202,6 +202,19 @@ static void test_favorites(void)
 	g_assert_cmpuint(g_hash_table_size(again), ==, 1);
 }
 
+static void test_keep_autostart(void)
+{
+	g_autofree char *path = g_build_filename(g_get_user_config_dir(), "big-wm", "dockapps-autolaunch", NULL);
+	g_autofree char *directory = g_path_get_dirname(path);
+	g_assert_cmpint(g_mkdir_with_parents(directory, 0700), ==, 0);
+	g_assert_true(g_file_set_contents(path, "wmix.DockApp", -1, NULL));
+	g_assert_true(store_keep_autostart("wmcube.DockApp", NULL));
+	g_assert_true(store_keep_autostart("wmcube.DockApp", NULL));
+	g_autofree char *tiles = NULL;
+	g_assert_true(g_file_get_contents(path, &tiles, NULL, NULL));
+	g_assert_cmpstr(tiles, ==, "wmix.DockApp\nwmcube.DockApp\n");
+}
+
 int main(int argc, char **argv)
 {
 	g_setenv("LC_ALL", "C.UTF-8", TRUE);
@@ -217,5 +230,6 @@ int main(int argc, char **argv)
 	g_test_add_func("/user/local", test_local);
 	g_test_add_func("/user/broken-file", test_broken_user_file);
 	g_test_add_func("/user/favorites", test_favorites);
+	g_test_add_func("/user/keep-autostart", test_keep_autostart);
 	return g_test_run();
 }

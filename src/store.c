@@ -65,6 +65,28 @@ gboolean store_save_favorites(GHashTable *favorites, GError **error)
 	return g_file_set_contents(path, contents->str, (gssize)contents->len, error);
 }
 
+gboolean store_keep_autostart(const char *tile, GError **error)
+{
+	g_autofree char *path = config_path("dockapps-autolaunch");
+	g_autofree char *contents = NULL;
+	GError *failure = NULL;
+	if (!g_file_get_contents(path, &contents, NULL, &failure)) {
+		if (!g_error_matches(failure, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
+			g_propagate_error(error, failure);
+			return FALSE;
+		}
+		g_error_free(failure);
+	}
+	g_auto(GStrv) tiles = g_strsplit(contents ?: "", "\n", -1);
+	if (g_strv_contains((const char *const *)tiles, tile))
+		return TRUE;
+	gboolean ends_line = !contents || !*contents || g_str_has_suffix(contents, "\n");
+	g_autofree char *list = g_strconcat(contents ?: "", ends_line ? "" : "\n", tile, "\n", NULL);
+	g_autofree char *directory = g_path_get_dirname(path);
+	g_mkdir_with_parents(directory, 0700);
+	return g_file_set_contents(path, list, -1, error);
+}
+
 gboolean store_set_boolean(const char *id, const char *key, gboolean value, GError **error)
 {
 	g_autofree char *path = store_catalog_path();

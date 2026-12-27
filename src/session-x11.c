@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Window Maker's _WINDOWMAKER_DOCK_STATE and _WINDOWMAKER_DOCK_REQUEST. */
 #include "session-backend.h"
+#include "store.h"
 
 #include <X11/Xatom.h>
 #include <gdk/gdkx.h>
@@ -198,8 +199,16 @@ static char *format_command(const char *const *argv)
 	return g_string_free(command, FALSE);
 }
 
+static void keep_autostart(const char *tile)
+{
+	g_autoptr(GError) error = NULL;
+	if (!store_keep_autostart(tile, &error))
+		g_warning("dockapps-autolaunch: %s", error->message);
+}
+
 static void x11_add(Session *session, const SessionDockapp *dockapp, const SessionSpot *spot, SessionRequest *request)
 {
+	keep_autostart(dockapp->wm_class);
 	g_autofree char *place = format_spot(spot);
 	g_autofree char *class = format_class(dockapp->wm_class);
 	g_autofree char *command = format_command(dockapp->argv);
@@ -225,6 +234,7 @@ static void x11_remove(Session *session, const SessionIcon *icon, SessionRequest
 
 static void x11_set_autostart(Session *session, const SessionIcon *icon, gboolean autostart, SessionRequest *request)
 {
+	keep_autostart(icon->wm_class);
 	g_autofree char *from = format_icon(icon);
 	g_autofree char *text = g_strdup_printf("autolaunch\t%s\t%d", from, autostart ? 1 : 0);
 	send_request(session, request, text);
