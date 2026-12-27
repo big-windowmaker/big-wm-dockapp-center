@@ -1,0 +1,336 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Runs inside the preview's sandbox (src/preview.c): starts what the dockapp
+ * needs, then the dockapp, and plays the window manager of an X11 one.
+ *
+ *   preview-init x11|wayland DEMO -- PROGRAM [ARGUMENT...]
+ *
+ * DEMO names the pretend services to start first ("none", "audio",
+ * "traffic", "clipboard", "session"). Reports to stdout, one line each:
+ *
+ *   tile <TAB> WM_CLASS instance <TAB> WM_CLASS class
+ *   window <TAB> instance <TAB> class   an ordinary window, no tile so far
+ *   exit <TAB> status
+ *
+ * Everything here dies with the sandbox's process namespace. */
+#include <arpa/inet.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/signalfd.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <xcb/xcb.h>
+
+#include "stage.h"
+
+#define RUN "/run/preview/"
+#define DEMO "/run/demo/"
+
+static xcb_connection_t *x;
+static xcb_screen_t *screen;
+static xcb_window_t tile;
+
+static void die(const char *what)
+{
+	fprintf(stderr, "preview-init: %s: %s\n", what, strerror(errno));
+	exit(1);
+}
+
+static pid_t start(char *const argv[], bool quiet)
+{
+	pid_t pid = fork();
+	if (pid < 0)
+		die("fork");
+	if (pid == 0) {
+		sigset_t none;
+		sigemptyset(&none);
+		sigprocmask(SIG_SETMASK, &none, NULL);
+		int null = quiet ? open("/dev/null", O_WRONLY | O_CLOEXEC) : -1;
+		if (null >= 0)
+			dup2(null, STDERR_FILENO);
+		execvp(argv[0], argv);
+		fprintf(stderr, "%s: %s\n", argv[0], strerror(errno));
+		_exit(127);
+	}
+	return pid;
+}
+
+/* Window manager */
+
+static xcb_atom_t atom(const char *name)
+{
+	xcb_intern_atom_reply_t *reply =
+		xcb_intern_atom_reply(x, xcb_intern_atom(x, 0, strlen(name), name), NULL);
+	xcb_atom_t value = reply ? reply->atom : XCB_ATOM_NONE;
+	free(reply);
+	return value;
+}
+
+static void report(const char *what, xcb_window_t window)
+{
+	xcb_get_property_reply_t *reply = xcb_get_property_reply(
+		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 0, 64), NULL);
+	int length = reply ? xcb_get_property_value_length(reply) : 0;
+	char value[257] = "";
+	if (length > 0)
+		memcpy(value, xcb_get_property_value(reply), length < 256 ? length : 256);
+	free(reply);
+	size_t instance = strlen(value);
+	const char *class = (int)instance + 1 < length ? value + instance + 1 : "";
+	printf("%s\t%s\t%s\n", what, value, class);
+}
+
+static void center(xcb_window_t window)
+{
+	xcb_get_geometry_reply_t *size = xcb_get_geometry_reply(x, xcb_get_geometry(x, window), NULL);
+	if (!size)
+		return;
+	uint32_t values[] = {(uint32_t)((STAGE_SIZE - size->width) / 2),
+			     (uint32_t)((STAGE_SIZE - size->height) / 2), 0};
+	xcb_configure_window(x, window,
+			     XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y | XCB_CONFIG_WINDOW_BORDER_WIDTH, values);
+	free(size);
+}
+
+/* The window a dockapp shows as its tile, as Window Maker finds it: the icon
+ * window of WM_HINTS, or the window itself when it starts withdrawn. */
+static xcb_window_t tile_of(xcb_window_t window)
+{
+	enum { STATE_HINT = 1 << 1, ICON_WINDOW_HINT = 1 << 3, WITHDRAWN = 0 };
+	xcb_get_property_reply_t *reply = xcb_get_property_reply(
+		x, xcb_get_property(x, 0, window, XCB_ATOM_WM_HINTS, XCB_ATOM_WM_HINTS, 0, 9), NULL);
+	xcb_window_t found = XCB_NONE;
+	if (reply && xcb_get_property_value_length(reply) >= 5 * 4) {
+		const uint32_t *hints = xcb_get_property_value(reply);
+		if (hints[0] & ICON_WINDOW_HINT)
+			found = hints[4];
+		else if ((hints[0] & STATE_HINT) && hints[2] == WITHDRAWN)
+			found = window;
+	}
+	free(reply);
+	return found;
+}
+
+static void on_map_request(xcb_window_t window)
+{
+	xcb_window_t found = tile ? XCB_NONE : tile_of(window);
+	if (found) {
+		tile = found;
+		xcb_reparent_window(x, tile, screen->root, 0, 0);
+		report("tile", window);
+	} else if (!tile) {
+		report("window", window);
+	}
+	center(found ? found : window);
+	xcb_map_window(x, found ? found : window);
+}
+
+static void on_configure_request(const xcb_configure_request_event_t *event)
+{
+	uint32_t values[7];
+	int n = 0;
+	uint16_t mask = event->value_mask;
+	if (mask & XCB_CONFIG_WINDOW_X)
+		values[n++] = (uint32_t)event->x;
+	if (mask & XCB_CONFIG_WINDOW_Y)
+		values[n++] = (uint32_t)event->y;
+	if (mask & XCB_CONFIG_WINDOW_WIDTH)
+		values[n++] = event->width;
+	if (mask & XCB_CONFIG_WINDOW_HEIGHT)
+		values[n++] = event->height;
+	mask &= XCB_CONFIG_WINDOW_X | XCB_CONFIG_WINDOW_Y | XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT;
+	xcb_configure_window(x, event->window, mask, values);
+	if (event->window == tile)
+		center(tile);
+}
+
+static void set_background(void)
+{
+	size_t size = STAGE_SIZE * STAGE_SIZE * 4;
+	uint8_t *pixels = malloc(size);
+	int fd = open(RUN "background", O_RDONLY | O_CLOEXEC);
+	if (pixels && fd >= 0 && read(fd, pixels, size) == (ssize_t)size) {
+		xcb_pixmap_t pixmap = xcb_generate_id(x);
+		xcb_gcontext_t gc = xcb_generate_id(x);
+		xcb_create_pixmap(x, screen->root_depth, pixmap, screen->root, STAGE_SIZE, STAGE_SIZE);
+		xcb_create_gc(x, gc, pixmap, 0, NULL);
+		xcb_put_image(x, XCB_IMAGE_FORMAT_Z_PIXMAP, pixmap, gc, STAGE_SIZE, STAGE_SIZE, 0, 0, 0,
+			      screen->root_depth, size, pixels);
+		xcb_change_window_attributes(x, screen->root, XCB_CW_BACK_PIXMAP, &pixmap);
+		xcb_clear_area(x, 0, screen->root, 0, 0, 0, 0);
+	}
+	if (fd >= 0)
+		close(fd);
+	free(pixels);
+}
+
+static pid_t start_x(void)
+{
+	int ready[2];
+	if (pipe(ready) < 0)
+		die("pipe");
+	mkdir("/tmp/.X11-unix", 01777);
+	fcntl(ready[0], F_SETFD, FD_CLOEXEC);
+	char number[12], geometry[24];
+	snprintf(number, sizeof number, "%d", ready[1]);
+	snprintf(geometry, sizeof geometry, "%dx%d", STAGE_SIZE, STAGE_SIZE);
+	char *argv[] = {"Xwayland", ":0", "-shm", "-geometry", geometry, "-displayfd", number, "-nolisten", "tcp",
+			"-noreset", NULL};
+	pid_t pid = start(argv, true);
+	close(ready[1]);
+	char reply[8];
+	if (read(ready[0], reply, sizeof reply) <= 0)
+		die("Xwayland");
+	close(ready[0]);
+
+	x = xcb_connect(":0", NULL);
+	if (xcb_connection_has_error(x))
+		die("X11");
+	screen = xcb_setup_roots_iterator(xcb_get_setup(x)).data;
+	uint32_t mask = XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY;
+	xcb_change_window_attributes(x, screen->root, XCB_CW_EVENT_MASK, &mask);
+	set_background();
+	/* GTK waits for a window manager that says so before some requests. */
+	xcb_window_t check = xcb_generate_id(x);
+	xcb_create_window(x, 0, check, screen->root, -1, -1, 1, 1, 0, XCB_WINDOW_CLASS_INPUT_ONLY, 0, 0, NULL);
+	xcb_atom_t supporting = atom("_NET_SUPPORTING_WM_CHECK");
+	xcb_change_property(x, XCB_PROP_MODE_REPLACE, screen->root, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
+	xcb_change_property(x, XCB_PROP_MODE_REPLACE, check, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
+	xcb_flush(x);
+	return pid;
+}
+
+/* false when the dockapp's tile or the server is gone. */
+static bool handle_x_events(void)
+{
+	bool gone = false;
+	xcb_generic_event_t *event;
+	while ((event = xcb_poll_for_event(x))) {
+		switch (event->response_type & 0x7f) {
+		case XCB_MAP_REQUEST:
+			on_map_request(((xcb_map_request_event_t *)event)->window);
+			break;
+		case XCB_CONFIGURE_REQUEST:
+			on_configure_request((xcb_configure_request_event_t *)event);
+			break;
+		case XCB_DESTROY_NOTIFY:
+			gone |= ((xcb_destroy_notify_event_t *)event)->window == tile;
+			break;
+		}
+		free(event);
+	}
+	xcb_flush(x);
+	return !gone && !xcb_connection_has_error(x);
+}
+
+/* Demonstrations */
+
+/* What a clipboard history shows: nobody's copies. */
+static void store_copy(const char *text)
+{
+	FILE *helper = popen("big-wm-clipboard --store", "w");
+	if (!helper)
+		return;
+	fputs(text, helper);
+	pclose(helper);
+}
+
+static void wait_for_file(const char *path)
+{
+	for (int i = 0; i < 100 && access(path, F_OK) != 0; i++)
+		usleep(20000);
+}
+
+/* Traffic on the sandbox's own loopback, the only network it has. */
+static void pretend_traffic(void)
+{
+	if (fork() != 0)
+		return;
+	static char data[32000];
+	struct sockaddr_in to = {.sin_family = AF_INET, .sin_port = htons(9)};
+	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	int fd = socket(AF_INET, SOCK_DGRAM, 0);
+	for (unsigned step = 0;; step++) {
+		unsigned wave = step % 40 < 20 ? step % 20 : 20 - step % 20;
+		for (unsigned i = 0; i < wave; i++)
+			sendto(fd, data, sizeof data, 0, (struct sockaddr *)&to, sizeof to);
+		usleep(150000);
+	}
+}
+
+static void start_demo(const char *demo)
+{
+	if (strcmp(demo, "audio") == 0) {
+		start((char *[]){"pipewire", "-c", DEMO "pipewire.conf", NULL}, true);
+		wait_for_file("/run/user/1000/pulse/native");
+	} else if (strcmp(demo, "traffic") == 0) {
+		pretend_traffic();
+	} else if (strcmp(demo, "clipboard") == 0) {
+		store_copy("Big WindowMaker");
+		store_copy("https://example.org/");
+		store_copy("Lorem ipsum dolor sit amet");
+	} else if (strcmp(demo, "session") == 0) {
+		start((char *[]){"dbus-daemon", "--nofork", "--config-file=" DEMO "session.conf", NULL}, true);
+		wait_for_file("/run/user/1000/bus");
+		start((char *[]){"python3", "-I", DEMO "services.py", NULL}, true);
+		wait_for_file("/run/user/1000/services-ready");
+	}
+}
+
+int main(int argc, char **argv)
+{
+	if (argc < 5 || strcmp(argv[3], "--") != 0) {
+		fputs("usage: preview-init x11|wayland DEMO -- PROGRAM [ARGUMENT...]\n", stderr);
+		return 2;
+	}
+	bool x11 = strcmp(argv[1], "x11") == 0;
+	setvbuf(stdout, NULL, _IOLBF, 0);
+
+	sigset_t child;
+	sigemptyset(&child);
+	sigaddset(&child, SIGCHLD);
+	sigprocmask(SIG_BLOCK, &child, NULL);
+	int signals = signalfd(-1, &child, SFD_CLOEXEC | SFD_NONBLOCK);
+
+	pid_t server = x11 ? start_x() : 0;
+	start_demo(argv[2]);
+	if (x11) {
+		setenv("DISPLAY", ":0", 1);
+		setenv("GDK_BACKEND", "x11", 1);
+		unsetenv("WAYLAND_DISPLAY");
+	}
+	pid_t dockapp = start(argv + 4, false);
+
+	struct pollfd fds[] = {{.fd = signals, .events = POLLIN},
+			       {.fd = x11 ? xcb_get_file_descriptor(x) : -1, .events = POLLIN}};
+	for (;;) {
+		if (x11 && !handle_x_events())
+			return 0;
+		if (poll(fds, 2, -1) < 0 && errno != EINTR)
+			die("poll");
+		struct signalfd_siginfo info;
+		while (read(signals, &info, sizeof info) == sizeof info)
+			;
+		int status;
+		pid_t pid;
+		while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
+			if (pid == server)
+				return 1;
+			if (pid == dockapp) {
+				int code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+				/* wmeyes goes on in the background: its tile tells. */
+				if (code == 0 && x11)
+					continue;
+				printf("exit\t%d\n", code);
+				return 0;
+			}
+		}
+	}
+}
