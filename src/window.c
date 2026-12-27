@@ -1273,17 +1273,25 @@ static void apply_command(Window *window, const char *const *command)
 	session_remove(window->session, icon, restart_at, job);
 }
 
+/* Without a template the file starts empty, as the program itself creates it. */
+static gboolean create_config_file(GFile *file, const Dockapp *dockapp, GError **error)
+{
+	if (!dockapp->config_template) {
+		g_autoptr(GFileOutputStream) empty = g_file_create(file, G_FILE_CREATE_NONE, NULL, error);
+		return empty != NULL;
+	}
+	g_autoptr(GFile) template = g_file_new_for_path(dockapp->config_template);
+	return g_file_copy(template, file, G_FILE_COPY_TARGET_DEFAULT_PERMS, NULL, NULL, NULL, error);
+}
+
 static void open_config_file(Window *window, const Dockapp *dockapp)
 {
 	g_autofree char *path = g_build_filename(g_get_home_dir(), dockapp->config_file, NULL);
 	g_autoptr(GFile) file = g_file_new_for_path(path);
 	g_autoptr(GError) error = NULL;
-	if (!g_file_query_exists(file, NULL)) {
-		g_autoptr(GFile) template = g_file_new_for_path(dockapp->config_template ?: "/dev/null");
-		if (!g_file_copy(template, file, G_FILE_COPY_TARGET_DEFAULT_PERMS, NULL, NULL, NULL, &error)) {
-			set_status(window, error->message);
-			return;
-		}
+	if (!g_file_query_exists(file, NULL) && !create_config_file(file, dockapp, &error)) {
+		set_status(window, error->message);
+		return;
 	}
 	g_autofree char *uri = g_file_get_uri(file);
 	if (!gtk_show_uri_on_window(GTK_WINDOW(window->window), uri, GDK_CURRENT_TIME, &error)) {
