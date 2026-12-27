@@ -1,0 +1,7 @@
+catalog/dockapps.desktop.in
+data/io.github.big_windowmaker.DockappCenter.desktop.in
+src/details.c
+src/local.c
+src/main.c
+src/picker.c
+src/window.c

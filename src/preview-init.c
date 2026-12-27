@@ -5,7 +5,8 @@
  *   preview-init x11|wayland DEMO -- PROGRAM [ARGUMENT...]
  *
  * DEMO names the pretend services to start first ("none", "audio",
- * "traffic", "clipboard", "session"). Reports to stdout, one line each:
+ * "traffic", "programs", "clipboard", "session", "tray"). Reports to stdout,
+ * one line each:
  *
  *   tile <TAB> WM_CLASS instance <TAB> WM_CLASS class
  *   window <TAB> instance <TAB> class   an ordinary window, no tile so far
@@ -22,9 +23,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <sys/signalfd.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 #include <xcb/xcb.h>
 
@@ -36,6 +39,7 @@
 static xcb_connection_t *x;
 static xcb_screen_t *screen;
 static xcb_window_t tile;
+static xcb_atom_t current_desktop;
 
 static void die(const char *what)
 {
@@ -171,6 +175,11 @@ static void set_background(void)
 	free(pixels);
 }
 
+static void set_cardinal(xcb_atom_t property, uint32_t value)
+{
+	xcb_change_property(x, XCB_PROP_MODE_REPLACE, screen->root, property, XCB_ATOM_CARDINAL, 32, 1, &value);
+}
+
 static pid_t start_x(void)
 {
 	int ready[2];
@@ -203,6 +212,10 @@ static pid_t start_x(void)
 	xcb_atom_t supporting = atom("_NET_SUPPORTING_WM_CHECK");
 	xcb_change_property(x, XCB_PROP_MODE_REPLACE, screen->root, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
 	xcb_change_property(x, XCB_PROP_MODE_REPLACE, check, supporting, XCB_ATOM_WINDOW, 32, 1, &check);
+	/* Four workspaces, for the pager. */
+	set_cardinal(atom("_NET_NUMBER_OF_DESKTOPS"), 4);
+	current_desktop = atom("_NET_CURRENT_DESKTOP");
+	set_cardinal(current_desktop, 0);
 	xcb_flush(x);
 	return pid;
 }
@@ -220,6 +233,12 @@ static bool handle_x_events(void)
 		case XCB_CONFIGURE_REQUEST:
 			on_configure_request((xcb_configure_request_event_t *)event);
 			break;
+		case XCB_CLIENT_MESSAGE: {
+			const xcb_client_message_event_t *message = (xcb_client_message_event_t *)event;
+			if (message->type == current_desktop && message->format == 32)
+				set_cardinal(current_desktop, message->data.data32[0]);
+			break;
+		}
 		case XCB_DESTROY_NOTIFY:
 			gone |= ((xcb_destroy_notify_event_t *)event)->window == tile;
 			break;
@@ -248,6 +267,26 @@ static void wait_for_file(const char *path)
 		usleep(20000);
 }
 
+/* Programs that take a little of the processor, for what lists them. */
+static void pretend_programs(void)
+{
+	const struct {
+		const char *name;
+		useconds_t rest;
+	} programs[] = {{"editor", 150000}, {"music", 250000}, {"backup", 400000}};
+	for (size_t i = 0; i < sizeof programs / sizeof *programs; i++) {
+		if (fork() != 0)
+			continue;
+		prctl(PR_SET_NAME, programs[i].name);
+		for (;;) {
+			clock_t start = clock();
+			while (clock() - start < CLOCKS_PER_SEC / 100)
+				;
+			usleep(programs[i].rest);
+		}
+	}
+}
+
 /* Traffic on the sandbox's own loopback, the only network it has. */
 static void pretend_traffic(void)
 {
@@ -272,6 +311,8 @@ static void start_demo(const char *demo)
 		wait_for_file("/run/user/1000/pulse/native");
 	} else if (strcmp(demo, "traffic") == 0) {
 		pretend_traffic();
+	} else if (strcmp(demo, "programs") == 0) {
+		pretend_programs();
 	} else if (strcmp(demo, "clipboard") == 0) {
 		store_copy("Big WindowMaker");
 		store_copy("https://example.org/");
@@ -281,6 +322,8 @@ static void start_demo(const char *demo)
 		wait_for_file("/run/user/1000/bus");
 		start((char *[]){"python3", "-I", DEMO "services.py", NULL}, true);
 		wait_for_file("/run/user/1000/services-ready");
+	} else if (strcmp(demo, "tray") == 0) {
+		start((char *[]){"env", "DISPLAY=:0", "GDK_BACKEND=x11", "python3", "-I", DEMO "tray.py", NULL}, true);
 	}
 }
 

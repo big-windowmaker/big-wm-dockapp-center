@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* What the user keeps: favorites, and the user's part of the catalog
+ * (~/.config/big-wm/dockapps.ini, which the session's scripts also read). */
+#pragma once
+
+#include "catalog.h"
+
+char *store_catalog_path(void);
+
+/* A set of catalog ids. */
+GHashTable *store_load_favorites(void);
+gboolean store_save_favorites(GHashTable *favorites, GError **error);
+
+/* One key of one entry; the rest of the file stays as it is. */
+gboolean store_set_boolean(const char *id, const char *key, gboolean value, GError **error);
+gboolean store_set_string(const char *id, const char *key, const char *value, GError **error);
+/* value NULL: back to the catalog's own. */
+gboolean store_set_list(const char *id, const char *key, const char *const *value, GError **error);
+
+typedef struct {
+	const char *name, *comment, *group, *icon;
+	const char *const *argv;
+	gboolean wayland;
+} LocalDockapp;
+
+/* The new entry's id. The program stays where it is. */
+char *store_add_local(const Catalog *catalog, const LocalDockapp *local, GError **error);
+gboolean store_forget_local(const char *id, GError **error);

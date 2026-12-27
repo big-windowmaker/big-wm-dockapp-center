@@ -5,6 +5,8 @@
 #include <glib/gstdio.h>
 #include <unistd.h>
 
+#include "files.h"
+
 /* A dockapp that showed nothing by then is not going to. */
 #define START_TIMEOUT_S 8
 #define MESSAGE_MAX 400
@@ -17,6 +19,7 @@ struct _Preview {
 	char *directory;
 	char *message;
 	char *wm_name;
+	gboolean ordinary;
 	guint timeout;
 	void (*changed)(gpointer);
 	gpointer data;
@@ -95,17 +98,6 @@ static gboolean copy_files(const char *from, const char *to, GError **error)
 	return TRUE;
 }
 
-static void remove_tree(const char *path)
-{
-	g_autoptr(GDir) dir = g_file_test(path, G_FILE_TEST_IS_SYMLINK) ? NULL : g_dir_open(path, 0, NULL);
-	const char *name;
-	while (dir && (name = g_dir_read_name(dir))) {
-		g_autofree char *child = g_build_filename(path, name, NULL);
-		remove_tree(child);
-	}
-	g_remove(path);
-}
-
 static char *make_directory(GError **error)
 {
 	g_autofree char *parent = g_build_filename(g_get_user_runtime_dir(), "big-wm-dockapp-center", NULL);
@@ -141,6 +133,11 @@ static const char *demo_path(void)
 {
 	const char *path = g_getenv("DOCKAPP_CENTER_DEMO_DIR");
 	return path ? path : DEMO_DIR;
+}
+
+char *preview_demo_home(const char *name)
+{
+	return g_build_filename(demo_path(), "home", name, NULL);
 }
 
 /* The sandbox: the system read-only, no network but its own loopback, no
@@ -216,7 +213,7 @@ static void tear_down(Preview *preview)
 	g_clear_object(&preview->process);
 	g_clear_pointer(&preview->stage, stage_free);
 	if (preview->directory)
-		remove_tree(preview->directory);
+		files_remove_tree(preview->directory);
 	g_clear_pointer(&preview->directory, g_free);
 }
 
@@ -270,6 +267,8 @@ static void on_line(GObject *source, GAsyncResult *result, gpointer data)
 		g_free(preview->wm_name);
 		preview->wm_name = g_strdup_printf("%s.%s", fields[1], fields[2]);
 		on_stage_changed(preview);
+	} else if (g_strcmp0(fields[0], "window") == 0) {
+		preview->ordinary = TRUE;
 	}
 	read_line(preview, G_DATA_INPUT_STREAM(source));
 }
@@ -298,6 +297,7 @@ gboolean preview_start(Preview *preview, const PreviewSpec *spec, GError **error
 	preview_stop(preview);
 	g_clear_pointer(&preview->message, g_free);
 	g_clear_pointer(&preview->wm_name, g_free);
+	preview->ordinary = FALSE;
 	if (!spec->x11)
 		preview->wm_name = g_strdup("");
 
@@ -372,6 +372,11 @@ const char *preview_get_message(Preview *preview)
 const char *preview_get_wm_name(Preview *preview)
 {
 	return preview->wm_name && *preview->wm_name ? preview->wm_name : NULL;
+}
+
+gboolean preview_is_ordinary(Preview *preview)
+{
+	return preview->ordinary;
 }
 
 Stage *preview_get_stage(Preview *preview)

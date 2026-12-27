@@ -1,0 +1,819 @@
+# The dockapps of Big WindowMaker, for the DockApp Center, the session's menu and
+# what starts at login. One group for each program; those with the same Product
+# do the same thing in different sessions. src/catalog.h explains the keys.
+
+[Catalog]
+Version=1
+Groups=clock;system;net;sound;sky;tools;fun;
+
+[Group clock]
+Name=Clocks and calendar
+
+[Group system]
+Name=System
+
+[Group net]
+Name=Network and power
+
+[Group sound]
+Name=Sound and music
+
+[Group sky]
+Name=Weather and sky
+
+[Group tools]
+Name=Tools
+
+[Group fun]
+Name=Fun
+
+[big-wm-clock-calendar]
+Name=Clock, calendar and agenda
+Comment=Clock, month calendar and appointments. A click opens the agenda.
+Keywords=time;date;appointments;events;caldav;
+Group=clock
+Package=big-wm-clock-calendar
+Command=big-wm-clock-calendar;
+Sessions=x11;xwayland;
+Class=big-wm-clock-calendar.DockApp
+Configure=big-wm-calendar;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/big-wm-clock-calendar
+Preview=demo
+PreviewNote=Shows made-up appointments, never your calendars.
+PreviewHome=big-wm-clock-calendar
+
+[wmclock]
+Name=Clock and calendar
+Comment=The classic Window Maker clock: time above, day of the week and date below.
+Keywords=time;date;classic;
+Group=clock
+Package=wmclock
+Program=wmclock
+Command=big-wm-clock;
+Sessions=x11;xwayland;
+Class=wmclock.WMClock
+Multiple=true
+Authors=Jim Knoble;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmclock
+Preview=live
+PreviewCommand=big-wm-clock;
+
+[wmCalClock]
+Name=Calendar and clock
+Comment=Time, day, month and weekday in a dark display.
+Keywords=time;date;
+Group=clock
+Package=wmcalclock
+Command=wmCalClock;
+Sessions=x11;xwayland;
+Class=wmCalClock.wmCalClock
+Multiple=true
+Authors=Michael G. Henderson;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmcalclock
+Preview=live
+
+[wmtime]
+Name=Clock with date
+Comment=Analog clock with the date. A click changes it to digital.
+Keywords=time;analog;digital;
+Group=clock
+Package=wmtime
+Command=wmtime;
+Sessions=x11;xwayland;
+Class=wmtime.wmtime
+Multiple=true
+Authors=Martijn Pieterse;Antoine Nulle;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmtime
+Preview=live
+
+[wmclockmon]
+Name=Clock with alarms
+Comment=LCD clock with alarms, several styles and a calendar.
+Keywords=time;alarm;lcd;
+Group=clock
+Package=wmclockmon
+Command=wmclockmon;
+Sessions=x11;xwayland;
+Class=wmclockmon.DockApp
+Multiple=true
+Authors=Thomas Nemeth;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmclockmon
+Preview=live
+
+[wmtz]
+Name=World clock
+Comment=The time in five cities or time zones at once.
+Keywords=time;timezone;utc;cities;
+Group=clock
+Package=wmtz
+Command=wmtz;
+Sessions=x11;xwayland;
+Class=wmtz.wmtz
+ConfigFile=.wmtzrc
+ConfigTemplate=/etc/wmtzrc
+Authors=Jan Lindblom;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmtz
+Preview=live
+
+[pclock]
+Name=Analog clock
+Comment=A simple clock with hands.
+Keywords=time;hands;
+Group=clock
+Package=pclock
+Command=pclock;
+Sessions=x11;xwayland;
+Class=pclock.PClock
+Multiple=true
+Authors=Alexander Kourakos;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/pclock
+Preview=live
+
+[minicontrol]
+Name=Clock, WPrefs and shutdown
+Comment=A clock with two buttons: the window manager's preferences and the shutdown dialog.
+Keywords=time;power;preferences;
+Group=clock
+Package=minicontrol
+Command=minicontrol;
+Sessions=x11;xwayland;
+Class=minicontrol.DockApp
+Gtk=true
+Authors=Jean-Philippe Guillemin;
+License=GPL-2.0-only
+Homepage=https://www.dockapps.net/minicontrol
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[wlmclock]
+Name=Clock
+Comment=Clock with hands and digits, drawn by the Wayland session's own toolkit.
+Keywords=time;analog;native;
+Group=clock
+Package=wlmaker
+Essential=true
+Command=wlmclock;
+Sessions=wayland;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=live
+
+[wlmcalclock]
+Product=wmclock
+Name=Native clock and calendar
+Comment=The wmclock look without XWayland: time above, day and date below.
+Keywords=time;date;native;
+Group=clock
+Package=wlmaker
+Essential=true
+Command=wlmcalclock;
+Sessions=wayland;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=live
+
+[wmcpuload]
+Name=CPU usage
+Comment=Processor load as a percentage and a graph, on an LCD display.
+Keywords=processor;load;monitor;
+Group=system
+Package=wmcpuload
+Command=wmcpuload;
+Sessions=x11;xwayland;
+Class=wmcpuload.DockApp
+Multiple=true
+Authors=Seiichi SATO;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmcpuload
+Preview=live
+
+[wmcube]
+Name=3D CPU cube
+Comment=A cube that spins faster the busier the processor is.
+Keywords=processor;load;animation;
+Group=system
+Package=wmcube
+Command=wmcube;
+Sessions=x11;xwayland;
+Class=wmcube.wmcube
+Multiple=true
+Authors=Robert Kling;Cezary M. Kruk;Doug Torrance;
+License=GPL-3.0-only
+Homepage=https://www.dockapps.net/wmcube
+Preview=live
+
+[wmcpufreq]
+Name=CPU frequency
+Comment=The processor's clock speed and power governor.
+Keywords=processor;clock;governor;mhz;
+Group=system
+Package=wmcpufreq
+Command=wmcpufreq;
+Sessions=x11;xwayland;
+Class=wmcpufreq.wmcpufreq
+Requires=cpufreq;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmcpufreq
+Preview=live
+
+[wmmon]
+Name=CPU, disk and memory
+Comment=Three graphs that take turns with a click: processor, disk activity and memory.
+Keywords=processor;load;io;monitor;
+Group=system
+Package=wmmon
+Command=wmmon;
+Sessions=x11;xwayland;
+Class=wmmon.wmmon
+Multiple=true
+Authors=Martijn Pieterse;Antoine Nulle;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmmon
+Preview=live
+
+[wmtop]
+Name=Busiest processes
+Comment=The three processes that use the most processor or memory.
+Keywords=processes;top;monitor;
+Group=system
+Package=wmtop
+Command=wmtop;
+Sessions=x11;xwayland;
+Class=wmtop.wmtop
+Multiple=true
+Authors=Dan Piponi;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmtop
+Preview=demo
+PreviewNote=Lists made-up programs.
+PreviewDemo=programs
+
+[wmmemload]
+Name=Memory and swap
+Comment=Memory and swap in use, on an LCD display.
+Keywords=ram;monitor;
+Group=system
+Package=wmmemload
+Command=wmmemload;
+Sessions=x11;xwayland;
+Class=wmmemload.DockApp
+Multiple=true
+Authors=Mark Staggs;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmmemload
+Preview=live
+
+[wmfsm]
+Name=Filesystem usage
+Comment=How full each mounted filesystem is, one bar for each.
+Keywords=disk;space;partitions;
+Group=system
+Package=wmfsm
+Command=wmfsm;
+Sessions=x11;xwayland;
+Class=wmfsm.wmfsm
+Multiple=true
+Authors=Stefan Eilemann;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmfsm
+Preview=demo
+PreviewNote=Shows the disks of the preview, not yours.
+
+[wmgtemp]
+Name=Temperature
+Comment=Processor and system temperatures, with a graph.
+Keywords=sensors;heat;celsius;
+Group=system
+Package=wmgtemp
+Authors=Roger Dunce;
+Command=wmgtemp;
+Sessions=x11;xwayland;
+Class=wmgtemp.wmgtemp
+Requires=sensors;
+License=Artistic-1.0-Perl
+Homepage=https://www.dockapps.net/wmgtemp
+Preview=demo
+PreviewNote=Shows a made-up sensor.
+
+[wlmcpugraph]
+Name=Native CPU graph
+Comment=Load of every processor core as a colored graph.
+Keywords=processor;load;cores;native;
+Group=system
+Package=wlmaker
+Essential=true
+Command=wlmcpugraph;
+Sessions=wayland;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=live
+
+[wlmmemgraph]
+Name=Native memory graph
+Comment=Memory in use as a graph over time.
+Keywords=ram;native;
+Group=system
+Package=wlmaker
+Essential=true
+Command=wlmmemgraph;
+Sessions=wayland;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=live
+
+[wmnet]
+Name=Network traffic
+Comment=Data sent and received, as a number and a graph.
+Keywords=internet;speed;download;upload;
+Group=net
+Package=wmnet
+Command=wmnet;
+CommandXwayland=wmnet;-w;
+Sessions=x11;xwayland;
+Class=wmnet.WMNET
+Multiple=true
+Authors=Katharine Osborne;Jesse B. Off;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmnet
+Preview=demo
+PreviewNote=Shows made-up traffic: the preview has no network.
+PreviewCommand=wmnet;-w;-W;lo;
+PreviewDemo=traffic
+
+[wmwifi]
+Name=Wi-Fi signal
+Comment=Quality of the wireless connection.
+Keywords=wireless;network;signal;
+Group=net
+Package=wmwifi
+Command=wmwifi;
+Sessions=x11;xwayland;
+Class=wmwifi.DockApp
+Requires=wifi;
+Authors=Jess Mahan;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmwifi
+Preview=demo
+PreviewNote=The preview has no network: the display reads NO.
+
+[wmbattery]
+Name=Battery
+Comment=Battery charge and time left, on a dial.
+Keywords=power;charge;laptop;
+Group=net
+Package=wmbattery
+Command=wmbattery;
+Sessions=x11;xwayland;
+Class=wmbattery.wmbattery
+Requires=battery;
+Authors=Joey Hess;
+License=GPL-2.0-only
+Homepage=https://www.dockapps.net/wmbattery
+Preview=demo
+PreviewNote=Shows a made-up battery.
+
+[wmapmload]
+Name=Battery (LCD display)
+Comment=Battery charge and time left, on an LCD display.
+Keywords=power;charge;laptop;lcd;
+Group=net
+Package=wmapmload
+Command=wmapmload;
+Sessions=x11;xwayland;
+Class=wmapmload.DockApp
+Requires=battery;
+Authors=Thomas Nemeth;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmapmload
+Preview=demo
+PreviewNote=Shows a made-up battery.
+
+[wlmnetgraph]
+Name=Native network graph
+Comment=Network traffic as a graph over time.
+Keywords=internet;speed;native;
+Group=net
+Package=wlmaker
+Essential=true
+Command=wlmnetgraph;
+Sessions=wayland;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=demo
+PreviewNote=Shows made-up traffic: the preview has no network.
+PreviewDemo=traffic
+PreviewHome=wlmnetgraph
+
+[wlmbattery]
+Name=Native battery
+Comment=Battery charge, state and time left in plain text.
+Keywords=power;charge;laptop;native;
+Group=net
+Package=wlmaker
+Essential=true
+Command=wlmbattery;
+Sessions=wayland;
+Requires=battery;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=demo
+PreviewNote=Shows a made-up battery.
+
+[wmpulsemixer]
+Name=Volume and microphone
+Comment=Volume of the speakers and of the microphone, with the choice of device.
+Keywords=sound;audio;mixer;mute;
+Group=sound
+Package=wmpulsemixer
+Command=wmpulsemixer;-w;
+Sessions=x11;xwayland;
+Class=wmpulsemixer.WmPulseMixer
+Authors=polletfa;
+License=GPL-2.0-only
+Homepage=https://github.com/polletfa/wmpulsemixer
+Preview=demo
+PreviewNote=Moves a pretend volume; your sound does not change.
+PreviewDemo=audio
+
+[wmix]
+Name=Volume
+Comment=Mixer with a volume knob, a balance slider and a channel selector.
+Keywords=sound;audio;mixer;mute;knob;
+Group=sound
+Package=wmix
+Program=wmix
+Command=big-wm-mixer;
+Sessions=x11;xwayland;
+Class=wmix.wmix
+Authors=timecop;Daniel Richard G.;
+License=GPL-2.0-or-later
+Homepage=https://github.com/biglinux/wmix
+Preview=demo
+PreviewNote=Moves a pretend volume; your sound does not change.
+PreviewCommand=wmix;
+PreviewDemo=audio
+
+[wlmmixer]
+Product=wmix
+Name=Native mixer
+Comment=Volume with the wheel, mute with a click, without XWayland.
+Keywords=sound;audio;mixer;mute;native;
+Group=sound
+Package=wlmaker
+Essential=true
+Command=wlmmixer;
+Sessions=wayland;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=demo
+PreviewNote=Moves a pretend volume; your sound does not change.
+PreviewDemo=audio
+
+[wmusic]
+Name=Music player control
+Comment=Buttons and display for the music player in use. A double click on the display opens it.
+Keywords=audio;mpris;play;pause;
+Group=sound
+Package=wmusic
+Command=wmusic;-c;big-wm-open music;
+Sessions=x11;xwayland;
+Class=wmusic.DockApp
+Authors=Bastien Nocera;John Chapin;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmusic
+Preview=demo
+PreviewNote=Controls a pretend player, not yours.
+PreviewCommand=wmusic;
+PreviewDemo=session
+
+[wmweather]
+Name=Weather
+Comment=Temperature, humidity, pressure and wind at an airport near you.
+Keywords=temperature;forecast;metar;rain;
+Group=sky
+Package=wmweather
+Command=wmweather;-s;SBGR;-m;
+CommandConfigured=wmweather;
+Sessions=x11;xwayland;
+Class=wmweather.wmweather
+Multiple=true
+Option1=-s
+Option1Name=Airport (ICAO code)
+Option1Pattern=[A-Z]{4}
+ConfigFile=.wmweatherrc
+ConfigTemplate=/etc/wmweather.conf
+Authors=Michael G. Henderson;Martin A. Godisch;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmweather
+Preview=demo
+PreviewNote=Shows a made-up report: the preview has no network.
+PreviewCommand=wmweather;-m;-s;DEMO;
+PreviewHome=wmweather
+
+[wmsun]
+Name=Sunrise and sunset
+Comment=The times the sun rises and sets today where you are.
+Keywords=sun;dawn;dusk;
+Group=sky
+Package=wmsun
+Command=wmsun;-lat;-23.55;-lon;46.63;
+Sessions=x11;xwayland;
+Class=wmsun.wmsun
+Multiple=true
+Option1=-lat
+Option1Name=Latitude (north positive)
+Option1Pattern=-?[0-9]{1,2}(\\.[0-9]+)?
+Option2=-lon
+Option2Name=Longitude (west positive)
+Option2Pattern=-?[0-9]{1,3}(\\.[0-9]+)?
+Authors=Michael G. Henderson;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmsun
+Preview=live
+
+[wmmoonclock]
+Name=Moon phase
+Comment=Tonight's moon. Clicks show its age and position.
+Keywords=moon;astronomy;
+Group=sky
+Package=wmmoonclock
+Command=wmmoonclock;
+Sessions=x11;xwayland;
+Class=wmmoonclock.wmmoonclock
+Multiple=true
+Authors=Michael G. Henderson;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmmoonclock
+Preview=live
+
+[wmglobe]
+Name=Earth globe
+Comment=The Earth with day and night, which you can turn and zoom.
+Keywords=earth;world;map;
+Group=sky
+Package=wmglobe
+Command=wmglobe;
+Sessions=x11;xwayland;
+Class=wmglobe.wmglobe
+Multiple=true
+Authors=Jerome Dumonteil;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmglobe
+Preview=live
+
+[wmsystemtray]
+Name=System tray
+Comment=The icons of programs that run in the background.
+Keywords=icons;notification area;
+Group=tools
+Package=wmsystemtray
+Program=wmsystemtray
+Command=big-wm-systemtray;
+Sessions=x11;
+Class=wmsystemtray0.wmsystemtray
+Authors=Brad Jorsch;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmsystemtray
+Preview=demo
+PreviewNote=Shows pretend icons; your tray stays where it is.
+PreviewDemo=tray
+
+[big-wm-tray]
+Product=wmsystemtray
+Name=Native system tray
+Comment=The icons of programs that run in the background, in the Wayland session.
+Keywords=icons;notification area;native;
+Group=tools
+Package=big-wm-wayland
+Essential=true
+Command=big-wm-tray;
+Sessions=wayland;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/big-wm
+Preview=image
+PreviewNote=The tray belongs to the session: a second one would take its icons.
+
+[big-wm-tabbed-dock-dockapp]
+Name=Tabbed Dock controller
+Comment=Shows, hides and sets up the Tabbed Dock at the bottom of the screen.
+Keywords=taskbar;panel;tabs;
+Group=tools
+Package=big-wm-tabbed-dock
+Command=big-wm-tabbed-dock-dockapp;
+Sessions=x11;xwayland;
+Class=big-wm-tabbed-dock-dockapp.DockApp
+Configure=big-wm-tabbed-dock;--preferences;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/tabbed-dock
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[wmcliphist]
+Name=Clipboard history
+Comment=Keeps what you copied so you can paste it again.
+Keywords=copy;paste;clipboard;
+Group=tools
+Package=wmcliphist
+Command=wmcliphist;
+Sessions=x11;xwayland;
+Class=wmcliphist.Wmcliphist
+Gtk=true
+ConfigFile=.wmcliphistrc
+Authors=Michal Krause;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmcliphist
+Preview=demo
+PreviewNote=Shows made-up copies, never your history.
+PreviewDemo=clipboard
+
+[wmcalc]
+Name=Calculator
+Comment=A small calculator with memories, right in the tile.
+Keywords=math;sum;numbers;
+Group=tools
+Package=wmcalc
+Command=wmcalc;
+Sessions=x11;xwayland;
+Class=wmcalc.wmcalc
+ConfigFile=.wmcalc
+ConfigTemplate=/etc/wmcalc.conf
+Authors=Edward H. Flora;
+License=GPL-2.0-only
+Homepage=https://www.dockapps.net/wmcalc
+Preview=live
+
+[wmpager]
+Name=Workspace pager
+Comment=A button for each workspace: click to go there.
+Keywords=workspaces;desktops;switch;
+Group=tools
+Package=wmpager
+Command=wmpager;
+Sessions=x11;
+WaylandReason=The workspaces of the Wayland session do not reach X11 programs. Use the Clip's arrows to switch.
+Class=wmpager.wmpager
+Authors=Bruno Essmann;
+License=BSD-3-Clause
+Homepage=https://www.dockapps.net/wmpager
+Preview=demo
+PreviewNote=The preview has no workspaces to switch.
+
+[minidock]
+Name=4-button launcher
+Comment=Four small buttons in one tile: terminal, files, web browser and applications.
+Keywords=launch;shortcuts;buttons;
+Group=tools
+Package=minidock
+Command=minidock;
+Sessions=x11;xwayland;
+Class=minidock.DockApp
+Gtk=true
+ConfigFile=.minidock.cf
+ConfigTemplate=/etc/minidock/default.cf
+Authors=Jean-Philippe Guillemin;
+License=GPL-2.0-only
+Homepage=https://www.dockapps.net/minidock
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[wmudmount]
+Name=Disks and USB drives
+Comment=Mounts, unmounts and ejects disks and USB drives, and shows their usage.
+Keywords=mount;eject;removable;pendrive;
+Group=tools
+Package=wmudmount
+Command=wmudmount;
+Sessions=x11;xwayland;
+Class=wmudmount.DockApp
+Gtk=true
+Authors=Brad Jorsch;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wmudmount
+Preview=demo
+PreviewNote=Shows a pretend USB drive; no disk is touched.
+PreviewDemo=session
+
+[mount.app]
+Name=Mount fstab partitions
+Comment=Mounts and unmounts the partitions listed in /etc/fstab.
+Keywords=mount;disk;partition;
+Group=tools
+Package=mountapp
+Command=mount.app;
+Sessions=x11;xwayland;
+Class=mount.mountapp
+Authors=Steve Borho;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/mountapp
+Preview=demo
+PreviewNote=Shows pretend partitions; no disk is touched.
+
+[wmshutdown]
+Name=Shut down and restart
+Comment=A button that asks whether to shut down or restart the computer.
+Keywords=power;reboot;halt;
+Group=tools
+Package=wmshutdown
+Command=wmshutdown;
+Sessions=x11;xwayland;
+Class=wmshutdown.DockApp
+Gtk=true
+Authors=Rafael Vidal Aroca;Doug Torrance;
+License=GPL-3.0-or-later
+Homepage=https://www.dockapps.net/wmshutdown
+Preview=demo
+PreviewNote=The buttons do nothing here: the preview cannot reach the power control.
+
+[wmake-zones]
+Name=Window organization
+Comment=Chooses how windows share the screen: zones, tiling or scrolling.
+Keywords=tiling;zones;layout;snap;
+Group=tools
+Package=wmake-zones
+Command=wmake-zones;--dockapp;
+Sessions=x11;
+Class=wmake-zones.DockApp
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/wmake-zones
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[wmake-zones-wl]
+Product=wmake-zones
+Name=Native window organization
+Comment=Chooses how windows share the screen in the Wayland session.
+Keywords=tiling;zones;layout;snap;native;
+Group=tools
+Package=wmake-zones
+Command=wmake-zones-wl;
+Sessions=wayland;
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/wmake-zones
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[big-keyboard-dockapp]
+Name=On-screen keyboard and gamepad
+Comment=Opens the on-screen keyboard and turns gamepad control on and off.
+Keywords=accessibility;touch;joystick;
+Group=tools
+Package=big-keyboard
+Command=big-keyboard-dockapp;
+Sessions=x11;xwayland;
+Class=big-keyboard-dockapp.DockApp
+Authors=Big WindowMaker;
+License=GPL-2.0-or-later
+Homepage=https://github.com/big-windowmaker/big-keyboard
+Preview=demo
+PreviewNote=Runs apart from the session: its buttons change nothing here.
+
+[wmeyes]
+Name=Eyes that follow the pointer
+Comment=A pair of eyes that look at the pointer wherever it goes.
+Keywords=xeyes;mouse;
+Group=fun
+Package=wmeyes
+Command=wmeyes;-w;
+Sessions=x11;
+Class=wmeyes.WMeyes
+Multiple=true
+Authors=Bryan Feir;Ben Stern;
+License=MIT
+Homepage=https://www.dockapps.net/wmeyes
+Preview=live
+PreviewNote=The eyes follow the pointer only over the preview.
+
+[wlmeyes]
+Product=wmeyes
+Name=Native eyes
+Comment=A pair of eyes that look at the pointer all over the Wayland session.
+Keywords=xeyes;mouse;native;
+Group=fun
+Package=wlmaker
+Essential=true
+Command=wlmeyes;--dockapp;
+Sessions=wayland;
+Authors=Philipp Kaeser;
+License=GPL-2.0-or-later
+Homepage=https://www.dockapps.net/wlmaker
+Preview=live
+PreviewNote=The eyes follow the pointer only over the preview.
