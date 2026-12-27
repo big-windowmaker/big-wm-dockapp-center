@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:40-0300\n"
+"POT-Creation-Date: 2026-12-27 14:28-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1231,6 +1231,12 @@ msgid "It showed nothing."
 msgstr ""
 
 #: src/window.c
+msgid ""
+"No repository of this system has its package. If the package list is old or "
+"missing, update it in Add/Remove Programs."
+msgstr ""
+
+#: src/window.c
 msgid "starts with the session"
 msgstr ""
 
@@ -1431,11 +1437,7 @@ msgid "Nothing was installed."
 msgstr ""
 
 #: src/window.c
-msgid "Still reading the package's details."
-msgstr ""
-
-#: src/window.c
-msgid "No repository of this system has its package."
+msgid "Reading the package's details…"
 msgstr ""
 
 #: src/window.c

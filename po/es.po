@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:40-0300\n"
+"POT-Creation-Date: 2026-12-27 14:28-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -1257,6 +1257,14 @@ msgid "It showed nothing."
 msgstr "No mostró nada."
 
 #: src/window.c
+msgid ""
+"No repository of this system has its package. If the package list is old or "
+"missing, update it in Add/Remove Programs."
+msgstr ""
+"Ningún repositorio de este sistema tiene su paquete. Si la lista de paquetes "
+"es antigua o falta, actualícela en Añadir/quitar programas."
+
+#: src/window.c
 msgid "starts with the session"
 msgstr "se inicia con la sesión"
 
@@ -1427,7 +1435,9 @@ msgstr "Este icono está bloqueado. ¿Quitarlo?"
 msgid ""
 "It is locked so that it does not leave by accident. Its package and settings "
 "stay."
-msgstr "El bloqueo evita que salga por accidente. El paquete y los ajustes se conservan."
+msgstr ""
+"El bloqueo evita que salga por accidente. El paquete y los ajustes se "
+"conservan."
 
 #: src/window.c
 msgid "_Remove"
@@ -1462,12 +1472,8 @@ msgid "Nothing was installed."
 msgstr "No se instaló nada."
 
 #: src/window.c
-msgid "Still reading the package's details."
-msgstr "Aún se leen los detalles del paquete."
-
-#: src/window.c
-msgid "No repository of this system has its package."
-msgstr "Ningún repositorio de este sistema tiene su paquete."
+msgid "Reading the package's details…"
+msgstr "Leyendo los detalles del paquete…"
 
 #: src/window.c
 #, c-format

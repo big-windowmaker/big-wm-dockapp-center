@@ -64,6 +64,7 @@ struct _Window {
 	int instance_index; /* of the selected one's icons; -1 for a new one */
 	SessionSpot spot;   /* for the next one added */
 	PackageDetails *package_details;
+	gboolean install_when_read;
 	GCancellable *query;
 	GCancellable *fetching;
 	char *fetched; /* unpacked packages of the dockapp being tested */
@@ -572,6 +573,8 @@ static void on_preview_changed(gpointer data)
 
 /* Card */
 
+static void install_selected(Window *window);
+
 static void on_details_ready(GObject *source, GAsyncResult *result, gpointer data)
 {
 	g_autoptr(GError) error = NULL;
@@ -583,6 +586,14 @@ static void on_details_ready(GObject *source, GAsyncResult *result, gpointer dat
 	g_clear_object(&window->query);
 	window->package_details = details;
 	refresh_card(window);
+	if (!window->install_when_read)
+		return;
+	window->install_when_read = FALSE;
+	if (details)
+		install_selected(window);
+	else
+		set_status(window, _("No repository of this system has its package. If the package list is old or "
+				     "missing, update it in Add/Remove Programs."));
 }
 
 static void query_package(Window *window)
@@ -591,6 +602,7 @@ static void query_package(Window *window)
 		g_cancellable_cancel(window->query);
 	g_clear_object(&window->query);
 	g_clear_pointer(&window->package_details, package_details_free);
+	window->install_when_read = FALSE;
 	const Dockapp *dockapp = selected_dockapp(window);
 	if (!dockapp || !dockapp->package)
 		return;
@@ -1070,8 +1082,11 @@ static void install_selected(Window *window)
 	const Dockapp *dockapp = selected_dockapp(window);
 	const PackageDetails *details = window->package_details;
 	if (!details) {
-		set_status(window, window->query ? _("Still reading the package's details.") :
-						   _("No repository of this system has its package."));
+		/* The package list may be newer than the last reading. */
+		if (!window->query)
+			query_package(window);
+		window->install_when_read = TRUE;
+		set_status(window, _("Reading the package's details…"));
 		return;
 	}
 	g_autofree char *text = g_strdup_printf(
