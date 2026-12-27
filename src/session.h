@@ -37,7 +37,6 @@ typedef enum {
 	SESSION_WAITING, /* there once it starts */
 	SESSION_FULL,
 	SESSION_GONE,
-	SESSION_LOCKED,
 	SESSION_BUSY,
 	SESSION_NO_PLACE,
 	SESSION_REFUSED,
@@ -74,7 +73,7 @@ typedef struct {
 	const char *name;     /* what its icon is called */
 	const char *wm_class; /* Window Maker only */
 	const char *const *argv;
-	gboolean autostart;   /* Window Maker only */
+	gboolean autostart, locked; /* Window Maker only */
 } SessionDockapp;
 
 /* Starts a dockapp there; done once its tile runs, or will not. */
@@ -82,7 +81,7 @@ void session_add(Session *session, const SessionDockapp *dockapp, const SessionS
 		 gpointer data);
 void session_move(Session *session, const SessionIcon *icon, const SessionSpot *spot, SessionDone done,
 		  gpointer data);
-/* Ends that dockapp and forgets its place. */
+/* Ends that dockapp and forgets its place, locked or not. */
 void session_remove(Session *session, const SessionIcon *icon, SessionDone done, gpointer data);
 /* Window Maker only: wlmaker's session reads it from the user's catalog. */
 void session_set_autostart(Session *session, const SessionIcon *icon, gboolean autostart, SessionDone done,

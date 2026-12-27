@@ -197,7 +197,8 @@ static void set_offer(Window *window, const char *label, void (*run)(Window *), 
 						   .workspace = icon->workspace,
 						   .x = icon->x,
 						   .y = icon->y,
-						   .autostart = icon->autostart};
+						   .autostart = icon->autostart,
+						   .locked = icon->locked};
 	gtk_button_set_label(GTK_BUTTON(window->offer_button), label);
 	gtk_widget_show(window->offer_button);
 }
@@ -219,8 +220,6 @@ static const char *result_text(SessionResult result)
 		return _("There is no room there. Pick another place.");
 	case SESSION_GONE:
 		return _("It is not there any more.");
-	case SESSION_LOCKED:
-		return _("That icon or place is locked. Unlock it in its own menu first.");
 	case SESSION_BUSY:
 		return _("Something else is being moved. Try again.");
 	case SESSION_NO_PLACE:
@@ -615,7 +614,9 @@ static char *describe_state(const Window *window, const Dockapp *dockapp, const 
 	}
 	if (dockapp->local && !is_installed(window, dockapp))
 		return g_strdup_printf(_("Its program is gone: %s"), dockapp->command[0]);
-	const char *installed = is_installed(window, dockapp) ? _("Installed, not in use.") : _("Not installed.");
+	const char *installed = !is_installed(window, dockapp)	       ? _("Not installed.") :
+				session_can_control(window->session) ? _("Installed, not in use.") :
+								       _("Installed.");
 	return reason ? g_strdup_printf("%s %s", installed, reason) : g_strdup(installed);
 }
 
@@ -697,13 +698,11 @@ static void refresh_actions(Window *window, const Dockapp *dockapp, const Sessio
 	else
 		action = place == PLACE_DOCK ? _("_Add to the Dock") : _("_Add to the Clip");
 	gtk_button_set_label(GTK_BUTTON(window->main_action), action);
-	gboolean possible = icon ? !icon->locked : installed ? !reason && place_exists : dockapp->package != NULL;
+	gboolean possible = icon || (installed ? !reason && place_exists : dockapp->package != NULL);
 	gtk_widget_set_sensitive(window->main_action, !window->busy && possible);
-	gtk_widget_set_tooltip_text(window->main_action, icon && icon->locked ? result_text(SESSION_LOCKED) :
-							 !icon && installed   ? reason :
-										NULL);
+	gtk_widget_set_tooltip_text(window->main_action, !icon && installed ? reason : NULL);
 
-	gboolean placeable = !window->busy && installed && !reason && place_exists && !(icon && icon->locked);
+	gboolean placeable = !window->busy && installed && !reason && place_exists;
 	gtk_widget_set_sensitive(window->map, placeable);
 	g_autofree char *spot = NULL;
 	if (icon)
@@ -807,7 +806,8 @@ static SessionSpot spot_of(const SessionIcon *icon)
 	return (SessionSpot){.place = icon->place, .workspace = icon->workspace, .x = icon->x, .y = icon->y};
 }
 
-static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *spot, gboolean autostart, Job *job)
+static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *spot, gboolean autostart,
+		   gboolean locked, Job *job)
 {
 	gboolean wayland = session_is_wayland(window->session);
 	g_autofree char *name = dockapp_tile_name(dockapp);
@@ -825,6 +825,7 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 		.wm_class = dockapp->wm_class,
 		.argv = (const char *const *)dockapp_command(dockapp, wayland),
 		.autostart = autostart,
+		.locked = locked,
 	};
 	set_busy(window, TRUE);
 	session_add(window->session, &what, spot, on_job_done, job);
@@ -883,7 +884,7 @@ static void add_selected(Window *window)
 	Job *job = new_job(window, dockapp, success);
 	window->instance_index = 0;
 	window->spot.first_free = TRUE;
-	add_at(window, dockapp, &spot, gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(window->autostart)), job);
+	add_at(window, dockapp, &spot, gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(window->autostart)), FALSE, job);
 }
 
 static void undo_remove(Window *window)
@@ -894,12 +895,23 @@ static void undo_remove(Window *window)
 		return;
 	SessionSpot spot = spot_of(&window->offer.icon);
 	g_autofree char *success = g_strdup_printf(_("%s is back."), dockapp->name);
-	add_at(window, dockapp, &spot, window->offer.icon.autostart, new_job(window, dockapp, success));
+	add_at(window, dockapp, &spot, window->offer.icon.autostart, window->offer.icon.locked,
+	       new_job(window, dockapp, success));
 }
 
 static void remove_selected(Window *window, const SessionIcon *icon)
 {
 	const Dockapp *dockapp = selected_dockapp(window);
+	if (icon->locked) {
+		if (!confirm(window, _("This icon is locked. Remove it?"),
+			     _("It is locked so that it does not leave by accident. Its package and settings stay."),
+			     _("_Remove")))
+			return;
+		/* The session can have changed meanwhile. */
+		icon = selected_icon(window);
+		if (!icon)
+			return;
+	}
 	g_autofree char *success = g_strdup_printf(_("%s was removed. Its package and settings stay."), dockapp->name);
 	Job *job = new_job(window, dockapp, success);
 	job->before = spot_of(icon).place == PLACE_DRAWER ? (SessionIcon){.place = PLACE_CLIP, .y = 1} : *icon;
@@ -1185,7 +1197,7 @@ static void restart_at(SessionResult result, gpointer data)
 		return;
 	}
 	SessionSpot spot = spot_of(&job->before);
-	add_at(window, dockapp, &spot, job->before.autostart, job);
+	add_at(window, dockapp, &spot, job->before.autostart, job->before.locked, job);
 }
 
 /* The running one keeps its old arguments: it leaves and comes back. */

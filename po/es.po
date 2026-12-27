@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:32-0300\n"
+"POT-Creation-Date: 2026-12-27 13:40-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -1204,11 +1204,6 @@ msgid "It is not there any more."
 msgstr "Ya no está allí."
 
 #: src/window.c
-msgid "That icon or place is locked. Unlock it in its own menu first."
-msgstr ""
-"Ese icono o lugar está bloqueado. Desbloquéelo antes en su propio menú."
-
-#: src/window.c
 msgid "Something else is being moved. Try again."
 msgstr "Se está moviendo otra cosa. Inténtelo de nuevo."
 
@@ -1283,12 +1278,16 @@ msgid "Its program is gone: %s"
 msgstr "Su programa ya no está: %s"
 
 #: src/window.c
+msgid "Not installed."
+msgstr "No instalada."
+
+#: src/window.c
 msgid "Installed, not in use."
 msgstr "Instalada, sin usar."
 
 #: src/window.c
-msgid "Not installed."
-msgstr "No instalada."
+msgid "Installed."
+msgstr "Instalado."
 
 #: src/window.c
 msgid "Another one"
@@ -1419,6 +1418,20 @@ msgstr "%s está en el Clip."
 #, c-format
 msgid "%s is back."
 msgstr "%s ha vuelto."
+
+#: src/window.c
+msgid "This icon is locked. Remove it?"
+msgstr "Este icono está bloqueado. ¿Quitarlo?"
+
+#: src/window.c
+msgid ""
+"It is locked so that it does not leave by accident. Its package and settings "
+"stay."
+msgstr "El bloqueo evita que salga por accidente. El paquete y los ajustes se conservan."
+
+#: src/window.c
+msgid "_Remove"
+msgstr "_Quitar"
 
 #: src/window.c
 #, c-format

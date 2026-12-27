@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:32-0300\n"
+"POT-Creation-Date: 2026-12-27 13:40-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1178,10 +1178,6 @@ msgid "It is not there any more."
 msgstr ""
 
 #: src/window.c
-msgid "That icon or place is locked. Unlock it in its own menu first."
-msgstr ""
-
-#: src/window.c
 msgid "Something else is being moved. Try again."
 msgstr ""
 
@@ -1256,11 +1252,15 @@ msgid "Its program is gone: %s"
 msgstr ""
 
 #: src/window.c
+msgid "Not installed."
+msgstr ""
+
+#: src/window.c
 msgid "Installed, not in use."
 msgstr ""
 
 #: src/window.c
-msgid "Not installed."
+msgid "Installed."
 msgstr ""
 
 #: src/window.c
@@ -1386,6 +1386,20 @@ msgstr ""
 #: src/window.c
 #, c-format
 msgid "%s is back."
+msgstr ""
+
+#: src/window.c
+msgid "This icon is locked. Remove it?"
+msgstr ""
+
+#: src/window.c
+msgid ""
+"It is locked so that it does not leave by accident. Its package and settings "
+"stay."
+msgstr ""
+
+#: src/window.c
+msgid "_Remove"
 msgstr ""
 
 #: src/window.c

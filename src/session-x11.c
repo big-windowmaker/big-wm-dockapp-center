@@ -102,7 +102,7 @@ static SessionResult read_reply(const char *reply)
 		SessionResult result;
 	} known[] = {
 		{"ok", SESSION_OK},		      {"error\tfull", SESSION_FULL}, {"error\tgone", SESSION_GONE},
-		{"error\tlocked", SESSION_LOCKED}, {"error\tno-place", SESSION_NO_PLACE},
+		{"error\tbusy", SESSION_BUSY},	      {"error\tno-place", SESSION_NO_PLACE},
 	};
 	for (gsize i = 0; i < G_N_ELEMENTS(known); i++)
 		if (g_str_equal(reply, known[i].text))
@@ -213,7 +213,8 @@ static void x11_add(Session *session, const SessionDockapp *dockapp, const Sessi
 	g_autofree char *class = format_class(dockapp->wm_class);
 	g_autofree char *command = format_command(dockapp->argv);
 	g_autofree char *text =
-		g_strdup_printf("add\t%s\t%s\t%d\t%s", place, class, dockapp->autostart ? 1 : 0, command);
+		g_strdup_printf("add\t%s\t%s\t%d\t%d\t%s", place, class, dockapp->autostart ? 1 : 0,
+				dockapp->locked ? 1 : 0, command);
 	send_request(session, request, text);
 }
 
