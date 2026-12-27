@@ -42,6 +42,13 @@ typedef struct {
 	SessionIcon icon; /* only place, workspace, x, y, autostart */
 } Offer;
 
+/* The status line speaks of a dockapp that has this many icons. */
+typedef struct {
+	char *id;
+	guint icons;
+	gboolean seen; /* the session's news can come after its answer */
+} Claim;
+
 struct _Window {
 	GtkWidget *window;
 	GtkWidget *category, *filter, *search, *count;
@@ -71,6 +78,7 @@ struct _Window {
 	gboolean busy, filling;
 	PreviewState last_state;
 	Offer offer;
+	Claim claim;
 };
 
 static void refresh_card(Window *window);
@@ -185,6 +193,7 @@ static void clear_offer(Window *window)
 static void set_status(Window *window, const char *text)
 {
 	clear_offer(window);
+	g_clear_pointer(&window->claim.id, g_free);
 	gtk_label_set_text(GTK_LABEL(window->status), text);
 	gtk_widget_set_tooltip_text(window->status, *text ? text : NULL);
 	if (*text)
@@ -205,6 +214,19 @@ static void set_offer(Window *window, const char *label, void (*run)(Window *), 
 						   .locked = icon->locked};
 	gtk_button_set_label(GTK_BUTTON(window->offer_button), label);
 	gtk_widget_show(window->offer_button);
+}
+
+/* Clears the status once the session no longer is as it says. */
+static void check_claim(Window *window)
+{
+	Claim *claim = &window->claim;
+	if (!claim->id || window->busy)
+		return;
+	g_autoptr(GPtrArray) icons = icons_of(window, catalog_find(window->catalog, claim->id));
+	if (icons->len == claim->icons)
+		claim->seen = TRUE;
+	else if (claim->seen)
+		set_status(window, "");
 }
 
 static void set_busy(Window *window, gboolean busy)
@@ -820,6 +842,7 @@ typedef struct {
 	Window *window;
 	char *id;
 	SessionIcon before;
+	guint icons; /* that it has when this is done */
 	char *success;
 	void (*undo)(Window *window);
 } Job;
@@ -830,6 +853,8 @@ static Job *new_job(Window *window, const Dockapp *dockapp, const char *success)
 	job->window = window;
 	job->id = g_strdup(dockapp->id);
 	job->success = g_strdup(success);
+	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
+	job->icons = icons->len;
 	return job;
 }
 
@@ -840,12 +865,13 @@ static void on_job_done(SessionResult result, gpointer data)
 	set_status(window, result == SESSION_OK ? job->success : result_text(result));
 	if (result == SESSION_OK && job->undo)
 		set_offer(window, _("_Undo"), job->undo, job->id, &job->before);
+	if (result == SESSION_OK)
+		window->claim = (Claim){.id = g_strdup(job->id), .icons = job->icons};
 	g_free(job->id);
 	g_free(job->success);
 	g_free(job);
 	set_busy(window, FALSE);
-	if (gtk_combo_box_get_active(GTK_COMBO_BOX(window->filter)) == FILTER_ACTIVE)
-		refresh_gallery(window);
+	check_claim(window);
 }
 
 static SessionSpot spot_of(const SessionIcon *icon)
@@ -929,6 +955,7 @@ static void add_selected(Window *window)
 	g_autofree char *success = g_strdup_printf(
 		spot.place == PLACE_DOCK ? _("%s is in the Dock.") : _("%s is in the Clip."), dockapp->name);
 	Job *job = new_job(window, dockapp, success);
+	job->icons++;
 	window->instance_index = 0;
 	window->spot.first_free = TRUE;
 	add_at(window, dockapp, &spot, gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(window->autostart)), FALSE, job);
@@ -942,8 +969,9 @@ static void undo_remove(Window *window)
 		return;
 	SessionSpot spot = spot_of(&window->offer.icon);
 	g_autofree char *success = g_strdup_printf(_("%s is back."), dockapp->name);
-	add_at(window, dockapp, &spot, window->offer.icon.autostart, window->offer.icon.locked,
-	       new_job(window, dockapp, success));
+	Job *job = new_job(window, dockapp, success);
+	job->icons++;
+	add_at(window, dockapp, &spot, window->offer.icon.autostart, window->offer.icon.locked, job);
 }
 
 static void remove_selected(Window *window, const SessionIcon *icon)
@@ -963,6 +991,7 @@ static void remove_selected(Window *window, const SessionIcon *icon)
 	Job *job = new_job(window, dockapp, success);
 	job->before = spot_of(icon).place == PLACE_DRAWER ? (SessionIcon){.place = PLACE_CLIP, .y = 1} : *icon;
 	job->before.autostart = session_is_wayland(window->session) ? dockapp->autostart : icon->autostart;
+	job->icons--;
 	job->undo = undo_remove;
 	set_busy(window, TRUE);
 	session_remove(window->session, icon, on_job_done, job);
@@ -1510,8 +1539,14 @@ static void on_session_changed(gpointer data)
 {
 	Window *window = data;
 	/* Called once while the session is still being set up. */
-	if (window->session && window->catalog)
-		refresh_card(window);
+	if (!window->session || !window->catalog)
+		return;
+	check_claim(window);
+	/* What was just removed stays in sight while it can be undone. */
+	if (gtk_combo_box_get_active(GTK_COMBO_BOX(window->filter)) == FILTER_ACTIVE && !window->busy &&
+	    !window->offer.run)
+		refresh_gallery(window);
+	refresh_card(window);
 }
 
 static void on_catalog_file_changed(GFileMonitor *monitor, GFile *file, GFile *other, GFileMonitorEvent event,
@@ -1898,6 +1933,7 @@ static void window_free(gpointer data)
 	g_hash_table_unref(window->favorites);
 	g_free(window->offer.label);
 	g_free(window->offer.id);
+	g_free(window->claim.id);
 	g_free(window->selected);
 	g_free(window);
 }
