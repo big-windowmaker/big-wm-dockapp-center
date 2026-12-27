@@ -167,6 +167,15 @@ static void test_local(void)
 	catalog_unref(catalog);
 }
 
+static void test_command_text(void)
+{
+	const char *argv[] = {"/bin/x", "#ff0000", "a\nb", "it's", "", "c d", NULL};
+	g_autofree char *text = command_text(argv);
+	g_auto(GStrv) parsed = NULL;
+	g_assert_true(g_shell_parse_argv(text, NULL, &parsed, NULL));
+	g_assert_cmpstrv(parsed, argv);
+}
+
 /* A file the user broke by hand is reported, and never written over. */
 static void test_broken_user_file(void)
 {
@@ -227,6 +236,7 @@ int main(int argc, char **argv)
 	g_test_add_func("/catalog/search", test_search);
 	g_test_add_func("/user/settings", test_user_settings);
 	g_test_add_func("/user/local", test_local);
+	g_test_add_func("/user/command-text", test_command_text);
 	g_test_add_func("/user/broken-file", test_broken_user_file);
 	g_test_add_func("/user/favorites", test_favorites);
 	g_test_add_func("/user/keep-autostart", test_keep_autostart);

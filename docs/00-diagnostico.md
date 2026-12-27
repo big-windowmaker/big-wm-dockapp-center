@@ -26,7 +26,7 @@ isso a operação entrou em cada gerenciador, como extensão pequena ([04](04-do
 
 | Risco | Prevenção |
 |---|---|
-| Um teste mexer no computador real | teste isolado, sem rede, sem barramento e sem a pasta pessoal ([03](03-previa.md)) |
+| Um teste mexer no computador real | teste isolado, sem rede, sem o barramento da sessão e sem a pasta pessoal ([03](03-previa.md)) |
 | Perder o arranjo do usuário | só o gerenciador de janelas escreve no próprio estado; cópia do menu antes de migrar |
 | Menu apontar para um programa ausente | o `big-wm-session` depende do pacote da Central |
 | Listas divergentes | um catálogo só, num pacote próprio, lido pela Central, pelo menu e pelo login |

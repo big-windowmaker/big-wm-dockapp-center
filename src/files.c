@@ -12,10 +12,11 @@ static void remove_at(int parent, const char *name)
 {
 	if (unlinkat(parent, name, 0) == 0 || errno == ENOENT)
 		return;
+	/* What was unpacked can deny even its owner. */
+	fchmodat(parent, name, 0700, AT_SYMLINK_NOFOLLOW);
 	int fd = openat(parent, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
 	if (fd < 0)
 		return;
-	fchmod(fd, 0700);
 	DIR *dir = fdopendir(fd);
 	if (!dir) {
 		close(fd);

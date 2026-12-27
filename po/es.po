@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:17-0300\n"
+"POT-Creation-Date: 2026-12-27 19:25-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -1352,6 +1352,10 @@ msgid "This window manager does not let the Center do that."
 msgstr "Este gestor de ventanas no deja al Centro hacer eso."
 
 #: src/window.c
+msgid "Your choice for the login could not be saved. Nothing was changed."
+msgstr "No se pudo guardar su elección para el inicio de sesión. Nada cambió."
+
+#: src/window.c
 #, c-format
 msgid "%d dockapp"
 msgid_plural "%d dockapps"
@@ -1568,6 +1572,12 @@ msgstr "Pruébela antes una vez: la prueba averigua cómo se llama su pieza."
 
 #: src/window.c
 #, c-format
+msgid ""
+"There is already a tile called %s, of another dockapp. Remove that one first."
+msgstr "Ya hay un mosaico llamado %s, de otro dockapp. Quite ese primero."
+
+#: src/window.c
+#, c-format
 msgid "%s is in the Dock."
 msgstr "%s está en el Dock."
 
@@ -1666,6 +1676,13 @@ msgstr "%s está instalada. Pruébela o añádala."
 #: src/window.c
 msgid "Installing…"
 msgstr "Instalando…"
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s was uninstalled, but an icon of it is still there. Remove it with the "
+"mouse."
+msgstr "%s se desinstaló, pero un icono suyo sigue ahí. Quítelo con el ratón."
 
 #: src/window.c
 msgid "Nothing was uninstalled; the Dock and the Clip are as they were."

@@ -46,7 +46,22 @@ static void set_command(LocalDialog *local, char *const *argv)
 	gtk_entry_set_text(GTK_ENTRY(local->arguments), arguments);
 }
 
-/* Without the %f, %U... that a menu fills in. */
+/* Takes the %f, %U... that a menu fills in out of a word, and turns %% into %.
+ * FALSE when nothing else was there. */
+static gboolean expand_word(char *word)
+{
+	gboolean has_field = FALSE;
+	char *end = word;
+	for (const char *from = word; *from; from++) {
+		if (*from == '%' && from[1] && *++from != '%')
+			has_field = TRUE;
+		else
+			*end++ = *from;
+	}
+	*end = '\0';
+	return !has_field || end > word;
+}
+
 static char **parse_exec(const char *exec)
 {
 	char **argv = NULL;
@@ -54,10 +69,10 @@ static char **parse_exec(const char *exec)
 		return NULL;
 	guint kept = 0;
 	for (guint i = 0; argv[i]; i++) {
-		if (argv[i][0] == '%' && argv[i][1] && !argv[i][2])
-			g_free(argv[i]);
-		else
+		if (expand_word(argv[i]))
 			argv[kept++] = argv[i];
+		else
+			g_free(argv[i]);
 	}
 	argv[kept] = NULL;
 	if (!kept)
@@ -141,9 +156,11 @@ static void read_package(LocalDialog *local, const char *path)
 			g_set_str(&local->comment, *line + strlen("pkgdesc = "));
 	}
 	g_auto(GStrv) programs = g_strsplit(list ?: "", "\n", -1);
-	for (char **program = programs; *program; program++)
-		if (**program && !g_str_has_suffix(*program, "/"))
-			gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->program), strrchr(*program, '/') + 1);
+	for (char **line = programs; *line; line++) {
+		const char *program = g_str_has_prefix(*line, "usr/bin/") ? *line + strlen("usr/bin/") : "";
+		if (*program && !strchr(program, '/'))
+			gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->program), program);
+	}
 	gtk_combo_box_set_active(GTK_COMBO_BOX(local->program), 0);
 	if (!name || !version || gtk_combo_box_get_active(GTK_COMBO_BOX(local->program)) < 0) {
 		set_problem(local, _("This is not a package with a program in it."));

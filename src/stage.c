@@ -990,6 +990,13 @@ Stage *stage_new(const char *socket_path, void (*changed)(gpointer), gpointer da
 	stage->socket = fd;
 	stage->connections = wl_event_loop_add_fd(wl_display_get_event_loop(stage->display), fd, WL_EVENT_READABLE,
 						  on_connection, stage);
+	if (!stage->connections) {
+		g_set_error_literal(error, G_FILE_ERROR, g_file_error_from_errno(errno), g_strerror(errno));
+		wl_display_destroy(stage->display);
+		close(fd);
+		g_free(stage);
+		return NULL;
+	}
 	wl_display_init_shm(stage->display);
 	wl_global_create(stage->display, &wl_compositor_interface, 5, stage, bind_compositor);
 	wl_global_create(stage->display, &xdg_wm_base_interface, 3, stage, bind_wm_base);

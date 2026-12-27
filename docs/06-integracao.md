@@ -21,7 +21,7 @@ usuário no menu ficam.
 ## Atualizar
 
 ```sh
-sudo pacman -U ./*.pkg.tar*     # na pasta com o conjunto
+sudo pacman -U ./*.pkg.tar.zst     # na pasta com o conjunto
 ```
 
 Saia e entre na sessão. Enquanto isso não é feito, o gerenciador antigo segue em execução.

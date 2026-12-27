@@ -21,7 +21,7 @@ Dock.
 |---|---|
 | Adicionar | no primeiro lugar livre ou no escolhido no mapa; um ícone que esteja lá abre espaço |
 | Sucesso | só depois que o ladrilho aparece; senão, "não iniciou" |
-| Mover | entre Dock e Clip e entre ícones, com desfazer |
+| Mover | entre Dock e Clip e entre ícones, com desfazer; sem ele ao sair de uma gaveta ou ao levar uma de várias cópias ao primeiro lugar livre |
 | Remover | encerra só aquele ícone; pacote e preferências ficam; com desfazer |
 | Ícone travado | pergunta antes de remover; volta travado ao desfazer |
 | Segunda cópia | só no Window Maker, nos 22 programas que a aceitam |

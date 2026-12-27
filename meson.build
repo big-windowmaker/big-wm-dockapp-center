@@ -102,6 +102,11 @@ test('catalog',
     include_directories: 'src', dependencies: [glib, gio]),
   args: [catalog, meson.current_source_dir() / 'catalog/previews', meson.current_source_dir() / 'data/demo'])
 
+test('session',
+  executable('test-session', 'tests/test-session.c', 'src/session.c', 'src/picker.c', 'src/pictures.c',
+    'src/catalog.c', 'src/store.c',
+    include_directories: 'src', dependencies: [gtk]))
+
 test('mnemonics', find_program('tests/check-mnemonics.py'),
   args: files('src/window.c', 'src/local.c', 'src/details.c', 'src/picker.c', 'po/es.po', 'po/pt_BR.po'))
 

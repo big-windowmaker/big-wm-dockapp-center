@@ -235,6 +235,19 @@ static void set_busy(Window *window, gboolean busy)
 	window->busy = busy;
 	g_object_set(window->spinner, "active", busy, "visible", busy, NULL);
 	refresh_card(window);
+	/* Closed meanwhile. */
+	if (!busy && !gtk_widget_get_visible(window->window))
+		gtk_window_close(GTK_WINDOW(window->window));
+}
+
+/* What was asked for ends first: an uninstalled package's icons still leave. */
+static gboolean on_delete(GtkWidget *widget, GdkEvent *event, gpointer data)
+{
+	const Window *window = data;
+	if (!window->busy)
+		return GDK_EVENT_PROPAGATE;
+	gtk_widget_hide(widget);
+	return GDK_EVENT_STOP;
 }
 
 static const char *result_text(SessionResult result)
@@ -259,6 +272,8 @@ static const char *result_text(SessionResult result)
 		return _("It was started, but no tile came up.");
 	case SESSION_UNAVAILABLE:
 		return _("This window manager does not let the Center do that.");
+	case SESSION_NOT_SAVED:
+		return _("Your choice for the login could not be saved. Nothing was changed.");
 	}
 	return "";
 }
@@ -364,7 +379,7 @@ static void fill_gallery(Window *window, gboolean filters_changed)
 	window->filling = FALSE;
 	if (has_first)
 		select_path(window, has_kept ? &kept : &first);
-	else if (!selected_dockapp(window))
+	else if (!selected_dockapp(window) && window->catalog->dockapps->len)
 		on_show_all(NULL, window);
 }
 
@@ -522,7 +537,7 @@ static void start_preview(Window *window, const Dockapp *dockapp)
 {
 	g_autofree char *home = dockapp->preview_home ? preview_demo_home(dockapp->preview_home) : NULL;
 	g_autofree char *root = window->fetched ? g_build_filename(window->fetched, "root", NULL) : NULL;
-	char **argv = dockapp->preview_command ?: dockapp->command;
+	char **argv = dockapp->preview_command ?: dockapp->command_override ?: dockapp->command;
 	gboolean outside = g_path_is_absolute(argv[0]) && !g_str_has_prefix(argv[0], "/usr/");
 	PreviewSpec spec = {
 		.argv = (const char *const *)argv,
@@ -534,8 +549,10 @@ static void start_preview(Window *window, const Dockapp *dockapp)
 	};
 	g_autoptr(GError) error = NULL;
 	set_status(window, "");
-	if (!preview_start(window->preview, &spec, &error))
+	if (!preview_start(window->preview, &spec, &error)) {
+		forget_fetched(window);
 		set_status(window, error->message);
+	}
 }
 
 static void on_fetched(GObject *source, GAsyncResult *result, gpointer data)
@@ -905,6 +922,10 @@ typedef struct {
 	guint icons;	   /* that it has when this is done */
 	char *success;
 	void (*undo)(Window *window);
+	/* wlmaker: for the login, once the dockapp is in place. */
+	gboolean save_autostart, autostart;
+	guint removing; /* icons of an uninstalled package */
+	gboolean stayed;
 } Job;
 
 static Job *new_job(Window *window, const Dockapp *dockapp, const char *success)
@@ -922,7 +943,11 @@ static void on_job_done(SessionResult result, gpointer data)
 {
 	Job *job = data;
 	Window *window = job->window;
-	set_status(window, result == SESSION_OK ? job->success : result_text(result));
+	g_autoptr(GError) error = NULL;
+	if (result == SESSION_OK && job->save_autostart &&
+	    store_set_boolean(job->id, "Autostart", job->autostart, &error))
+		load_catalog(window);
+	set_status(window, error ? error->message : result == SESSION_OK ? job->success : result_text(result));
 	if (result == SESSION_OK && job->undo) {
 		set_offer(window, _("_Undo"), job->undo, job->id, &job->before);
 		window->offer.moved_to = job->after;
@@ -947,14 +972,10 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 {
 	gboolean wayland = session_is_wayland(window->session);
 	g_autofree char *name = dockapp_tile_name(dockapp);
-	g_autoptr(GError) error = NULL;
 	/* Written also when it is the default: the login then starts it whatever
 	 * else has the same function. */
-	if (wayland && !store_set_boolean(dockapp->id, "Autostart", autostart, &error)) {
-		on_job_done(SESSION_REFUSED, job);
-		set_status(window, error->message);
-		return;
-	}
+	job->save_autostart = wayland;
+	job->autostart = autostart;
 	const SessionDockapp what = {
 		.id = dockapp->id,
 		.name = name,
@@ -998,6 +1019,19 @@ static gboolean confirm_local(Window *window, const Dockapp *dockapp)
 	return TRUE;
 }
 
+/* wlmaker knows a dockapp only by the name of its tile. */
+static gboolean is_name_taken(const Window *window, const Dockapp *dockapp, const char *name)
+{
+	const GPtrArray *icons = session_icons(window->session);
+	for (guint i = 0; i < icons->len; i++) {
+		const SessionIcon *icon = icons->pdata[i];
+		if (icon->dockapp && g_strcmp0(icon->name, name) == 0 &&
+		    picker_find_dockapp(window->catalog, icon) != dockapp)
+			return TRUE;
+	}
+	return FALSE;
+}
+
 static void add_selected(Window *window)
 {
 	const Dockapp *dockapp = selected_dockapp(window);
@@ -1005,6 +1039,12 @@ static void add_selected(Window *window)
 	g_autofree char *name = dockapp_tile_name(dockapp);
 	if (!name) {
 		set_status(window, _("Test it once first: the test finds out what its tile is called."));
+		return;
+	}
+	if (session_is_wayland(window->session) && is_name_taken(window, dockapp, name)) {
+		g_autofree char *text = g_strdup_printf(
+			_("There is already a tile called %s, of another dockapp. Remove that one first."), name);
+		set_status(window, text);
 		return;
 	}
 	if (!confirm_local(window, dockapp))
@@ -1052,7 +1092,9 @@ static void remove_selected(Window *window, const SessionIcon *icon)
 	}
 	g_autofree char *success = g_strdup_printf(_("%s was removed. Its package and settings stay."), dockapp->name);
 	Job *job = new_job(window, dockapp, success);
-	job->before = spot_of(icon).place == PLACE_DRAWER ? (SessionIcon){.place = PLACE_CLIP, .y = 1} : *icon;
+	job->before = *icon;
+	if (icon->place == PLACE_DRAWER)
+		job->before = (SessionIcon){.place = PLACE_CLIP, .y = 1, .locked = icon->locked};
 	job->before.autostart = session_is_wayland(window->session) ? dockapp->autostart : icon->autostart;
 	job->icons--;
 	job->undo = undo_remove;
@@ -1230,21 +1272,36 @@ static void install_selected(Window *window)
 
 static void on_orphan_removed(SessionResult result, gpointer data)
 {
-	if (result != SESSION_OK && result != SESSION_GONE)
-		set_status(data, result_text(result));
+	Job *job = data;
+	Window *window = job->window;
+	job->stayed |= result != SESSION_OK && result != SESSION_GONE;
+	if (--job->removing)
+		return;
+	g_autofree char *stayed = g_strdup_printf(
+		_("%s was uninstalled, but an icon of it is still there. Remove it with the mouse."), job->id);
+	set_status(window, job->stayed ? stayed : job->success);
+	g_free(job->id);
+	g_free(job->success);
+	g_free(job);
+	set_busy(window, FALSE);
 }
 
 /* The package is gone; so go the icons that would start nothing. */
-static void remove_icons_of_package(Window *window, const char *package)
+static void remove_icons_of_package(Job *job)
 {
+	Window *window = job->window;
+	job->removing = 1;
 	for (guint i = 0; i < window->catalog->dockapps->len; i++) {
 		const Dockapp *dockapp = window->catalog->dockapps->pdata[i];
-		if (g_strcmp0(dockapp->package, package) != 0)
+		if (g_strcmp0(dockapp->package, job->id) != 0)
 			continue;
 		g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
-		for (guint j = 0; j < icons->len; j++)
-			session_remove(window->session, icons->pdata[j], on_orphan_removed, window);
+		for (guint j = 0; j < icons->len; j++) {
+			job->removing++;
+			session_remove(window->session, icons->pdata[j], on_orphan_removed, job);
+		}
 	}
+	on_orphan_removed(SESSION_OK, job);
 }
 
 static void on_uninstalled(GObject *source, GAsyncResult *result, gpointer data)
@@ -1253,12 +1310,11 @@ static void on_uninstalled(GObject *source, GAsyncResult *result, gpointer data)
 	Window *window = job->window;
 	g_autofree char *problem = packages_change_finish(result);
 	packages_reload(window->packages);
-	gboolean done = !packages_version(window->packages, job->id);
-	if (done)
-		remove_icons_of_package(window, job->id);
-	set_status(window, done ? job->success :
-			   problem ? problem :
-				     _("Nothing was uninstalled; the Dock and the Clip are as they were."));
+	if (!packages_version(window->packages, job->id)) {
+		remove_icons_of_package(job);
+		return;
+	}
+	set_status(window, problem ?: _("Nothing was uninstalled; the Dock and the Clip are as they were."));
 	g_free(job->id);
 	g_free(job->success);
 	g_free(job);
@@ -1374,9 +1430,10 @@ static void apply_command(Window *window, const char *const *command)
 		set_status(window, error->message);
 		return;
 	}
+	/* Before the new arguments: they are what tells two copies apart. */
+	const SessionIcon *icon = selected_icon(window);
 	load_catalog(window);
 	dockapp = catalog_find(window->catalog, id);
-	const SessionIcon *icon = selected_icon(window);
 	set_status(window, _("Saved."));
 	if (!icon || icon->place == PLACE_DRAWER)
 		return;
@@ -2097,6 +2154,7 @@ GtkWidget *window_new(GtkApplication *application)
 		g_signal_connect(window->catalog_monitor, "changed", G_CALLBACK(on_catalog_file_changed), window);
 	g_signal_connect(window->window, "key-press-event", G_CALLBACK(on_key_press), window);
 	g_signal_connect(window->window, "notify::scale-factor", G_CALLBACK(on_scale_changed), window);
+	g_signal_connect(window->window, "delete-event", G_CALLBACK(on_delete), window);
 	g_signal_connect(window->window, "destroy", G_CALLBACK(on_destroy), window);
 	gtk_widget_show_all(box);
 	window->filling = FALSE;

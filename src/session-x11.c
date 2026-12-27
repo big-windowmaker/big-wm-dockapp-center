@@ -186,16 +186,21 @@ static char *format_icon(const SessionIcon *icon)
 			       class);
 }
 
-static void keep_autostart(const char *tile)
+/* Without it the next login undoes the choice: then nothing is asked. */
+static gboolean keep_autostart(Session *session, const char *tile, SessionRequest *request)
 {
 	g_autoptr(GError) error = NULL;
-	if (!store_keep_autostart(tile, &error))
-		g_warning("dockapps-autolaunch: %s", error->message);
+	if (store_keep_autostart(tile, &error))
+		return TRUE;
+	g_warning("dockapps-autolaunch: %s", error->message);
+	session_answer(session, request, SESSION_NOT_SAVED);
+	return FALSE;
 }
 
 static void x11_add(Session *session, const SessionDockapp *dockapp, const SessionSpot *spot, SessionRequest *request)
 {
-	keep_autostart(dockapp->wm_class);
+	if (!keep_autostart(session, dockapp->wm_class, request))
+		return;
 	g_autofree char *place = format_spot(spot);
 	g_autofree char *class = format_class(dockapp->name, dockapp->wm_class);
 	g_autofree char *command = command_text(dockapp->argv);
@@ -222,7 +227,8 @@ static void x11_remove(Session *session, const SessionIcon *icon, SessionRequest
 
 static void x11_set_autostart(Session *session, const SessionIcon *icon, gboolean autostart, SessionRequest *request)
 {
-	keep_autostart(icon->wm_class);
+	if (!keep_autostart(session, icon->wm_class, request))
+		return;
 	g_autofree char *from = format_icon(icon);
 	g_autofree char *text = g_strdup_printf("autolaunch\t%s\t%d", from, autostart ? 1 : 0);
 	send_request(session, request, text);

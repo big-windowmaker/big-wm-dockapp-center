@@ -3,9 +3,11 @@
  * that behaves gets its picture on the stage; one that breaks the protocol is
  * disconnected, and the stage goes on. */
 #define _GNU_SOURCE
+#include "files.h"
 #include "stage.h"
 
 #include <glib-unix.h>
+#include <glib/gstdio.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
@@ -274,10 +276,24 @@ static void test_client(gconstpointer data)
 	rmdir(directory);
 }
 
+/* A package can bring a directory that denies its own owner. */
+static void test_remove_tree(void)
+{
+	g_autofree char *root = g_dir_make_tmp("stage-XXXXXX", NULL);
+	g_autofree char *closed = g_build_filename(root, "closed", NULL);
+	g_autofree char *file = g_build_filename(closed, "file", NULL);
+	g_assert_cmpint(g_mkdir(closed, 0700), ==, 0);
+	g_assert_true(g_file_set_contents(file, "", 0, NULL));
+	g_assert_cmpint(g_chmod(closed, 0), ==, 0);
+	files_remove_tree(root);
+	g_assert_false(g_file_test(root, G_FILE_TEST_EXISTS));
+}
+
 int main(int argc, char **argv)
 {
 	g_test_init(&argc, &argv, NULL);
 	for (guint i = 0; i < G_N_ELEMENTS(clients); i++)
 		g_test_add_data_func(clients[i].name, GUINT_TO_POINTER(i), test_client);
+	g_test_add_func("/files/remove-tree", test_remove_tree);
 	return g_test_run();
 }

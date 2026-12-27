@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:17-0300\n"
+"POT-Creation-Date: 2026-12-27 19:25-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1311,6 +1311,10 @@ msgid "This window manager does not let the Center do that."
 msgstr ""
 
 #: src/window.c
+msgid "Your choice for the login could not be saved. Nothing was changed."
+msgstr ""
+
+#: src/window.c
 #, c-format
 msgid "%d dockapp"
 msgid_plural "%d dockapps"
@@ -1516,6 +1520,12 @@ msgstr ""
 
 #: src/window.c
 #, c-format
+msgid ""
+"There is already a tile called %s, of another dockapp. Remove that one first."
+msgstr ""
+
+#: src/window.c
+#, c-format
 msgid "%s is in the Dock."
 msgstr ""
 
@@ -1603,6 +1613,13 @@ msgstr ""
 
 #: src/window.c
 msgid "Installing…"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s was uninstalled, but an icon of it is still there. Remove it with the "
+"mouse."
 msgstr ""
 
 #: src/window.c

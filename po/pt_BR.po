@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 18:17-0300\n"
+"POT-Creation-Date: 2026-12-27 19:25-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -1343,6 +1343,10 @@ msgid "This window manager does not let the Center do that."
 msgstr "Este gerenciador de janelas não deixa a Central fazer isso."
 
 #: src/window.c
+msgid "Your choice for the login could not be saved. Nothing was changed."
+msgstr "A sua escolha para o início da sessão não pôde ser gravada. Nada mudou."
+
+#: src/window.c
 #, c-format
 msgid "%d dockapp"
 msgid_plural "%d dockapps"
@@ -1559,6 +1563,12 @@ msgstr "Teste uma vez antes: o teste descobre como o ladrilho dele se chama."
 
 #: src/window.c
 #, c-format
+msgid ""
+"There is already a tile called %s, of another dockapp. Remove that one first."
+msgstr "Já existe um ladrilho chamado %s, de outro dockapp. Remova aquele primeiro."
+
+#: src/window.c
+#, c-format
 msgid "%s is in the Dock."
 msgstr "%s está no Dock."
 
@@ -1656,6 +1666,13 @@ msgstr "%s está instalado. Teste ou adicione."
 #: src/window.c
 msgid "Installing…"
 msgstr "Instalando…"
+
+#: src/window.c
+#, c-format
+msgid ""
+"%s was uninstalled, but an icon of it is still there. Remove it with the "
+"mouse."
+msgstr "%s foi desinstalado, mas um ícone dele continua lá. Remova-o com o mouse."
 
 #: src/window.c
 msgid "Nothing was uninstalled; the Dock and the Clip are as they were."

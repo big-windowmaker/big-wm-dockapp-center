@@ -269,7 +269,7 @@ char *command_text(const char *const *argv)
 {
 	GString *text = g_string_new(NULL);
 	for (; *argv; argv++) {
-		g_autofree char *word = strpbrk(*argv, " \t\"'\\") || !**argv ? g_shell_quote(*argv) : g_strdup(*argv);
+		g_autofree char *word = strpbrk(*argv, " \t\n\"'\\#") || !**argv ? g_shell_quote(*argv) : g_strdup(*argv);
 		g_string_append_printf(text, "%s%s", text->len ? " " : "", word);
 	}
 	return g_string_free(text, FALSE);

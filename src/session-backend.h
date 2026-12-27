@@ -39,6 +39,7 @@ struct _Session {
 		SessionDone done;
 		gpointer data;
 		guint timeout;
+		SessionRequest *request; /* until it is answered */
 	} starting;
 	void (*changed)(gpointer);
 	gpointer data;

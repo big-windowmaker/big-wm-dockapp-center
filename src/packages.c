@@ -23,10 +23,16 @@ static const char *database(void)
 /* Each installed package is a directory named NAME-VERSION-RELEASE. */
 void packages_reload(Packages *packages)
 {
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GDir) dir = g_dir_open(database(), 0, &error);
+	/* Not read is not uninstalled: what was known stays. */
+	if (!dir) {
+		g_warning("%s", error->message);
+		return;
+	}
 	g_hash_table_remove_all(packages->installed);
-	g_autoptr(GDir) dir = g_dir_open(database(), 0, NULL);
 	const char *entry;
-	while (dir && (entry = g_dir_read_name(dir))) {
+	while ((entry = g_dir_read_name(dir))) {
 		char *name = g_strdup(entry);
 		char *release = strrchr(name, '-');
 		char *version = release ? g_strrstr_len(name, release - name, "-") : NULL;

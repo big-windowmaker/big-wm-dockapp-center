@@ -16,15 +16,13 @@ typedef struct {
 	gpointer data;
 } Picker;
 
-static gboolean starts(const char *command, const Dockapp *dockapp)
-{
-	g_auto(GStrv) argv = NULL;
-	return command && g_shell_parse_argv(command, NULL, &argv, NULL) && g_str_equal(argv[0], dockapp->command[0]);
-}
-
 const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *icon)
 {
-	const Dockapp *same_class = NULL;
+	const Dockapp *same_class = NULL, *same_program = NULL;
+	gboolean ambiguous = FALSE;
+	g_auto(GStrv) argv = NULL;
+	if (icon->command)
+		g_shell_parse_argv(icon->command, NULL, &argv, NULL);
 	for (guint i = 0; i < catalog->dockapps->len; i++) {
 		const Dockapp *dockapp = catalog->dockapps->pdata[i];
 		if (icon->wm_class) {
@@ -32,8 +30,14 @@ const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *ic
 				continue;
 			/* The user's own copy or wrapper has the class of the
 			 * catalog's one: its command tells them apart. */
-			if (starts(icon->command, dockapp))
+			if (argv && g_strv_equal((const char *const *)argv,
+						 (const char *const *)dockapp_command(dockapp, FALSE)))
 				return dockapp;
+			if (argv && g_str_equal(argv[0], dockapp->command[0])) {
+				ambiguous |= same_program && same_program->local;
+				if (!same_program)
+					same_program = dockapp;
+			}
 			if (!same_class)
 				same_class = dockapp;
 			continue;
@@ -42,7 +46,10 @@ const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *ic
 		if (name && g_str_equal(name, icon->name))
 			return dockapp;
 	}
-	return same_class;
+	/* Two of the user's own that differ in arguments, and it has neither's. */
+	if (ambiguous)
+		return NULL;
+	return same_program ? same_program : same_class;
 }
 
 static char *describe(const Session *session, SessionPlace place, int x, int y)

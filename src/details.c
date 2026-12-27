@@ -101,7 +101,7 @@ static void show_scrolled(GtkWidget *dialog, GtkWidget *child)
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
 	gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scrolled), TRUE);
 	gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(scrolled), 420);
-	gtk_container_set_border_width(GTK_CONTAINER(child), 12);
+	g_object_set(child, "margin", 12, NULL);
 	gtk_container_add(GTK_CONTAINER(scrolled), child);
 	gtk_box_pack_start(GTK_BOX(gtk_dialog_get_content_area(GTK_DIALOG(dialog))), scrolled, TRUE, TRUE, 0);
 	gtk_widget_show_all(dialog);

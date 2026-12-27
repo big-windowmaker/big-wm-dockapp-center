@@ -43,6 +43,7 @@ typedef enum {
 	SESSION_TIMEOUT,     /* no answer: what the session shows is the truth */
 	SESSION_NOT_RUNNING, /* placed, but no tile came up */
 	SESSION_UNAVAILABLE, /* this window manager has no such interface */
+	SESSION_NOT_SAVED,   /* nothing was asked: the choice for the login was not written */
 } SessionResult;
 
 /* The tiles that fit on each side of a place's first one. */

@@ -92,10 +92,18 @@ static guint count_running(const Session *session, const char *name)
 	return count;
 }
 
+static void arm_timeout(Session *session);
+
 static void finish_starting(Session *session, SessionResult result)
 {
 	SessionDone done = session->starting.done;
 	gpointer data = session->starting.data;
+	/* An answer that comes later is not for the next one started. */
+	if (session->starting.request) {
+		session->starting.request->done = NULL;
+		session->starting.request = NULL;
+		arm_timeout(session);
+	}
 	forget_starting(session);
 	done(result, data);
 }
@@ -187,9 +195,7 @@ static SessionRequest *new_request(Session *session, SessionDone done, gpointer 
 static void on_added(SessionResult result, gpointer data)
 {
 	Session *session = data;
-	/* It can come up before the answer. */
-	if (!session->starting.timeout)
-		return;
+	session->starting.request = NULL;
 	if (result != SESSION_OK && result != SESSION_WAITING)
 		finish_starting(session, result);
 	else if (count_running(session, session->starting.name) > session->starting.before)
@@ -212,7 +218,8 @@ void session_add(Session *session, const SessionDockapp *dockapp, const SessionS
 	session->starting.done = done;
 	session->starting.data = data;
 	session->starting.timeout = g_timeout_add_seconds(START_TIMEOUT_S, on_start_timeout, session);
-	session->backend->add(session, dockapp, spot, new_request(session, on_added, session));
+	session->starting.request = new_request(session, on_added, session);
+	session->backend->add(session, dockapp, spot, session->starting.request);
 }
 
 void session_move(Session *session, const SessionIcon *icon, const SessionSpot *spot, SessionDone done, gpointer data)
