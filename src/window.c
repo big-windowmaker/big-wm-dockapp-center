@@ -611,6 +611,17 @@ static void query_package(Window *window)
 	packages_query_async(window->packages, dockapp->package, window->query, on_details_ready, window);
 }
 
+/* An icon view gives its items a text but no name, and Orca reads the name. */
+static void name_item(Window *window, GtkTreePath *path, GtkTreeIter *iter)
+{
+	g_autofree char *name = NULL;
+	gtk_tree_model_get(GTK_TREE_MODEL(window->items), iter, COLUMN_NAME, &name, -1);
+	g_autoptr(AtkObject) item = atk_object_ref_accessible_child(gtk_widget_get_accessible(window->gallery),
+								    gtk_tree_path_get_indices(path)[0]);
+	if (item)
+		atk_object_set_name(item, name);
+}
+
 static void on_selection_changed(GtkIconView *view, gpointer data)
 {
 	Window *window = data;
@@ -620,6 +631,7 @@ static void on_selection_changed(GtkIconView *view, gpointer data)
 	GtkTreeIter iter;
 	if (!paths || !gtk_tree_model_get_iter(GTK_TREE_MODEL(window->items), &iter, paths->data))
 		return;
+	name_item(window, paths->data, &iter);
 	g_autofree char *id = NULL;
 	gtk_tree_model_get(GTK_TREE_MODEL(window->items), &iter, COLUMN_ID, &id, -1);
 	if (g_strcmp0(id, window->selected) == 0)
