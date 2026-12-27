@@ -36,7 +36,9 @@ package_big-wm-dockapp-center() {
 		# O teste: o dockapp isolado, num Xwayland dentro da janela
 		'bubblewrap' 'xorg-xwayland'
 		# Baixar um pacote só para o teste (fetch-package)
-		'bash' 'pacman' 'libarchive')
+		'bash' 'pacman' 'libarchive'
+		# Os serviços de demonstração (bandeja, música, Bluetooth...)
+		'python' 'python-gobject')
 	optdepends=(
 		'pamac-gtk: instalar e desinstalar pela Central'
 		'windowmaker>=0.96.0.r130.g558e67f-31: ver e mudar o Dock e o Clip do Window Maker'

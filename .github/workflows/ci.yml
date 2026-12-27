@@ -50,7 +50,7 @@ jobs:
           git clone -q --depth 1 https://github.com/big-windowmaker/packages "$RUNNER_TEMP/packages"
           git clone -q --depth 1 https://github.com/big-windowmaker/iso-profiles "$RUNNER_TEMP/iso-profiles"
           tools/check-coverage.py --iso "$RUNNER_TEMP/iso-profiles/bigcommunity/wmaker/Packages-Desktop" \
-            "$RUNNER_TEMP/packages/big-dockapps/.SRCINFO" | tee -a "$GITHUB_STEP_SUMMARY"
+            "$RUNNER_TEMP/packages/big-dockapps/.SRCINFO"
 
       - name: Empacotar
         run: |

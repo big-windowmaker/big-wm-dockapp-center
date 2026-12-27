@@ -808,8 +808,9 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 	gboolean wayland = session_is_wayland(window->session);
 	g_autofree char *name = dockapp_tile_name(dockapp);
 	g_autoptr(GError) error = NULL;
-	if (wayland && dockapp->autostart != autostart &&
-	    !store_set_boolean(dockapp->id, "Autostart", autostart, &error)) {
+	/* Written also when it is the default: the login then starts it whatever
+	 * else has the same function. */
+	if (wayland && !store_set_boolean(dockapp->id, "Autostart", autostart, &error)) {
 		on_job_done(SESSION_REFUSED, job);
 		set_status(window, error->message);
 		return;
