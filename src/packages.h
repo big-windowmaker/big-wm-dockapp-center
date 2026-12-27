@@ -11,6 +11,9 @@ typedef struct _Packages Packages;
 Packages *packages_new(void (*changed)(gpointer), gpointer data);
 void packages_free(Packages *packages);
 
+/* Reads again what is installed, now: what a finished transaction really did,
+ * whatever the installer's exit status says. */
+void packages_reload(Packages *packages);
 /* "version-release" of an installed package, or NULL. */
 const char *packages_version(const Packages *packages, const char *name);
 
@@ -32,4 +35,5 @@ PackageDetails *packages_query_finish(GAsyncResult *result, GError **error);
  * target: a package, or the path of a package file (never with remove). */
 void packages_change_async(const char *target, gboolean remove, GCancellable *cancellable,
 			   GAsyncReadyCallback callback, gpointer data);
-gboolean packages_change_finish(GAsyncResult *result, GError **error);
+/* Why it could not even start, or NULL: what it did, packages_reload tells. */
+char *packages_change_finish(GAsyncResult *result);

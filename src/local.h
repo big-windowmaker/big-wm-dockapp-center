@@ -10,4 +10,4 @@
 /* id: the entry made from it, or NULL when the user gave up. */
 typedef void (*LocalDone)(const char *id, gpointer data);
 
-void local_show_dialog(GtkWindow *parent, const Catalog *catalog, LocalDone done, gpointer data);
+void local_show_dialog(GtkWindow *parent, Catalog *catalog, LocalDone done, gpointer data);

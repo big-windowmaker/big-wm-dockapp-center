@@ -11,7 +11,7 @@ typedef enum { FILE_NONE, FILE_PROGRAM, FILE_DESCRIPTOR, FILE_PACKAGE } FileKind
 
 typedef struct {
 	GtkWidget *dialog, *file, *about, *name, *arguments, *program, *program_label, *group, *kind, *icon, *problem;
-	const Catalog *catalog;
+	Catalog *catalog;
 	FileKind file_kind;
 	char *comment;
 	char *command; /* the program, before its arguments */
@@ -22,6 +22,7 @@ typedef struct {
 static void local_dialog_free(gpointer data)
 {
 	LocalDialog *local = data;
+	catalog_unref(local->catalog);
 	g_free(local->comment);
 	g_free(local->command);
 	g_free(local);
@@ -253,19 +254,19 @@ static void on_package_installed(GObject *source, GAsyncResult *result, gpointer
 {
 	g_autoptr(GtkWidget) dialog = data;
 	LocalDialog *local = g_object_get_data(G_OBJECT(dialog), "local");
-	g_autoptr(GError) error = NULL;
-	gboolean installed = packages_change_finish(result, &error);
+	g_autofree char *problem = packages_change_finish(result);
 	/* Closed meanwhile. */
 	if (!gtk_widget_get_visible(dialog))
 		return;
 	gtk_widget_set_sensitive(dialog, TRUE);
-	if (!installed) {
-		set_problem(local, _("The package was not installed."));
+	g_autofree char *name = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(local->program));
+	g_autofree char *program = g_build_filename("/usr/bin", name, NULL);
+	if (!g_file_test(program, G_FILE_TEST_IS_EXECUTABLE)) {
+		set_problem(local, problem ?: _("The package was not installed."));
 		return;
 	}
-	g_autofree char *program = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(local->program));
 	g_free(local->command);
-	local->command = g_build_filename("/usr/bin", program, NULL);
+	local->command = g_steal_pointer(&program);
 	local->file_kind = FILE_PROGRAM;
 	save_entry(local);
 }
@@ -305,15 +306,31 @@ static GtkWidget *wrapped_label(void)
 	return label;
 }
 
-void local_show_dialog(GtkWindow *parent, const Catalog *catalog, LocalDone done, gpointer data)
+/* The dialog belongs to the button. */
+static GtkWidget *new_file_button(GtkWindow *parent)
+{
+	GtkWidget *dialog = gtk_file_chooser_dialog_new(_("Program, .desktop file or package"), NULL,
+							GTK_FILE_CHOOSER_ACTION_OPEN, _("_Cancel"), GTK_RESPONSE_CANCEL,
+							_("_Open"), GTK_RESPONSE_ACCEPT, NULL);
+	gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+	/* GTK opens it at 1200x900, taller than a small screen. */
+	GdkWindow *window = gtk_widget_get_window(GTK_WIDGET(parent));
+	GdkRectangle area;
+	gdk_monitor_get_workarea(gdk_display_get_monitor_at_window(gdk_window_get_display(window), window), &area);
+	GdkGeometry largest = {.max_width = area.width * 4 / 5, .max_height = area.height * 4 / 5};
+	gtk_window_set_geometry_hints(GTK_WINDOW(dialog), NULL, &largest, GDK_HINT_MAX_SIZE);
+	return gtk_file_chooser_button_new_with_dialog(dialog);
+}
+
+void local_show_dialog(GtkWindow *parent, Catalog *catalog, LocalDone done, gpointer data)
 {
 	LocalDialog *local = g_new0(LocalDialog, 1);
-	local->catalog = catalog;
+	local->catalog = catalog_ref(catalog);
 	local->done = done;
 	local->data = data;
 	local->dialog = gtk_dialog_new_with_buttons(_("Add a local dockapp"), parent,
 						    GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT, _("_Cancel"),
-						    GTK_RESPONSE_CANCEL, _("Add to _My dockapps"), GTK_RESPONSE_OK, NULL);
+						    GTK_RESPONSE_CANCEL, _("A_dd to My dockapps"), GTK_RESPONSE_OK, NULL);
 	g_object_set_data_full(G_OBJECT(local->dialog), "local", local, local_dialog_free);
 
 	GtkWidget *widget = gtk_grid_new();
@@ -322,7 +339,7 @@ void local_show_dialog(GtkWindow *parent, const Catalog *catalog, LocalDone done
 	gtk_grid_set_row_spacing(grid, 6);
 	gtk_container_set_border_width(GTK_CONTAINER(widget), 12);
 	int row = 0;
-	local->file = gtk_file_chooser_button_new(_("Program, .desktop file or package"), GTK_FILE_CHOOSER_ACTION_OPEN);
+	local->file = new_file_button(parent);
 	add_row(grid, row++, _("_File:"), local->file);
 	local->about = wrapped_label();
 	gtk_grid_attach(grid, local->about, 1, row++, 1, 1);
@@ -348,7 +365,7 @@ void local_show_dialog(GtkWindow *parent, const Catalog *catalog, LocalDone done
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->kind), _("X11 (both sessions)"));
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->kind), _("Wayland (wlmaker)"));
 	gtk_combo_box_set_active(GTK_COMBO_BOX(local->kind), 0);
-	add_row(grid, row++, _("_Made for:"), local->kind);
+	add_row(grid, row++, _("Made f_or:"), local->kind);
 	local->problem = wrapped_label();
 	gtk_grid_attach(grid, local->problem, 0, row++, 2, 1);
 

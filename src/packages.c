@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "packages.h"
 
+#include <glib/gi18n.h>
 #include <string.h>
 
 /* A transaction writes one directory for each package. */
@@ -20,7 +21,7 @@ static const char *database(void)
 }
 
 /* Each installed package is a directory named NAME-VERSION-RELEASE. */
-static void read_installed(Packages *packages)
+void packages_reload(Packages *packages)
 {
 	g_hash_table_remove_all(packages->installed);
 	g_autoptr(GDir) dir = g_dir_open(database(), 0, NULL);
@@ -42,7 +43,7 @@ static gboolean on_settled(gpointer data)
 {
 	Packages *packages = data;
 	packages->settle = 0;
-	read_installed(packages);
+	packages_reload(packages);
 	packages->changed(packages->data);
 	return G_SOURCE_REMOVE;
 }
@@ -66,7 +67,7 @@ Packages *packages_new(void (*changed)(gpointer), gpointer data)
 	packages->monitor = g_file_monitor_directory(file, G_FILE_MONITOR_NONE, NULL, NULL);
 	if (packages->monitor)
 		g_signal_connect(packages->monitor, "changed", G_CALLBACK(on_database_changed), packages);
-	read_installed(packages);
+	packages_reload(packages);
 	return packages;
 }
 
@@ -164,30 +165,28 @@ PackageDetails *packages_query_finish(GAsyncResult *result, GError **error)
 static void on_change_done(GObject *source, GAsyncResult *result, gpointer data)
 {
 	g_autoptr(GTask) task = data;
-	GError *error = NULL;
-	if (g_subprocess_wait_check_finish(G_SUBPROCESS(source), result, &error))
-		g_task_return_boolean(task, TRUE);
-	else
-		g_task_return_error(task, error);
+	g_subprocess_wait_finish(G_SUBPROCESS(source), result, NULL);
+	g_task_return_pointer(task, NULL, NULL);
 }
 
 void packages_change_async(const char *target, gboolean remove, GCancellable *cancellable,
 			   GAsyncReadyCallback callback, gpointer data)
 {
 	GTask *task = g_task_new(NULL, cancellable, callback, data);
-	GError *error = NULL;
 	const char *installer = g_getenv("DOCKAPP_CENTER_INSTALLER") ?: "pamac-installer";
 	const char *argv[] = {installer, remove ? "--remove" : target, remove ? target : NULL, NULL};
-	g_autoptr(GSubprocess) process = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, &error);
+	g_autoptr(GSubprocess) process = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, NULL);
 	if (!process) {
-		g_task_return_error(task, error);
+		g_task_return_pointer(task,
+				      g_strdup(_("The package installer (pamac-installer, of pamac-gtk) is missing.")),
+				      g_free);
 		g_object_unref(task);
 		return;
 	}
-	g_subprocess_wait_check_async(process, cancellable, on_change_done, task);
+	g_subprocess_wait_async(process, cancellable, on_change_done, task);
 }
 
-gboolean packages_change_finish(GAsyncResult *result, GError **error)
+char *packages_change_finish(GAsyncResult *result)
 {
-	return g_task_propagate_boolean(G_TASK(result), error);
+	return g_task_propagate_pointer(G_TASK(result), NULL);
 }

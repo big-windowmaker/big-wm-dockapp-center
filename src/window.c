@@ -703,7 +703,7 @@ static void refresh_actions(Window *window, const Dockapp *dockapp, const Sessio
 	gtk_widget_set_sensitive(window->map, placeable);
 	g_autofree char *spot = NULL;
 	if (icon)
-		spot = g_strdup(_("Find or m_ove…"));
+		spot = g_strdup(_("F_ind or move…"));
 	else if (window->spot.first_free)
 		spot = g_strdup(_("First free p_lace"));
 	else
@@ -726,7 +726,7 @@ static void refresh_actions(Window *window, const Dockapp *dockapp, const Sessio
 	gtk_widget_set_sensitive(window->configure, !window->busy && installed);
 
 	gtk_button_set_label(GTK_BUTTON(window->uninstall),
-			     dockapp->local ? _("_Forget…") : _("U_ninstall package…"));
+			     dockapp->local ? _("F_orget…") : _("U_ninstall package…"));
 	gtk_widget_set_sensitive(window->uninstall,
 				 !window->busy && (dockapp->local || (installed && window->package_details)));
 }
@@ -908,6 +908,8 @@ static void remove_selected(Window *window, const SessionIcon *icon)
 static void undo_move(Window *window)
 {
 	const Dockapp *dockapp = catalog_find(window->catalog, window->offer.id);
+	if (!dockapp)
+		return;
 	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
 	if (!icons->len)
 		return;
@@ -1011,15 +1013,15 @@ static void on_installed(GObject *source, GAsyncResult *result, gpointer data)
 {
 	Job *job = data;
 	Window *window = job->window;
-	g_autoptr(GError) error = NULL;
-	gboolean done = packages_change_finish(result, &error);
+	g_autofree char *problem = packages_change_finish(result);
+	packages_reload(window->packages);
 	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
-	if (done) {
+	if (dockapp && packages_version(window->packages, dockapp->package)) {
 		set_status(window, job->success);
-		if (dockapp && dockapp == selected_dockapp(window) && dockapp->preview != PREVIEW_IMAGE)
+		if (dockapp == selected_dockapp(window) && dockapp->preview != PREVIEW_IMAGE)
 			set_offer(window, _("_Test here"), on_test_offer, job->id, NULL);
 	} else {
-		set_status(window, _("Nothing was installed."));
+		set_status(window, problem ?: _("Nothing was installed."));
 	}
 	g_free(job->id);
 	g_free(job->success);
@@ -1069,11 +1071,14 @@ static void on_uninstalled(GObject *source, GAsyncResult *result, gpointer data)
 {
 	Job *job = data;
 	Window *window = job->window;
-	g_autoptr(GError) error = NULL;
-	gboolean done = packages_change_finish(result, &error);
+	g_autofree char *problem = packages_change_finish(result);
+	packages_reload(window->packages);
+	gboolean done = !packages_version(window->packages, job->id);
 	if (done)
 		remove_icons_of_package(window, job->id);
-	set_status(window, done ? job->success : _("Nothing was uninstalled; the Dock and the Clip are as they were."));
+	set_status(window, done ? job->success :
+			   problem ? problem :
+				     _("Nothing was uninstalled; the Dock and the Clip are as they were."));
 	g_free(job->id);
 	g_free(job->success);
 	g_free(job);
@@ -1138,6 +1143,7 @@ static void forget_selected(Window *window)
 static void on_main_action(GtkButton *button, gpointer data)
 {
 	Window *window = data;
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
 	const Dockapp *dockapp = selected_dockapp(window);
 	const SessionIcon *icon = selected_icon(window);
 	if (window->busy || !dockapp)
@@ -1153,6 +1159,7 @@ static void on_main_action(GtkButton *button, gpointer data)
 static void on_uninstall(GtkButton *button, gpointer data)
 {
 	Window *window = data;
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
 	const Dockapp *dockapp = selected_dockapp(window);
 	if (window->busy || !dockapp)
 		return;
@@ -1299,6 +1306,7 @@ static void ask_options(Window *window, const Dockapp *dockapp)
 static void on_configure(GtkButton *button, gpointer data)
 {
 	Window *window = data;
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
 	const Dockapp *dockapp = selected_dockapp(window);
 	g_autoptr(GError) error = NULL;
 	if (dockapp->options[0].flag) {
@@ -1353,6 +1361,7 @@ static void on_local_added(const char *id, gpointer data)
 	load_catalog(window);
 	on_show_all(NULL, window);
 	query_package(window);
+	refresh_card(window);
 	set_status(window, _("It is in My dockapps. Test it here before you add it."));
 }
 
@@ -1407,7 +1416,7 @@ static GtkWidget *new_menu_button(Window *window)
 	add_menu_item(menu, _("_About"), G_CALLBACK(on_about), window);
 	gtk_widget_show_all(menu);
 	GtkWidget *button = gtk_menu_button_new();
-	gtk_button_set_label(GTK_BUTTON(button), _("_More"));
+	gtk_button_set_label(GTK_BUTTON(button), _("Mor_e"));
 	gtk_button_set_use_underline(GTK_BUTTON(button), TRUE);
 	gtk_menu_button_set_popup(GTK_MENU_BUTTON(button), menu);
 	return button;
@@ -1454,7 +1463,7 @@ static void load_catalog(Window *window)
 		g_warning("%s", error->message);
 		return;
 	}
-	g_clear_pointer(&window->catalog, catalog_free);
+	g_clear_pointer(&window->catalog, catalog_unref);
 	window->catalog = catalog;
 	refresh_gallery(window);
 	refresh_card(window);
@@ -1518,7 +1527,7 @@ static GtkWidget *build_top(Window *window)
 	const char *const filters[] = {N_("All"),    N_("Installed"), N_("Not installed"), N_("In use"),
 				       N_("Favorites"), N_("My dockapps"), NULL};
 	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-	GtkWidget *show_all = button_new(_("S_how all"), G_CALLBACK(on_show_all), window);
+	GtkWidget *show_all = button_new(_("Sho_w all"), G_CALLBACK(on_show_all), window);
 	gtk_box_pack_start(GTK_BOX(box), show_all, FALSE, FALSE, 0);
 
 	window->category = gtk_combo_box_text_new();
@@ -1677,7 +1686,7 @@ static GtkWidget *build_description(Window *window)
 	window->details_button = button_new(_("_Details…"), G_CALLBACK(on_details_clicked), window);
 	window->configure = button_new(_("Confi_gure…"), G_CALLBACK(on_configure), window);
 	gtk_widget_set_no_show_all(window->configure, TRUE);
-	window->favorite = gtk_check_button_new_with_mnemonic(_("Fa_vorite"));
+	window->favorite = gtk_check_button_new_with_mnemonic(_("_Favorite"));
 	g_signal_connect(window->favorite, "toggled", G_CALLBACK(on_favorite_toggled), window);
 	gtk_box_pack_start(GTK_BOX(side), window->favorite, FALSE, FALSE, 0);
 	gtk_box_pack_start(GTK_BOX(side), window->details_button, FALSE, FALSE, 0);
@@ -1709,7 +1718,7 @@ static GtkWidget *build_actions(Window *window)
 	gtk_menu_button_set_popover(GTK_MENU_BUTTON(window->map), gtk_popover_new(window->map));
 	gtk_menu_button_set_direction(GTK_MENU_BUTTON(window->map), GTK_ARROW_UP);
 	g_signal_connect(window->map, "toggled", G_CALLBACK(on_map_opened), window);
-	window->everywhere = gtk_check_button_new_with_mnemonic(_("In every _workspace"));
+	window->everywhere = gtk_check_button_new_with_mnemonic(_("In every wor_kspace"));
 	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(window->everywhere), TRUE);
 	gtk_widget_set_no_show_all(window->everywhere, TRUE);
 	window->autostart = gtk_check_button_new_with_mnemonic(_("Start with the _session"));
@@ -1785,7 +1794,7 @@ static void window_free(gpointer data)
 	g_clear_object(&window->query);
 	g_clear_object(&window->catalog_monitor);
 	g_clear_pointer(&window->package_details, package_details_free);
-	catalog_free(window->catalog);
+	catalog_unref(window->catalog);
 	packages_free(window->packages);
 	g_hash_table_unref(window->favorites);
 	g_free(window->offer.label);
@@ -1826,6 +1835,9 @@ GtkWidget *window_new(GtkApplication *application)
 	window->preview = preview_new(on_preview_changed, window);
 	window->session = session_new(gdk_display_get_default(), on_session_changed, window);
 	load_style();
+	/* An animated scroll goes on after a search shortened the gallery, and
+	 * leaves its few icons out of sight. */
+	g_object_set(gtk_settings_get_default(), "gtk-enable-animations", FALSE, NULL);
 
 	window->window = gtk_application_window_new(application);
 	gtk_window_set_title(GTK_WINDOW(window->window), _("DockApp Center"));

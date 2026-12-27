@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:36-0300\n"
+"POT-Creation-Date: 2026-12-27 13:14-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -999,7 +999,7 @@ msgid "The package was not installed."
 msgstr ""
 
 #: src/local.c
-msgid "Add a local dockapp"
+msgid "Program, .desktop file or package"
 msgstr ""
 
 #: src/local.c src/window.c
@@ -1007,11 +1007,15 @@ msgid "_Cancel"
 msgstr ""
 
 #: src/local.c
-msgid "Add to _My dockapps"
+msgid "_Open"
 msgstr ""
 
 #: src/local.c
-msgid "Program, .desktop file or package"
+msgid "Add a local dockapp"
+msgstr ""
+
+#: src/local.c
+msgid "A_dd to My dockapps"
 msgstr ""
 
 #: src/local.c
@@ -1051,11 +1055,15 @@ msgid "Wayland (wlmaker)"
 msgstr ""
 
 #: src/local.c
-msgid "_Made for:"
+msgid "Made f_or:"
 msgstr ""
 
 #: src/local.c
 msgid "Nothing runs before you test it or add it."
+msgstr ""
+
+#: src/packages.c
+msgid "The package installer (pamac-installer, of pamac-gtk) is missing."
 msgstr ""
 
 #: src/picker.c
@@ -1320,7 +1328,7 @@ msgid "_Add to the Clip"
 msgstr ""
 
 #: src/window.c
-msgid "Find or m_ove…"
+msgid "F_ind or move…"
 msgstr ""
 
 #: src/window.c
@@ -1328,7 +1336,7 @@ msgid "First free p_lace"
 msgstr ""
 
 #: src/window.c
-msgid "_Forget…"
+msgid "F_orget…"
 msgstr ""
 
 #: src/window.c
@@ -1580,7 +1588,7 @@ msgid "_About"
 msgstr ""
 
 #: src/window.c
-msgid "_More"
+msgid "Mor_e"
 msgstr ""
 
 #: src/window.c
@@ -1604,7 +1612,7 @@ msgid "My dockapps"
 msgstr ""
 
 #: src/window.c
-msgid "S_how all"
+msgid "Sho_w all"
 msgstr ""
 
 #: src/window.c
@@ -1672,7 +1680,7 @@ msgid "Confi_gure…"
 msgstr ""
 
 #: src/window.c
-msgid "Fa_vorite"
+msgid "_Favorite"
 msgstr ""
 
 #: src/window.c
@@ -1692,7 +1700,7 @@ msgid "Shows the Dock or the Clip and lets you pick a place"
 msgstr ""
 
 #: src/window.c
-msgid "In every _workspace"
+msgid "In every wor_kspace"
 msgstr ""
 
 #: src/window.c

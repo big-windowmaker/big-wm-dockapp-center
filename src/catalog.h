@@ -75,7 +75,11 @@ typedef struct {
 /* path: the installed catalog. A broken user file is reported in warning and
  * left alone; without the catalog itself there is nothing to show. */
 Catalog *catalog_load(const char *path, const char *user_path, char **warning, GError **error);
-void catalog_free(Catalog *catalog);
+/* The window loads it again whenever the user's file changes: whoever waits
+ * for an answer (a dialog) keeps a reference of the one it asked about. */
+Catalog *catalog_ref(Catalog *catalog);
+void catalog_unref(Catalog *catalog);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(Catalog, catalog_unref)
 
 Dockapp *catalog_find(const Catalog *catalog, const char *id);
 

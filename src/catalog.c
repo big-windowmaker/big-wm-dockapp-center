@@ -190,7 +190,7 @@ Catalog *catalog_load(const char *path, const char *user_path, char **warning, G
 	if (!g_key_file_load_from_file(file, path, G_KEY_FILE_KEEP_TRANSLATIONS, error))
 		return NULL;
 
-	Catalog *catalog = g_new0(Catalog, 1);
+	Catalog *catalog = g_rc_box_new0(Catalog);
 	catalog->dockapps = g_ptr_array_new_with_free_func(dockapp_free);
 	catalog->groups = g_ptr_array_new_with_free_func(group_free);
 	g_auto(GStrv) groups = get_list(file, "Catalog", "Groups");
@@ -221,13 +221,22 @@ Catalog *catalog_load(const char *path, const char *user_path, char **warning, G
 	return catalog;
 }
 
-void catalog_free(Catalog *catalog)
+Catalog *catalog_ref(Catalog *catalog)
 {
-	if (!catalog)
-		return;
+	return g_rc_box_acquire(catalog);
+}
+
+static void catalog_clear(gpointer data)
+{
+	Catalog *catalog = data;
 	g_ptr_array_unref(catalog->dockapps);
 	g_ptr_array_unref(catalog->groups);
-	g_free(catalog);
+}
+
+void catalog_unref(Catalog *catalog)
+{
+	if (catalog)
+		g_rc_box_release_full(catalog, catalog_clear);
 }
 
 Dockapp *catalog_find(const Catalog *catalog, const char *id)

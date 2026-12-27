@@ -16,20 +16,33 @@ typedef struct {
 	gpointer data;
 } Picker;
 
+static gboolean starts(const char *command, const Dockapp *dockapp)
+{
+	g_auto(GStrv) argv = NULL;
+	return command && g_shell_parse_argv(command, NULL, &argv, NULL) && g_str_equal(argv[0], dockapp->command[0]);
+}
+
 const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *icon)
 {
+	const Dockapp *same_class = NULL;
 	for (guint i = 0; i < catalog->dockapps->len; i++) {
 		const Dockapp *dockapp = catalog->dockapps->pdata[i];
 		if (icon->wm_class) {
-			if (g_strcmp0(icon->wm_class, dockapp->wm_class) == 0)
+			if (g_strcmp0(icon->wm_class, dockapp->wm_class) != 0)
+				continue;
+			/* The user's own copy or wrapper has the class of the
+			 * catalog's one: its command tells them apart. */
+			if (starts(icon->command, dockapp))
 				return dockapp;
+			if (!same_class)
+				same_class = dockapp;
 			continue;
 		}
 		g_autofree char *name = icon->dockapp ? dockapp_tile_name(dockapp) : NULL;
 		if (name && g_str_equal(name, icon->name))
 			return dockapp;
 	}
-	return NULL;
+	return same_class;
 }
 
 static char *describe(const Session *session, SessionPlace place, int x, int y)

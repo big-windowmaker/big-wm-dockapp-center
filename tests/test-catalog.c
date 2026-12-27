@@ -92,7 +92,7 @@ static void test_entries(void)
 		g_autofree char *picture = g_build_filename(picture_dir, file, NULL);
 		g_assert_true(g_file_test(picture, G_FILE_TEST_IS_REGULAR));
 	}
-	catalog_free(catalog);
+	catalog_unref(catalog);
 }
 
 static gboolean finds(const Dockapp *dockapp, const char *text)
@@ -111,7 +111,7 @@ static void test_search(void)
 	g_assert_true(finds(cube, "processor cube"));
 	g_assert_true(finds(cube, ""));
 	g_assert_false(finds(cube, "cube clipboard"));
-	catalog_free(catalog);
+	catalog_unref(catalog);
 }
 
 static void test_user_settings(void)
@@ -128,7 +128,7 @@ static void test_user_settings(void)
 	g_assert_cmpstrv(dockapp_command(cube, FALSE), command);
 	g_assert_false(cube->autostart);
 	g_assert_false(cube->local);
-	catalog_free(catalog);
+	catalog_unref(catalog);
 
 	g_assert_true(store_set_list("wmcube", "Command", NULL, &error));
 	catalog = load();
@@ -136,7 +136,7 @@ static void test_user_settings(void)
 	const char *original[] = {"wmcube", NULL};
 	g_assert_cmpstrv(dockapp_command(cube, FALSE), original);
 	g_assert_false(cube->autostart);
-	catalog_free(catalog);
+	catalog_unref(catalog);
 }
 
 static void test_local(void)
@@ -151,20 +151,20 @@ static void test_local(void)
 	g_assert_no_error(error);
 	g_assert_cmpstr(first, ==, "local-meu-dock");
 	g_assert_cmpstr(second, ==, "local-meu-dock-2");
-	catalog_free(catalog);
+	catalog_unref(catalog);
 
 	catalog = load();
 	const Dockapp *dockapp = catalog_find(catalog, first);
 	g_assert_true(dockapp->local);
 	g_assert_false(dockapp->trusted);
 	g_assert_cmpstrv(dockapp->command, argv);
-	catalog_free(catalog);
+	catalog_unref(catalog);
 
 	g_assert_true(store_forget_local(first, &error));
 	catalog = load();
 	g_assert_null(catalog_find(catalog, first));
 	g_assert_nonnull(catalog_find(catalog, second));
-	catalog_free(catalog);
+	catalog_unref(catalog);
 }
 
 /* A file the user broke by hand is reported, and never written over. */
@@ -180,7 +180,7 @@ static void test_broken_user_file(void)
 	Catalog *catalog = catalog_load(catalog_path, user, &warning, NULL);
 	g_assert_nonnull(catalog);
 	g_assert_nonnull(warning);
-	catalog_free(catalog);
+	catalog_unref(catalog);
 
 	g_autoptr(GError) error = NULL;
 	g_assert_false(store_set_boolean("wmcube", "Autostart", TRUE, &error));
