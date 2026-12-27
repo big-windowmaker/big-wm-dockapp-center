@@ -35,6 +35,7 @@ static void add_row(GtkGrid *grid, int *row, const char *title, const char *valu
 	gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
 	gtk_label_set_line_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
 	gtk_label_set_selectable(GTK_LABEL(label), TRUE);
+	gtk_label_set_width_chars(GTK_LABEL(label), 48);
 	gtk_label_set_max_width_chars(GTK_LABEL(label), 56);
 	atk_object_add_relationship(gtk_widget_get_accessible(label), ATK_RELATION_LABELLED_BY,
 				    gtk_widget_get_accessible(name));
@@ -197,6 +198,7 @@ void details_show_x11_note(GtkWindow *parent, const Catalog *catalog, gboolean h
 	GtkWidget *label = gtk_label_new(text->str);
 	g_string_free(text, TRUE);
 	gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
+	gtk_label_set_width_chars(GTK_LABEL(label), 48);
 	gtk_label_set_max_width_chars(GTK_LABEL(label), 60);
 	gtk_label_set_xalign(GTK_LABEL(label), 0);
 	show_scrolled(dialog, label);

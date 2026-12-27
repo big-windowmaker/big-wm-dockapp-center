@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 13:14-0300\n"
+"POT-Creation-Date: 2026-12-27 13:32-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1589,6 +1589,11 @@ msgstr ""
 
 #: src/window.c
 msgid "Mor_e"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "Your own dockapps' file was not used or changed. %s"
 msgstr ""
 
 #: src/window.c

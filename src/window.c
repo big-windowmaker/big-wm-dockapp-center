@@ -290,6 +290,8 @@ static void select_path(Window *window, GtkTreeIter *iter)
 	gtk_icon_view_scroll_to_path(view, path, FALSE, 0, 0);
 }
 
+static void on_show_all(GtkWidget *widget, gpointer data);
+
 /* Fills the gallery for the filters; the selection stays when it can. */
 static void refresh_gallery(Window *window)
 {
@@ -332,6 +334,8 @@ static void refresh_gallery(Window *window)
 	window->filling = FALSE;
 	if (has_first)
 		select_path(window, has_kept ? &kept : &first);
+	else if (!selected_dockapp(window))
+		on_show_all(NULL, window);
 }
 
 static void on_filter_changed(GtkWidget *widget, gpointer data)
@@ -743,7 +747,7 @@ static void refresh_card(Window *window)
 	g_autofree char *program = g_path_get_basename(dockapp->program);
 	g_autofree char *title = g_strdup_printf("%s (%s)", dockapp->name, program);
 	set_label(window->name, title);
-	set_label(window->description, dockapp->comment ?: _("Not known"));
+	set_label(window->description, dockapp->comment ?: "");
 	g_autofree char *state = describe_state(window, dockapp, icon);
 	set_label(window->state, state);
 	g_autofree char *authors = dockapp->authors ? g_strjoinv(", ", dockapp->authors) : NULL;
@@ -1448,6 +1452,14 @@ static void on_catalog_file_changed(GFileMonitor *monitor, GFile *file, GFile *o
 		load_catalog(data);
 }
 
+static void show_warning(Window *window, const char *warning)
+{
+	if (!warning)
+		return;
+	g_autofree char *text = g_strdup_printf(_("Your own dockapps' file was not used or changed. %s"), warning);
+	set_status(window, text);
+}
+
 static const char *catalog_path(void)
 {
 	return g_getenv("DOCKAPP_CENTER_CATALOG") ?: CATALOG_PATH;
@@ -1467,8 +1479,7 @@ static void load_catalog(Window *window)
 	window->catalog = catalog;
 	refresh_gallery(window);
 	refresh_card(window);
-	if (warning)
-		set_status(window, warning);
+	show_warning(window, warning);
 }
 
 /* Construction */
@@ -1571,6 +1582,8 @@ static GtkWidget *build_gallery(Window *window)
 	GtkCellRenderer *caption = gtk_cell_renderer_text_new();
 	g_object_set(caption, "alignment", PANGO_ALIGN_CENTER, "xalign", 0.5, "yalign", 0.0, "wrap-mode",
 		     PANGO_WRAP_WORD_CHAR, "wrap-width", ITEM_WIDTH - 8, NULL);
+	/* The same height whatever a search leaves. */
+	gtk_cell_renderer_text_set_fixed_height_from_font(GTK_CELL_RENDERER_TEXT(caption), 3);
 	gtk_cell_layout_pack_start(layout, caption, FALSE);
 	gtk_cell_layout_add_attribute(layout, caption, "markup", COLUMN_CAPTION);
 	gtk_icon_view_set_tooltip_column(view, COLUMN_NAME);
@@ -1642,7 +1655,10 @@ static GtkWidget *build_preview(Window *window)
 	gtk_box_pack_start(GTK_BOX(version), gtk_label_new(_("Version")), FALSE, FALSE, 0);
 	gtk_box_pack_start(GTK_BOX(version), sunken(window->version), TRUE, TRUE, 0);
 	gtk_box_pack_start(GTK_BOX(box), version, FALSE, FALSE, 0);
-	return framed(_("Preview"), box);
+	GtkWidget *frame = framed(_("Preview"), box);
+	/* The room left over is the description's. */
+	gtk_widget_set_hexpand(frame, FALSE);
+	return frame;
 }
 
 static void add_field(GtkGrid *grid, int row, const char *title, GtkWidget **label)
@@ -1866,8 +1882,7 @@ GtkWidget *window_new(GtkApplication *application)
 	gtk_widget_show_all(box);
 	window->filling = FALSE;
 	refresh_gallery(window);
-	if (warning)
-		set_status(window, warning);
+	show_warning(window, warning);
 	gtk_widget_grab_focus(window->gallery);
 	return window->window;
 }

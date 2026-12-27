@@ -156,13 +156,16 @@ static GPtrArray *sandbox_command(const PreviewSpec *spec, const char *directory
 	}
 	add(argv, "--symlink", "usr/bin", "/bin", "--symlink", "usr/bin", "/sbin", "--symlink", "usr/lib", "/lib",
 	    "--symlink", "usr/lib", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", NULL);
-	const char *etc[] = {"/etc/alsa",      "/etc/fonts",	 "/etc/gtk-3.0",       "/etc/ld.so.cache", "/etc/localtime",
-			     "/etc/minidock", "/etc/sensors3.conf", "/etc/wmcalc.conf", "/etc/wmtzrc"};
+	const char *etc[] = {"/etc/alsa",      "/etc/fonts",	 "/etc/gtk-3.0",       "/etc/ld.so.cache", "/etc/minidock",
+			     "/etc/sensors3.conf", "/etc/wmcalc.conf", "/etc/wmtzrc"};
 	for (gsize i = 0; i < G_N_ELEMENTS(etc); i++) {
 		g_autofree char *extra = spec->extra_root ? g_build_filename(spec->extra_root, etc[i], NULL) : NULL;
 		const char *source = extra && g_file_test(extra, G_FILE_TEST_EXISTS) ? extra : etc[i];
 		add(argv, "--ro-bind-try", source, etc[i], NULL);
 	}
+	/* GLib learns the time zone from where the link points. */
+	g_autofree char *zone = g_file_read_link("/etc/localtime", NULL);
+	add(argv, zone ? "--symlink" : "--ro-bind-try", zone ?: "/etc/localtime", "/etc/localtime", NULL);
 	g_autofree char *fstab = g_build_filename(demo_path(), "etc/fstab", NULL);
 	add(argv, "--ro-bind", fstab, "/etc/fstab", "--ro-bind", "/sys", "/sys", NULL);
 	/* A battery and a sensor, which not every machine has. libsensors only

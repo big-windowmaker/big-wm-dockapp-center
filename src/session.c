@@ -111,7 +111,12 @@ static gboolean on_start_timeout(gpointer data)
 void session_updated(Session *session)
 {
 	session->changed(session->data);
-	if (session->starting.timeout && count_running(session, session->starting.name) > session->starting.before)
+	if (!session->starting.timeout)
+		return;
+	guint running = count_running(session, session->starting.name);
+	/* One removed just before can still have been in the count. */
+	session->starting.before = MIN(session->starting.before, running);
+	if (running > session->starting.before)
 		finish_starting(session, SESSION_OK);
 }
 

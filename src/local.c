@@ -15,6 +15,7 @@ typedef struct {
 	FileKind file_kind;
 	char *comment;
 	char *command; /* the program, before its arguments */
+	char *package; /* "name version", as pacman -Q prints it */
 	LocalDone done;
 	gpointer data;
 } LocalDialog;
@@ -25,6 +26,7 @@ static void local_dialog_free(gpointer data)
 	catalog_unref(local->catalog);
 	g_free(local->comment);
 	g_free(local->command);
+	g_free(local->package);
 	g_free(local);
 }
 
@@ -153,6 +155,8 @@ static void read_package(LocalDialog *local, const char *path)
 		return;
 	}
 	local->file_kind = FILE_PACKAGE;
+	g_free(local->package);
+	local->package = g_strdup_printf("%s %s\n", name, version);
 	gtk_entry_set_text(GTK_ENTRY(local->name), name);
 	g_autofree char *signature = g_strconcat(path, ".sig", NULL);
 	g_autofree char *about = g_strdup_printf(
@@ -255,13 +259,15 @@ static void on_package_installed(GObject *source, GAsyncResult *result, gpointer
 	g_autoptr(GtkWidget) dialog = data;
 	LocalDialog *local = g_object_get_data(G_OBJECT(dialog), "local");
 	g_autofree char *problem = packages_change_finish(result);
+	g_autofree char *name = g_strndup(local->package, strcspn(local->package, " "));
+	g_autofree char *installed = run((const char *[]){"pacman", "-Q", "--", name, NULL});
 	/* Closed meanwhile. */
 	if (!gtk_widget_get_visible(dialog))
 		return;
 	gtk_widget_set_sensitive(dialog, TRUE);
-	g_autofree char *name = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(local->program));
-	g_autofree char *program = g_build_filename("/usr/bin", name, NULL);
-	if (!g_file_test(program, G_FILE_TEST_IS_EXECUTABLE)) {
+	g_autofree char *file = gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(local->program));
+	g_autofree char *program = g_build_filename("/usr/bin", file, NULL);
+	if (g_strcmp0(installed, local->package) != 0) {
 		set_problem(local, problem ?: _("The package was not installed."));
 		return;
 	}
