@@ -11,7 +11,7 @@
 typedef enum { FILE_NONE, FILE_PROGRAM, FILE_DESCRIPTOR, FILE_PACKAGE, FILE_SOURCE, FILE_BUILT } FileKind;
 
 typedef struct {
-	GtkWidget *dialog, *file, *about, *name, *arguments, *program, *program_label, *group, *kind, *icon, *problem;
+	GtkWidget *dialog, *fields, *file, *about, *name, *arguments, *program, *program_label, *group, *kind, *icon, *problem;
 	Catalog *catalog;
 	FileKind file_kind;
 	char *comment;
@@ -19,6 +19,7 @@ typedef struct {
 	char *package; /* "name version", as pacman -Q prints it */
 	char *id;      /* of what is built from a source, until it is kept */
 	SourceBuild *build;
+	GCancellable *building;
 	LocalDone done;
 	gpointer data;
 } LocalDialog;
@@ -35,6 +36,7 @@ static void local_dialog_free(gpointer data)
 		source_remove(local->id);
 	g_free(local->id);
 	source_build_free(local->build);
+	g_clear_object(&local->building);
 	g_free(local);
 }
 
@@ -42,7 +44,7 @@ static void set_problem(LocalDialog *local, const char *text)
 {
 	gtk_label_set_text(GTK_LABEL(local->problem), text ? text : "");
 	gtk_dialog_set_response_sensitive(GTK_DIALOG(local->dialog), GTK_RESPONSE_OK,
-					  local->file_kind != FILE_NONE);
+					  local->file_kind != FILE_NONE && !local->building);
 }
 
 /* The words of a command line after the first, for the entry. */
@@ -228,11 +230,25 @@ static char *project_name(const char *path)
 	return name;
 }
 
+static void set_editable(LocalDialog *local, gboolean editable)
+{
+	GtkWidget *const fields[] = {local->name, local->arguments, local->icon, local->group, local->kind};
+	for (gsize i = 0; i < G_N_ELEMENTS(fields); i++)
+		gtk_widget_set_sensitive(fields[i], editable);
+}
+
 static void read_source(LocalDialog *local, const char *path)
 {
 	const Dockapp *known = find_known_source(local->catalog, path);
 	g_autofree char *name = known ? g_strdup(known->name) : project_name(path);
+	if (known && g_path_is_absolute(known->program)) {
+		g_autofree char *problem = g_strdup_printf(_("It is already installed, as %s."), name);
+		set_problem(local, problem);
+		return;
+	}
 	local->file_kind = FILE_SOURCE;
+	/* The catalog says the rest of it. */
+	set_editable(local, !known);
 	local->id = known ? g_strdup(known->id) : store_new_id(local->catalog, name, NULL);
 	gtk_entry_set_text(GTK_ENTRY(local->name), name);
 	if (known && known->group)
@@ -245,6 +261,7 @@ static void read_file(LocalDialog *local, const char *path)
 {
 	local->file_kind = FILE_NONE;
 	forget_build(local);
+	set_editable(local, TRUE);
 	g_clear_pointer(&local->comment, g_free);
 	gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(local->program));
 	gtk_widget_hide(local->program);
@@ -362,18 +379,32 @@ static void offer_build(LocalDialog *local)
 {
 	gtk_widget_set_sensitive(local->dialog, TRUE);
 	local->file_kind = FILE_BUILT;
+	/* The packages it still lacks, one on each line. */
+	g_autoptr(GStrvBuilder) check = g_strv_builder_new();
+	g_strv_builder_add_many(check, "pacman", "-T", "--", NULL);
+	g_strv_builder_addv(check, (const char **)local->build->packages);
+	g_auto(GStrv) argv = g_strv_builder_end(check);
+	g_autofree char *lacking = *local->build->packages ? run((const char *const *)argv) : NULL;
 	int count = 0;
 	for (char **path = local->build->programs; *path; path++, count++) {
 		g_autofree char *name = g_path_get_basename(*path);
 		gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->program), name);
 	}
 	gtk_combo_box_set_active(GTK_COMBO_BOX(local->program), 0);
-	if (count == 1 || catalog_find(local->catalog, local->id)) {
+	gboolean choice = count > 1 && !catalog_find(local->catalog, local->id);
+	gtk_widget_set_visible(local->program, choice);
+	gtk_widget_set_visible(local->program_label, choice);
+	if (lacking && *lacking) {
+		g_strdelimit(g_strchomp(lacking), "\n", ' ');
+		g_autofree char *text = g_strdup_printf(
+			_("It is built, but does not run without these packages, which were not installed: %s"), lacking);
+		set_problem(local, text);
+		return;
+	}
+	if (!choice) {
 		save_build(local);
 		return;
 	}
-	gtk_widget_show(local->program);
-	gtk_widget_show(local->program_label);
 	set_problem(local, _("It has several programs. Which one is the dockapp? The likeliest is chosen."));
 }
 
@@ -392,12 +423,15 @@ static void on_built(GObject *source, GAsyncResult *result, gpointer data)
 	g_autoptr(GtkWidget) dialog = data;
 	LocalDialog *local = g_object_get_data(G_OBJECT(dialog), "local");
 	g_autoptr(GError) error = NULL;
+	g_clear_object(&local->building);
 	local->build = source_build_finish(result, &error);
 	/* Closed meanwhile. */
 	if (!gtk_widget_get_visible(dialog))
 		return;
-	if (!local->build) {
-		gtk_widget_set_sensitive(dialog, TRUE);
+	gtk_widget_set_sensitive(local->fields, TRUE);
+	if (!local->build && !g_error_matches(error, G_IO_ERROR, G_IO_ERROR_FAILED)) {
+		set_problem(local, error->message);
+	} else if (!local->build) {
 		g_autofree char *log = source_log_path();
 		g_autofree char *text = g_strdup_printf(_("%s\nWhat the build said is in %s"), error->message, log);
 		set_problem(local, text);
@@ -405,6 +439,7 @@ static void on_built(GObject *source, GAsyncResult *result, gpointer data)
 		g_autofree char *names = g_strjoinv(", ", local->build->packages);
 		g_autofree char *text = g_strdup_printf(_("It is built. To run it needs these packages: %s"), names);
 		set_problem(local, text);
+		gtk_widget_set_sensitive(dialog, FALSE);
 		packages_change_async((const char *const *)local->build->packages, FALSE, NULL, on_needs_installed,
 				      g_object_ref(dialog));
 	} else {
@@ -439,6 +474,8 @@ static void on_response(GtkDialog *dialog, int response, gpointer data)
 {
 	LocalDialog *local = data;
 	if (response != GTK_RESPONSE_OK) {
+		if (local->building)
+			g_cancellable_cancel(local->building);
 		finish(local, NULL);
 	} else if (local->file_kind == FILE_PACKAGE) {
 		g_autofree char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(local->file));
@@ -451,9 +488,10 @@ static void on_response(GtkDialog *dialog, int response, gpointer data)
 			set_problem(local, _("The list of your own dockapps could not be read."));
 			return;
 		}
-		gtk_widget_set_sensitive(local->dialog, FALSE);
+		local->building = g_cancellable_new();
+		gtk_widget_set_sensitive(local->fields, FALSE);
 		set_problem(local, _("Building it… This can take a minute."));
-		source_build_async(local->id, (const char *[]){path, NULL}, NULL, NULL, on_built,
+		source_build_async(local->id, (const char *[]){path, NULL}, NULL, NULL, local->building, on_built,
 				   g_object_ref(local->dialog));
 	} else if (local->file_kind == FILE_BUILT) {
 		save_build(local);
@@ -510,8 +548,9 @@ void local_show_dialog(GtkWindow *parent, Catalog *catalog, const char *path, Lo
 						    GTK_RESPONSE_CANCEL, _("A_dd to My dockapps"), GTK_RESPONSE_OK, NULL);
 	g_object_set_data_full(G_OBJECT(local->dialog), "local", local, local_dialog_free);
 
-	GtkWidget *widget = gtk_grid_new();
-	GtkGrid *grid = GTK_GRID(widget);
+	GtkWidget *widget = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+	local->fields = gtk_grid_new();
+	GtkGrid *grid = GTK_GRID(local->fields);
 	gtk_grid_set_column_spacing(grid, 8);
 	gtk_grid_set_row_spacing(grid, 6);
 	gtk_container_set_border_width(GTK_CONTAINER(widget), 12);
@@ -544,7 +583,9 @@ void local_show_dialog(GtkWindow *parent, Catalog *catalog, const char *path, Lo
 	gtk_combo_box_set_active(GTK_COMBO_BOX(local->kind), 0);
 	add_row(grid, row++, _("Made f_or:"), local->kind);
 	local->problem = wrapped_label();
-	gtk_grid_attach(grid, local->problem, 0, row++, 2, 1);
+	/* Apart: it says how the work goes while the fields wait. */
+	gtk_box_pack_start(GTK_BOX(widget), local->fields, FALSE, FALSE, 0);
+	gtk_box_pack_start(GTK_BOX(widget), local->problem, FALSE, FALSE, 0);
 
 	gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(local->dialog))), widget);
 	g_signal_connect(local->file, "file-set", G_CALLBACK(on_file_set), local);

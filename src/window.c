@@ -78,6 +78,7 @@ struct _Window {
 	gboolean install_when_read;
 	GCancellable *query;
 	GCancellable *fetching;
+	GCancellable *building;
 	char *fetched; /* where the packages of the dockapp being tested are unpacked */
 	gboolean busy, filling;
 	PreviewState last_state;
@@ -556,8 +557,9 @@ static void keep_picture(Window *window)
 	preview_draw_background(cr);
 	stage_draw(preview_get_stage(window->preview), cr);
 	cairo_destroy(cr);
-	g_autofree char *directory = source_directory(dockapp->id);
-	g_autofree char *path = g_build_filename(directory, "tile.png", NULL);
+	g_autofree char *path = source_picture(dockapp->id);
+	g_autofree char *directory = g_path_get_dirname(path);
+	g_mkdir_with_parents(directory, 0755);
 	g_autoptr(GError) error = NULL;
 	if (cairo_surface_write_to_png(tile, path) != CAIRO_STATUS_SUCCESS ||
 	    !store_set_string(dockapp->id, "Icon", path, &error))
@@ -974,6 +976,7 @@ typedef struct {
 	Window *window;
 	char *id;
 	SessionIcon before;
+	char *name; /* of the icon that leaves to come back, or NULL */
 	SessionSpot after; /* of a move, for undo_move */
 	guint icons;	   /* that it has when this is done */
 	char *success;
@@ -983,6 +986,14 @@ typedef struct {
 	guint removing; /* icons of an uninstalled package */
 	gboolean stayed;
 } Job;
+
+static void free_job(Job *job)
+{
+	g_free(job->id);
+	g_free(job->name);
+	g_free(job->success);
+	g_free(job);
+}
 
 static Job *new_job(Window *window, const Dockapp *dockapp, const char *success)
 {
@@ -1010,9 +1021,7 @@ static void on_job_done(SessionResult result, gpointer data)
 	}
 	if (result == SESSION_OK)
 		window->claim = (Claim){.id = g_strdup(job->id), .icons = job->icons};
-	g_free(job->id);
-	g_free(job->success);
-	g_free(job);
+	free_job(job);
 	show_icon_place(window);
 	set_busy(window, FALSE);
 	check_claim(window);
@@ -1028,8 +1037,15 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 {
 	gboolean wayland = session_is_wayland(window->session);
 	g_autofree char *first_name = dockapp_tile_name(dockapp);
-	g_autofree char *name = session_free_name(window->session, first_name);
+	g_autofree char *name = job->name ? g_strdup(job->name) : session_free_name(window->session, first_name);
 	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
+	guint others = 0;
+	for (guint i = 0; i < icons->len; i++) {
+		const SessionIcon *icon = icons->pdata[i];
+		/* The one that left may still be listed. */
+		if (g_strcmp0(icon->name, name) != 0)
+			others++;
+	}
 	/* Written also when it is the default: the login then starts it whatever
 	 * else has the same function. */
 	job->save_autostart = wayland;
@@ -1039,7 +1055,7 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 		.name = name,
 		.wm_class = dockapp->wm_class,
 		.argv = (const char *const *)dockapp_command(dockapp, wayland),
-		.copies = icons->len + 1,
+		.copies = others + 1,
 		.autostart = autostart,
 		.locked = locked,
 	};
@@ -1294,9 +1310,7 @@ static void on_installed(GObject *source, GAsyncResult *result, gpointer data)
 	} else {
 		set_status(window, problem ?: _("Nothing was installed."));
 	}
-	g_free(job->id);
-	g_free(job->success);
-	g_free(job);
+	free_job(job);
 	set_busy(window, FALSE);
 }
 
@@ -1336,9 +1350,7 @@ static void end_job(Job *job, const char *status)
 {
 	Window *window = job->window;
 	set_status(window, status);
-	g_free(job->id);
-	g_free(job->success);
-	g_free(job);
+	free_job(job);
 	set_busy(window, FALSE);
 }
 
@@ -1370,10 +1382,12 @@ static void on_source_built(GObject *source, GAsyncResult *result, gpointer data
 	Window *window = job->window;
 	g_autoptr(GError) error = NULL;
 	g_autoptr(SourceBuild) build = source_build_finish(result, &error);
+	g_clear_object(&window->building);
 	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
 	if (!build || !dockapp) {
 		g_autofree char *id = g_strdup(job->id);
-		gboolean log = error && !g_error_matches(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND);
+		gboolean log = g_error_matches(error, G_IO_ERROR, G_IO_ERROR_FAILED) ||
+			       g_error_matches(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED);
 		end_job(job, error ? error->message : "");
 		if (log)
 			set_offer(window, _("What it _said"), show_build_log, id, NULL);
@@ -1405,13 +1419,21 @@ static void on_source_built(GObject *source, GAsyncResult *result, gpointer data
 		set_offer(window, _("_Test here"), on_test_offer, id, NULL);
 }
 
+static void cancel_build(Window *window)
+{
+	set_status(window, _("Cancelling…"));
+	g_cancellable_cancel(window->building);
+}
+
 static void build_source(Job *job)
 {
 	Window *window = job->window;
 	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
 	set_status(window, _("Downloading and building it…"));
+	set_offer(window, _("_Cancel"), cancel_build, job->id, NULL);
+	window->building = g_cancellable_new();
 	source_build_async(dockapp->id, (const char *const *)dockapp->source, dockapp->sha256, dockapp->subdirectory,
-			   on_source_built, job);
+			   window->building, on_source_built, job);
 }
 
 static void on_needs_installed(GObject *source, GAsyncResult *result, gpointer data)
@@ -1488,9 +1510,7 @@ static void on_orphan_removed(SessionResult result, gpointer data)
 	g_autofree char *stayed = g_strdup_printf(
 		_("%s was uninstalled, but an icon of it is still there. Remove it with the mouse."), job->id);
 	set_status(window, job->stayed ? stayed : job->success);
-	g_free(job->id);
-	g_free(job->success);
-	g_free(job);
+	free_job(job);
 	set_busy(window, FALSE);
 }
 
@@ -1523,9 +1543,7 @@ static void on_uninstalled(GObject *source, GAsyncResult *result, gpointer data)
 		return;
 	}
 	set_status(window, problem ?: _("Nothing was uninstalled; the Dock and the Clip are as they were."));
-	g_free(job->id);
-	g_free(job->success);
-	g_free(job);
+	free_job(job);
 	set_busy(window, FALSE);
 }
 
@@ -1677,6 +1695,7 @@ static void apply_command(Window *window, const char *const *command)
 		return;
 	Job *job = new_job(window, dockapp, _("Saved; it started again with the new settings."));
 	job->before = *icon;
+	job->name = g_strdup(icon->name);
 	job->before.autostart = session_is_wayland(window->session) ? dockapp->autostart : icon->autostart;
 	set_busy(window, TRUE);
 	session_remove(window->session, icon, restart_at, job);
@@ -1769,25 +1788,33 @@ static void ask_options(Window *window, const Dockapp *dockapp)
 				apply_command(window, NULL);
 			return;
 		}
-		g_autoptr(GStrvBuilder) builder = g_strv_builder_new();
+		g_autoptr(GPtrArray) command = g_ptr_array_new_null_terminated(8, g_free, TRUE);
+		g_ptr_array_add(command, g_strdup(dockapp->source ? dockapp->program : dockapp->command[0]));
+		for (char **word = dockapp->command + 1; *word; word++)
+			g_ptr_array_add(command, g_strdup(*word));
 		const char *wrong = NULL;
-		g_strv_builder_addv(builder, (const char **)dockapp->command);
-		g_auto(GStrv) command = g_strv_builder_end(builder);
-		if (dockapp->source)
-			g_set_str(&command[0], dockapp->program);
 		for (int i = 0; i < DOCKAPP_OPTIONS && entries[i] && !wrong; i++) {
 			const DockappOption *option = &dockapp->options[i];
 			const char *value = gtk_entry_get_text(GTK_ENTRY(entries[i]));
+			guint flag;
+			gboolean usual = g_ptr_array_find_with_equal_func(command, option->flag, g_str_equal, &flag) &&
+					 flag + 1 < command->len;
+			/* One that it does without can stay empty. */
+			if (!usual && !*value)
+				continue;
 			g_autofree char *whole = g_strdup_printf("^(?:%s)$", option->pattern);
-			if (!g_regex_match_simple(whole, value, 0, 0))
+			if (!g_regex_match_simple(whole, value, 0, 0)) {
 				wrong = option->name;
-			for (char **word = command; *word && !wrong; word++)
-				if (g_str_equal(*word, option->flag) && word[1])
-					g_set_str(&word[1], value);
+			} else if (usual) {
+				g_set_str((char **)&command->pdata[flag + 1], value);
+			} else {
+				g_ptr_array_add(command, g_strdup(option->flag));
+				g_ptr_array_add(command, g_strdup(value));
+			}
 		}
 		if (!wrong) {
 			gtk_widget_destroy(dialog);
-			apply_command(window, (const char *const *)command);
+			apply_command(window, (const char *const *)command->pdata);
 			return;
 		}
 		g_autofree char *text = g_strdup_printf(_("This value is not valid: %s"), wrong);
@@ -1840,7 +1867,7 @@ static void on_details_clicked(GtkButton *button, gpointer data)
 static void on_offer_clicked(GtkButton *button, gpointer data)
 {
 	Window *window = data;
-	if (window->offer.run && !window->busy)
+	if (window->offer.run && (!window->busy || window->offer.run == cancel_build))
 		window->offer.run(window);
 }
 

@@ -8,12 +8,28 @@
 /* The address the web page of dockapps opens: "big-wm-dockapp:ID". */
 #define SCHEME "big-wm-dockapp"
 
-/* NULL when it could not be made; the user was told. */
+/* A question of the Center that waits for its answer, or NULL: what it is about
+ * must not change meanwhile. */
+static GtkWindow *open_dialog(void)
+{
+	/* The application's own list has only its main window. */
+	g_autoptr(GList) windows = gtk_window_list_toplevels();
+	for (GList *item = windows; item; item = item->next)
+		if (gtk_window_get_modal(item->data) && gtk_widget_get_visible(item->data))
+			return item->data;
+	return NULL;
+}
+
+/* NULL when it could not be made, and the user was told, or a dialog is open. */
 static GtkWidget *present_window(GtkApplication *application)
 {
-	/* Not a dialog of it, which can be the active one. */
+	GtkWindow *dialog = open_dialog();
+	if (dialog) {
+		gtk_window_present(dialog);
+		return NULL;
+	}
 	GList *windows = gtk_application_get_windows(application);
-	GtkWidget *window = windows ? g_list_last(windows)->data : window_new(application);
+	GtkWidget *window = windows ? windows->data : window_new(application);
 	if (window)
 		gtk_window_present(GTK_WINDOW(window));
 	return window;

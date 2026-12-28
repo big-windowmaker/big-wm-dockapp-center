@@ -115,6 +115,8 @@ test('session',
 test('mnemonics', find_program('tests/check-mnemonics.py'),
   args: files('src/window.c', 'src/local.c', 'src/details.c', 'src/picker.c', 'po/es.po', 'po/pt_BR.po'))
 
+test('install', find_program('tests/test-install.sh'), args: files('data/build/dockapp-install'))
+
 xdg_shell = wayland_protocols / 'stable/xdg-shell/xdg-shell.xml'
 test('stage',
   executable('test-stage', 'tests/test-stage.c',

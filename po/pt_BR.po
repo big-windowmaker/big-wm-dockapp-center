@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:57-0300\n"
+"POT-Creation-Date: 2026-12-28 00:46-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -905,6 +905,10 @@ msgid "Connects and disconnects a Bluetooth device with a click."
 msgstr "Conecta e desconecta um aparelho Bluetooth com um clique."
 
 #: catalog/sources.desktop.in
+msgid "Bubbles and a duck that follow the load."
+msgstr "Bolhas e um pato que acompanham a carga."
+
+#: catalog/sources.desktop.in
 msgid "Graph of the processor and of the memory."
 msgstr "Gráfico do processador e da memória."
 
@@ -1127,6 +1131,10 @@ msgstr "Saldo de um cartão FeliCa."
 #: catalog/sources.desktop.in
 msgid "Flames that grow with the load."
 msgstr "Chamas que crescem com a carga."
+
+#: catalog/sources.desktop.in
+msgid "Clock with swimming fish."
+msgstr "Relógio com peixes nadando."
 
 #: catalog/sources.desktop.in
 msgid "New processes, and the busiest ones."
@@ -1664,6 +1672,11 @@ msgid "It has no signature: be sure of where it came from."
 msgstr "Não tem assinatura: tenha certeza de onde veio."
 
 #: src/local.c
+#, c-format
+msgid "It is already installed, as %s."
+msgstr "Já está instalado, como %s."
+
+#: src/local.c
 msgid ""
 "This is source code. It is built here, apart from your files and the "
 "network, and goes only in your home."
@@ -1691,6 +1704,14 @@ msgstr "Já está em Meus dockapps, como %s."
 #: src/local.c
 msgid "Give it a name."
 msgstr "Dê um nome a ele."
+
+#: src/local.c
+#, c-format
+msgid ""
+"It is built, but does not run without these packages, which were not "
+"installed: %s"
+msgstr ""
+"Está compilado, mas não roda sem estes pacotes, que não foram instalados: %s"
 
 #: src/local.c
 msgid ""
@@ -1863,12 +1884,15 @@ msgid "First free _place"
 msgstr "_Primeiro lugar livre"
 
 #: src/source.c
-msgid "Its source could not be downloaded. Check the network and try again."
-msgstr "O código-fonte não pôde ser baixado. Confira a rede e tente de novo."
-
-#: src/source.c
 msgid "This archive could not be opened."
 msgstr "Este pacote não pôde ser aberto."
+
+#: src/source.c
+msgid ""
+"It did not build: its code is too old for this system, or needs changes."
+msgstr ""
+"Não compilou: o código é antigo demais para este sistema, ou precisa de "
+"mudanças."
 
 #: src/source.c
 msgid "There is no program in it: it can be a library or a theme."
@@ -1880,11 +1904,36 @@ msgid "It was written for something that is no longer there: %s"
 msgstr "Ele foi escrito para algo que não existe mais: %s"
 
 #: src/source.c
+msgid "Its source could not be downloaded. Check the network and try again."
+msgstr "O código-fonte não pôde ser baixado. Confira a rede e tente de novo."
+
+#: src/source.c
 msgid ""
-"It did not build: its code is too old for this system, or needs changes."
+"What is at its address now is not the source that was tested. It was not "
+"used."
 msgstr ""
-"Não compilou: o código é antigo demais para este sistema, ou precisa de "
-"mudanças."
+"O que está no endereço dele agora não é o código-fonte que foi testado. Ele "
+"não foi usado."
+
+#: src/source.c
+msgid ""
+"The compiler or a library it needs could not be downloaded. Check the "
+"network, or update the system, and try again."
+msgstr ""
+"O compilador ou uma biblioteca de que ele precisa não pôde ser baixado. "
+"Confira a rede, ou atualize o sistema, e tente de novo."
+
+#: src/source.c
+msgid "It took more than 15 minutes to build, and was stopped."
+msgstr "A compilação passou de 15 minutos e foi interrompida."
+
+#: src/source.c
+msgid "The build stopped before its end."
+msgstr "A compilação parou antes do fim."
+
+#: src/source.c
+msgid "Another dockapp is being built. Wait for it to end."
+msgstr "Outro dockapp está sendo compilado. Espere ele terminar."
 
 #: src/window.c
 msgid "This computer has no battery."
@@ -2302,6 +2351,10 @@ msgstr "O que ele _disse"
 #, c-format
 msgid "It is built, and needs these packages to run: %s"
 msgstr "Está compilado, e precisa destes pacotes para rodar: %s"
+
+#: src/window.c
+msgid "Cancelling…"
+msgstr "Cancelando…"
 
 #: src/window.c
 msgid "Downloading and building it…"

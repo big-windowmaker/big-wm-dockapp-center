@@ -22,9 +22,9 @@ compila do código-fonte. O menu e o login não o leem: depois de instalado, o d
 
 ## Do código-fonte
 
-São 129. O `wmmon` com vários processadores e o `wmseti` ficaram de fora porque usam o nome de janela de outro da lista, e o
-`wmdaysago`, porque não desenha nada sem um arquivo escrito à mão. Cada um foi baixado do endereço do catálogo, compilado pelo próprio `dockapp-install` e visto no quadro da prévia e no
-Window Maker.
+São 131. Cada um foi baixado do endereço do catálogo, compilado pelo próprio `dockapp-install` e visto no quadro da prévia
+e no Window Maker. O `wmmon` com vários processadores e o `wmseti` ficaram de fora porque usam o nome de janela de outro da
+lista, e o `wmdaysago`, porque não desenha nada sem um arquivo escrito à mão.
 
 | Categoria | Programas |
 |---|---|
@@ -41,7 +41,8 @@ Window Maker.
   commit no endereço é que fixa o conteúdo.
 - `Needs` traz os pacotes para rodar, como `gtk2`; a Central os pede antes de baixar o código.
 - Um programa GTK 2 desenha o ícone numa janela filha de outra que o gerenciador nunca mostra, e o GTK 2.18 em diante não
-  desenha ali. `data/build/compiler/include/gdk/gdk.h` a torna independente; sem isso o ícone ficava vazio.
+  desenha ali. `data/build/compiler/include/gdk/gdk.h` a torna independente e repõe as dicas dela; sem isso o ícone ficava
+  vazio.
 - `wmwebcam` compila e abre, mas pede uma câmera: não foi visto com uma.
 
 ## Nomes e comandos

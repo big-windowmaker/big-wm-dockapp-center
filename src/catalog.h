@@ -19,7 +19,8 @@
  *   Essential          its package is part of the session: never uninstalled here
  *   Multiple           more than one can run
  *   OptionN, OptionNName, OptionNPattern
- *                      an argument the user fills in, and the whole pattern
+ *                      an argument the user fills in, and the whole pattern; it can
+ *                      stay empty when Command does without it
  *   ConfigFile, ConfigTemplate
  *                      a file in the home directory, and what it starts from; of a
  *                      source, that is below where it was built

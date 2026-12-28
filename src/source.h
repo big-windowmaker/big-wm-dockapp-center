@@ -12,6 +12,8 @@ gboolean source_is_archive(const char *path);
 char *source_directory(const char *id);
 /* The one of those directories that a program is in, or NULL. */
 char *source_directory_of(const char *program);
+/* What its tile looks like, as last seen: apart from what the build can write. */
+char *source_picture(const char *id);
 void source_remove(const char *id);
 
 typedef struct {
@@ -24,10 +26,11 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC(SourceBuild, source_build_free)
 
 /* Downloads if needed, builds in a sandbox and puts the result in
  * source_directory(id). addresses: a file, or where to download it from, in
- * order of preference; sha256 and subdirectory: of the archive, or NULL. */
+ * order of preference; sha256 and subdirectory: of the archive, or NULL. What
+ * the directory had stays there if this fails or is cancelled. */
 void source_build_async(const char *id, const char *const *addresses, const char *sha256, const char *subdirectory,
-			GAsyncReadyCallback callback, gpointer data);
+			GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
 SourceBuild *source_build_finish(GAsyncResult *result, GError **error);
 
-/* What the last build that failed wrote. */
+/* What the last build wrote. */
 char *source_log_path(void);

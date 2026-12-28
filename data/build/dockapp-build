@@ -34,7 +34,7 @@ if [ "${1:-}" != --inside ]; then
 	exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
 		"${system[@]}" --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
 		--symlink usr/bin /sbin --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /etc/alternatives /etc/alternatives \
-		--proc /proc --dev /dev --tmpfs /tmp --tmpfs /build --tmpfs /usr/local \
+		--proc /proc --dev /dev --size 268435456 --tmpfs /tmp --size 1073741824 --tmpfs /build --tmpfs /usr/local \
 		--ro-bind "$archive" /run/source --ro-bind "$here" /run/tools \
 		--bind "$dest" "$dest" --chdir /build \
 		--setenv PATH /run/tools/compiler:/usr/bin:/usr/bin/core_perl --setenv HOME /build --setenv LC_ALL C.UTF-8 \
@@ -44,6 +44,7 @@ fi
 name=$2 dest=$3 subdir=$4
 exec 3>&1 1>&2 </dev/null
 ulimit -c 0
+ulimit -f 262144
 export CC=cc CXX=c++ CFLAGS="-O2 -pipe" CXXFLAGS="-O2 -pipe"
 jobs=-j$(nproc)
 
@@ -97,13 +98,25 @@ grep -rlIZE '/usr/(local|X11R6)' . | xargs -0r sed -i -E "s#/usr/(local|X11R6)#$
 mkdir -p "$dest"/{bin,share/man/man1}
 touch /build/start
 sleep 0.01
+# Of each package that is not here, one tool.
+need() {
+	local missing='' tool
+	for tool; do
+		command -v "${tool#*:}" >/dev/null || { printf 'needs\t%s\n' "${tool%%:*}" >&3; missing=1; }
+	done
+	[ -z "$missing" ] || exit 5
+}
+[ -z "$(find . -name '*.y' -print -quit)" ] || need bison:bison
+[ -z "$(find . -name '*.l' -print -quit)" ] || need flex:flex
 variables=(CC=cc CXX=c++ "PREFIX=$dest" "prefix=$dest" "BINDIR=$dest/bin" "bindir=$dest/bin" "MANDIR=$dest/share/man"
 	"mandir=$dest/share/man" "DATADIR=$dest/share" "datadir=$dest/share")
 built=1
 if [ -f meson.build ]; then
+	need meson:meson
 	meson setup --prefix="$dest" --libdir=lib --buildtype=release _build && meson compile -C _build &&
 		{ meson install -C _build; built=0; }
 elif [ -f CMakeLists.txt ]; then
+	need cmake:cmake
 	cmake -B _build -DCMAKE_INSTALL_PREFIX="$dest" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 &&
 		cmake --build _build "$jobs" && { cmake --install _build; built=0; }
 else
@@ -113,12 +126,13 @@ else
 		fixed=(ACLOCAL=: AUTOCONF=: AUTOMAKE=: AUTOHEADER=: MAKEINFO=:)
 		chmod +x configure
 	elif [ -f autogen.sh ] || [ -f bootstrap ] || [ -f configure.ac ] || [ -f configure.in ]; then
+		need autoconf:autoreconf automake:automake libtool:libtoolize gettext:autopoint
 		mkdir -p m4
 		touch -a NEWS README AUTHORS ChangeLog
 		grep -qs AM_PATH_GTK_2_0 configure.ac configure.in && ! pkg-config --exists gtk+-2.0 && echo gtk+-2.0 >>/build/missing
 		NOCONFIGURE=1 autoreconf -fi || { [ -f autogen.sh ] && NOCONFIGURE=1 bash autogen.sh; }
 	elif [ -f Imakefile ] && ! has '[Mm]akefile'; then
-		command -v xmkmf >/dev/null || { printf 'needs\timake\n' >&3; exit 5; }
+		need imake:xmkmf
 		xmkmf -a
 	fi
 	[ ! -f configure ] || ./configure --prefix="$dest" --mandir="$dest/share/man" --sysconfdir="$dest/etc" ||

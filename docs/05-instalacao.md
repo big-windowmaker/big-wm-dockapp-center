@@ -23,7 +23,7 @@ Central explica e não abre o instalador: `wmclock`, `wmcpuload`, `wmmemload` e 
 
 ## Do código-fonte
 
-O mesmo caminho serve ao botão Instalar dos 129 do catálogo e a um arquivo baixado pelo usuário
+O mesmo caminho serve ao botão Instalar dos 131 do catálogo e a um arquivo baixado pelo usuário
 (`data/build/dockapp-install` e `dockapp-build`):
 
 1. O arquivo é baixado e conferido pelo SHA-256 do catálogo, quando há um.
@@ -33,6 +33,9 @@ O mesmo caminho serve ao botão Instalar dos 129 do catálogo e a um arquivo bai
 4. O resultado vai para `~/.local/share/big-wm/dockapps/ID`: o programa, os arquivos dele e o LEIA-ME.
 5. "Desinstalar" apaga essa pasta. As preferências do programa ficam.
 
+A versão anterior só sai quando a nova está pronta: uma compilação que falha, é cancelada ou é cortada por falta de energia
+devolve o que havia (`tests/test-install.sh`). A compilação para depois de 15 minutos, e o botão Cancelar a encerra antes.
+
 Programas de 1999 a 2010 esperam um compilador da época. `data/build/compiler` repõe o que eles contam encontrar: protótipos
 implícitos, `gtk-config`, `linux/videodev.h` sobre a `libv4l`. O código em si não é alterado.
 
@@ -40,7 +43,8 @@ implícitos, `gtk-config`, `linux/videodev.h` sobre a `libv4l`. O código em si 
 do usuário; a Central avisa isso antes de instalar. Se a compilação falha, o botão "O que ele disse" abre o registro
 (`~/.cache/big-wm-dockapp-build.log`).
 
-Um endereço `big-wm-dockapp:ID` abre a Central com o dockapp escolhido. Ele nunca instala nem executa nada sozinho.
+Um endereço `big-wm-dockapp:ID` abre a Central com o dockapp escolhido. Ele nunca instala nem executa nada sozinho, e não
+muda nada enquanto uma pergunta da Central espera resposta.
 
 ## Verificado
 
@@ -58,6 +62,6 @@ Um endereço `big-wm-dockapp:ID` abre a Central com o dockapp escolhido. Ele nun
 | Dockapp próprio com espaços e acentos no caminho | passou |
 | Arquivo movido depois do cadastro | passou: a ficha avisa |
 | Pacote local importado | passou |
-| Os 129 do código-fonte: baixar, conferir, compilar e desenhar, um a um | passou |
+| Os 131 do código-fonte: baixar, conferir, compilar e desenhar, um a um | passou |
 | `wmdl-1.4.1.tar.gz` e `wmwebcam-0.3.5.tar.gz` do dockapps.net, como arquivo local | passou; `wmwebcam` sem câmera para mostrar |
 | Código-fonte até o Dock e de volta: instalar, testar, adicionar, adicionar outro, remover os dois, adicionar de novo | passou no X11 e no wlmaker |
