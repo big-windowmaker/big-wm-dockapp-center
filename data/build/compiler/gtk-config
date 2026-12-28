@@ -1,0 +1,26 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# gtk-config, glib-config and the like, from before pkg-config: GTK 2 still
+# builds most programs written for GTK 1.2.
+case ${0##*/} in
+glib-config) module=glib-2.0 ;;
+gdk-pixbuf-config) module="gdk-pixbuf-2.0 gdk-pixbuf-xlib-2.0" ;;
+imlib2-config) module=imlib2 ;;
+*) module=gtk+-2.0 ;;
+esac
+# shellcheck disable=SC2086 # lists of words
+if ! pkg-config --exists $module; then
+	printf '%s\n' $module >>/build/missing
+	exit 1
+fi
+options=
+for word; do
+	case $word in
+	--cflags | --libs) options="$options $word" ;;
+	--version) exec pkg-config --modversion "${module%% *}" ;;
+	--prefix) echo /usr && exit ;;
+	gthread) module="$module gthread-2.0" ;;
+	esac
+done
+# shellcheck disable=SC2086 # lists of words
+exec pkg-config $options $module

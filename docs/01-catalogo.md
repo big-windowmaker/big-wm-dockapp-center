@@ -5,7 +5,10 @@ Fonte única: `catalog/dockapps.desktop.in`. A compilação junta as traduções
 Central, pelo menu e pelo login. Os campos estão descritos em `src/catalog.h`. As mudanças do
 usuário ficam em `~/.config/big-wm/dockapps.ini` e nunca no arquivo do pacote.
 
-## Totais
+Ao lado dele fica `sources.ini` (`catalog/sources.desktop.in`), com os dockapps que nenhum pacote traz e que a Central
+compila do código-fonte. O menu e o login não o leem: depois de instalado, o dockapp passa a existir no arquivo do usuário.
+
+## Totais dos pacotes
 
 | | |
 |---|---|
@@ -16,6 +19,31 @@ usuário ficam em `~/.config/big-wm/dockapps.ini` e nunca no arquivo do pacote.
 | Variantes no wlmaker pelo XWayland | 41 |
 | Variantes nativas do wlmaker | 10 |
 | Teste ao vivo, demonstração, só imagem | 26, 27, 3 |
+
+## Do código-fonte
+
+São 134. Cada um foi baixado do endereço do catálogo, compilado pelo próprio `dockapp-install` e visto no quadro da prévia
+e no Window Maker. O `wmmon` com vários processadores e o `wmseti` ficaram de fora porque usam o nome de janela de outro da
+lista, e o `wmdaysago`, porque não desenha nada sem um arquivo escrito à mão.
+
+| Categoria | Programas |
+|---|---|
+| 🕒 Relógios e calendário | `asbeats`, `astime`, `hvclock`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmstopwatch`, `wmtimer` |
+| 🖥️ Sistema | `allin1`, `asmem`, `asmon`, `bubblefishymon`, `cputnik`, `wmacpi`, `wmapcups`, `wmAppKill`, `wmarchup`, `wmbatteries`, `wmbluecpu`, `wmbubble`, `wmc2d`, `wmcms`, `wmcoremap`, `wmcpu`, `wmcpumon`, `wmdiskmon`, `wmdl`, `wmfan`, `wmfire`, `wmforkplop`, `wmfu`, `wmgpumon`, `wmHBattery`, `wmlaptop`, `wmlenovo`, `wmload`, `wmmemfree`, `wmmemmon`, `wmpixeltemp`, `wmpower`, `wmscript`, `wmsm`, `wmSMPmon`, `wmsysmon`, `wmtemp`, `wmupmon`, `wmvolt` |
+| 🌐 Rede e energia | `btdockapp`, `wmbiff`, `wmbluetooth`, `wmdonkeymon`, `wmDownload`, `wmdropbox`, `wmget`, `wmHGmail`, `wmifs`, `wminet`, `wmjmail`, `wmnd`, `wmnetload`, `wmping`, `wmpop3`, `wmpop3lb`, `wmppp`, `wmqstat`, `wmvpn`, `wmwave`, `wmXName` |
+| 🔊 Som e música | `AlsaMixer.app`, `Mixer.app`, `PulseMixer.app`, `wmcdplay`, `wmmp3`, `wmpmixer`, `wmpwvol`, `wmtube` |
+| 🌤️ Clima e céu | `dwgo`, `Temperature.app`, `wmfrog`, `wmJupiter`, `wmSolar`, `wmSpaceWeather`, `wmufo`, `wmweather+` |
+| 🧰 Ferramentas | `docker`, `fookb`, `paginator`, `peksystray`, `wmalauncher`, `wmbright`, `wmbrightness`, `wmcp`, `wmdia`, `wmempty`, `wmfelica`, `wmkeys`, `wmpasman`, `wmpinboard`, `wmressel`, `wmstickynotes`, `wmsystray`, `wmtext`, `wmwebcam`, `wmxres`, `XScreenSaver.App` |
+| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmhikikomori`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
+
+- `Source` traz o arquivo original ou um espelho (Gentoo, FreeBSD, Debian); do GitHub, sempre um commit fixo.
+- `Sha256` acompanha todo arquivo que não é do GitHub. O GitHub gera o arquivo na hora e não garante os mesmos bytes; o
+  commit no endereço é que fixa o conteúdo.
+- `Needs` traz os pacotes para rodar, como `gtk2`; a Central os pede antes de baixar o código.
+- Um programa GTK 2 desenha o ícone numa janela filha de outra que o gerenciador nunca mostra, e o GTK 2.18 em diante não
+  desenha ali. `data/build/compiler/include/gdk/gdk.h` a torna independente e repõe as dicas dela; sem isso o ícone ficava
+  vazio.
+- `wmwebcam` compila e abre, mas pede uma câmera: não foi visto com uma.
 
 ## Nomes e comandos
 
@@ -49,7 +77,7 @@ Central.
 | `wmMatrix` | a chuva de letras verdes | aparece no wlmaker; não chama o xscreensaver |
 | `wmtictactoe` | jogo da velha | espera sem gastar CPU; empate não lê memória errada |
 
-**Ficaram de fora:**
+**Ficaram de fora dos pacotes.** Boa parte se instala do código-fonte, na lista acima; aqui está por que não viraram pacote:
 
 | Motivo | Programas |
 |---|---|

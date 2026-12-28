@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- Mais 134 dockapps na galeria, instalados do código-fonte: a Central baixa,
+  confere e compila isolado da rede e dos seus arquivos, só para o seu usuário.
+- "Adicionar dockapp local…" aceita o código-fonte baixado da internet
+  (`.tar.gz`, `.tar.bz2`, `.tar.xz`, `.zip`), não só o programa pronto.
+- "Adicionar outro" põe mais uma cópia no Dock ou no Clip, nas duas sessões.
+- Quando a sessão ainda usa o gerenciador de janelas de antes da atualização, o
+  aviso diz para sair e entrar de novo.
+- Endereços `big-wm-dockapp:ID` abrem a Central no dockapp, para a página
+  https://big-windowmaker.github.io/dockapps/.
+- A prévia centraliza o ícone nativo de qualquer tamanho.
+
 ## 0.1.0
 
 - Primeira versão: galeria e busca dos dockapps, teste ao vivo dentro da

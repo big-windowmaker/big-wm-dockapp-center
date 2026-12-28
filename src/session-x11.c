@@ -269,6 +269,7 @@ gboolean session_x11_attach(Session *session, GdkDisplay *display)
 	}
 	session->state = x11;
 	session->backend = &backend;
+	session->copies = TRUE;
 	gdk_window_set_events(x11->root_window, gdk_window_get_events(x11->root_window) | GDK_PROPERTY_CHANGE_MASK);
 	gdk_window_add_filter(x11->root_window, on_root_event, session);
 	read_state(session);

@@ -35,6 +35,11 @@ Um dockapp que não está instalado também pode ser testado: a Central mostra o
 e o tamanho e pede confirmação, baixa também as dependências que faltam, com a assinatura conferida,
 para uma pasta temporária, e o roda de lá. Nada é instalado.
 
+Os dockapps do código-fonte precisam ser instalados antes do teste: compilar de novo a cada vez não faria sentido.
+
+O ladrilho nativo do wlmaker é centralizado pelo tamanho que desenha. Um dockapp X11 com transparência aparece sem fundo preto
+porque a prévia não tem compositor: o `big-wm-clock-calendar` recorta a própria janela nesse caso (0.3.1).
+
 ## Limpeza
 
 Parar, trocar de item, adicionar ou fechar a janela encerra o grupo inteiro (`--die-with-parent`)

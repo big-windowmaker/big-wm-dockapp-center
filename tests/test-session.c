@@ -103,10 +103,34 @@ static void test_own_copies(void)
 	g_assert_null(picker_find_dockapp(catalog, &icon));
 }
 
+/* wlmaker names each copy; Window Maker tells them apart by their place. */
+static void test_copy_names(void)
+{
+	g_assert_true(session_is_copy("wmclock", "wmclock"));
+	g_assert_true(session_is_copy("wmclock:2", "wmclock"));
+	g_assert_false(session_is_copy("wmclockmon", "wmclock"));
+	g_assert_false(session_is_copy("wmclock:", "wmclock"));
+	g_assert_false(session_is_copy("wmclock:2b", "wmclock"));
+
+	Session *session = session_new(NULL, on_changed, NULL);
+	session->wayland = session->copies = TRUE;
+	show_tile(session, "wmclock");
+	show_tile(session, "wmclock:3");
+	g_autofree char *second = session_free_name(session, "wmclock");
+	g_assert_cmpstr(second, ==, "wmclock:2");
+	g_autofree char *other = session_free_name(session, "wmcube");
+	g_assert_cmpstr(other, ==, "wmcube");
+	session->wayland = FALSE;
+	g_autofree char *same = session_free_name(session, "wmclock");
+	g_assert_cmpstr(same, ==, "wmclock");
+	session_free(session);
+}
+
 int main(int argc, char **argv)
 {
 	g_test_init(&argc, &argv, G_TEST_OPTION_ISOLATE_DIRS, NULL);
 	g_test_add_func("/session/late-answer", test_late_answer);
 	g_test_add_func("/session/own-copies", test_own_copies);
+	g_test_add_func("/session/copy-names", test_copy_names);
 	return g_test_run();
 }

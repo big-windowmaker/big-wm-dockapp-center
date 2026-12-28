@@ -103,12 +103,13 @@ static void on_changed(gpointer data)
 int main(int argc, char **argv)
 {
 	gboolean x11 = FALSE;
-	char *demo = NULL, *home = NULL, *extra_root = NULL;
+	char *demo = NULL, *home = NULL, *extra_root = NULL, *program = NULL;
 	GOptionEntry entries[] = {
 		{"x11", 0, 0, G_OPTION_ARG_NONE, &x11, "An X11 dockapp", NULL},
 		{"demo", 0, 0, G_OPTION_ARG_STRING, &demo, "Pretend services (preview-init)", "NAME"},
 		{"home", 0, 0, G_OPTION_ARG_FILENAME, &home, "Files of the pretend home", "DIR"},
 		{"extra-root", 0, 0, G_OPTION_ARG_FILENAME, &extra_root, "Unpacked package to add", "DIR"},
+		{"show", 0, 0, G_OPTION_ARG_FILENAME, &program, "Where a program outside /usr is", "PATH"},
 		{"step", 's', 0, G_OPTION_ARG_STRING_ARRAY, &steps, "What to do, in order", "STEP"},
 		{"stage", 0, 0, G_OPTION_ARG_NONE, &whole_stage, "Save the whole stage, not the tile", NULL},
 		{"output", 'o', 0, G_OPTION_ARG_FILENAME, &output, "Save the last picture", "FILE"},
@@ -130,7 +131,7 @@ int main(int argc, char **argv)
 	loop = g_main_loop_new(NULL, FALSE);
 	preview = preview_new(on_changed, NULL);
 	PreviewSpec spec = {.argv = (const char *const *)argv + 1, .x11 = x11, .demo = demo, .home = home,
-			    .extra_root = extra_root};
+			    .program = program, .extra_root = extra_root};
 	if (!preview_start(preview, &spec, &error)) {
 		g_printerr("%s\n", error->message);
 		return 1;

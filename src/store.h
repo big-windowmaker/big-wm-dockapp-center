@@ -28,6 +28,10 @@ typedef struct {
 	gboolean wayland;
 } LocalDockapp;
 
-/* The new entry's id. The program stays where it is. */
-char *store_add_local(const Catalog *catalog, const LocalDockapp *local, GError **error);
+/* The id an entry of that program would have. */
+char *store_new_id(const Catalog *catalog, const char *program, GError **error);
+/* The new entry's id: id, or NULL for the program's own. */
+char *store_add_local(const Catalog *catalog, const char *id, const LocalDockapp *local, GError **error);
+/* One of sources.ini, built: all that the session's scripts need to start it. */
+gboolean store_install_source(const Dockapp *dockapp, const char *program, GError **error);
 gboolean store_forget_local(const char *id, GError **error);

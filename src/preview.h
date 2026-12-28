@@ -22,7 +22,7 @@ typedef struct {
 	gboolean x11;
 	const char *demo;       /* preview-init's DEMO, or NULL */
 	const char *home;       /* directory whose files the pretend home starts with, or NULL */
-	const char *program;    /* executable outside /usr to show it, or NULL */
+	const char *program;    /* what to show it from outside /usr: the executable or its directory; or NULL */
 	const char *extra_root; /* unpacked packages laid over /usr, or NULL */
 } PreviewSpec;
 

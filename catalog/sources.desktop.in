@@ -1,0 +1,1495 @@
+# Dockapps that no package has: the Center downloads their source and builds it in
+# the home of the user (data/build). Each one was built that way and drew its tile
+# in the preview, wmwebcam aside, which wants a camera. An archive of a Git commit has no Sha256: its address names it.
+
+[allin1]
+Comment=Processor, memory, swap and battery in one tile.
+Group=system
+Source=https://distfiles.gentoo.org/distfiles/10/allin1-0.5.0.tar.gz;
+Sha256=7710bdb5ade3131f6ca38391c0ee03af8d148e776618708fad5f732814df2a6f
+Version=0.5.0
+Command=allin1;
+Sessions=x11;xwayland;
+Class=allin1.allin1
+Homepage=https://sourceforge.net/projects/allinone/
+
+[AlsaMixer-app]
+Comment=Three volume sliders of the ALSA mixer.
+Group=sound
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=AlsaMixer.app
+Version=251e851a
+Command=AlsaMixer.app;
+Sessions=x11;xwayland;
+Class=alsamixer_app.AlsaMixer_app
+Homepage=https://github.com/window-maker/dockapps/tree/master/AlsaMixer.app
+Preview=demo
+PreviewDemo=audio
+PreviewNote=Moves a pretend volume; your sound does not change.
+
+[asbeats]
+Comment=The time in Swatch beats, a thousand to the day.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=asbeats
+Version=251e851a
+Command=asbeats;
+Sessions=x11;xwayland;
+Class=asbeats.ASBeats
+Homepage=https://github.com/window-maker/dockapps/tree/master/asbeats
+
+[asmem]
+Comment=Memory, cache and swap in use.
+Group=system
+Source=https://distfiles.gentoo.org/distfiles/a7/asmem-1.12.tar.gz;
+Sha256=202ab8c54e602f58d9f02d1029a84be04ffa7698d9e73fcd7aa739ddb079e327
+Version=1.12
+Command=asmem;-withdrawn;
+Sessions=x11;xwayland;
+Class=asmem.ASMEM
+Homepage=https://packages.gentoo.org/packages/x11-plugins/asmem
+
+[asmon]
+Comment=Load, memory and swap as bars.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=asmon
+Version=251e851a
+Command=asmon;
+Sessions=x11;xwayland;
+Class=asmon.asmon
+Homepage=https://github.com/window-maker/dockapps/tree/master/asmon
+
+[astime]
+Comment=Analog clock with the date.
+Group=clock
+Source=https://distfiles.gentoo.org/distfiles/7d/astime-2.8.tar.gz;
+Sha256=e3c4328368ea95b85d67b05cd87355ccbc5066fae1ac07f683690cd7b91c9167
+Version=2.8
+Command=astime;-withdrawn;
+Sessions=x11;xwayland;
+Class=astime.ASTIME
+Homepage=https://packages.gentoo.org/packages/x11-plugins/astime
+
+[bfm]
+Comment=Bubbles, a duck and fish that follow the load and the memory.
+Group=system
+Source=https://github.com/JNRowe/bfm/archive/8ebde9b80599a6fb9236bbbf91c82f625e9fdf6b.tar.gz;
+Version=8ebde9b8
+Needs=gtk2;
+Command=bubblefishymon;
+Sessions=x11;xwayland;
+Class=bubblefishymon.bubblefishymon
+Homepage=https://github.com/JNRowe/bfm
+
+[btdockapp]
+Comment=Connects and disconnects a Bluetooth device with a click.
+Group=net
+Source=https://github.com/uintptr/btdockapp/archive/ace164a676a3bb25fa0a3cf9cdf34a6f13cd5b60.tar.gz;
+Version=ace164a6
+Command=btdockapp;
+Sessions=x11;xwayland;
+Class=btdockapp.DockApp
+ConfigFile=.config/btdockapp/config
+ConfigTemplate=share/doc/config.example
+Homepage=https://github.com/uintptr/btdockapp
+
+[bubblemon-dockapp]
+Comment=Bubbles and a duck that follow the load.
+Group=system
+Source=https://github.com/abelardojarab/bubblemon-dockapp/archive/680952fcbb8ab9620cecdc2ac65490d4ae6af1b1.tar.gz;
+Version=680952fc
+Needs=gtk2;
+Command=bubblemon;
+Sessions=x11;xwayland;
+Class=bubblemon.bubblemon
+Homepage=https://github.com/abelardojarab/bubblemon-dockapp
+
+[cputnik]
+Comment=Graph of the processor and of the memory.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=cputnik
+Version=251e851a
+Command=cputnik;
+Sessions=x11;xwayland;
+Class=cputnik.cputnik
+Homepage=https://github.com/window-maker/dockapps/tree/master/cputnik
+
+[docker]
+Comment=Tray for the icons of other programs.
+Group=tools
+Source=https://distfiles.gentoo.org/distfiles/b5/docker-1.5.tar.gz;
+Sha256=47629578e89d96d1541c91d040aec4316f03ad6d01dc3eecb8f82a33445c1e4e
+Version=1.5
+Command=docker;
+Sessions=x11;xwayland;
+Class=docker.Docker
+Homepage=https://packages.gentoo.org/packages/x11-plugins/docker
+
+[dwgo]
+Comment=Temperature of several weather stations.
+Group=sky
+Source=https://github.com/gasparfm/dwgo/archive/48f7b7c060f5a867fc8bac5a29202ffc6de9d4c4.tar.gz;
+Version=48f7b7c0
+Command=dwgo;
+Sessions=x11;xwayland;
+Class=DWGO.DWGO
+ConfigFile=.dwgo.conf
+ConfigTemplate=share/doc/dwgo.conf
+Homepage=https://github.com/gasparfm/dwgo
+
+[fookb]
+Comment=Shows and switches the keyboard layout.
+Group=tools
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=fookb
+Version=251e851a
+Command=fookb;
+Sessions=x11;xwayland;
+Class=fookb.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/fookb
+
+[hvclock]
+Comment=Clock with hands, with the calendar on a click.
+Group=clock
+Source=http://www.hugovil.com/repository/hvclock/hvclock-1.1.2.tar.gz;
+Sha256=3086660c57bc371331a20401c36c60bcd0797d05913814880a864ea43fbd3f0f
+Version=1.1.2
+Command=hvclock;
+Sessions=x11;xwayland;
+Class=hvclock.Hvclock
+Homepage=http://www.hugovil.com/en/hvclock/
+
+[lalcal]
+Comment=Clock that opens a calendar.
+Group=clock
+Source=https://github.com/Unknow0/lalcal/archive/43780e6595051b739d6e608c0bc505ff014e22a4.tar.gz;
+Version=43780e65
+Command=lalcal;
+Sessions=x11;xwayland;
+Class=.
+Homepage=https://github.com/Unknow0/lalcal
+
+[minichess]
+Comment=Chess in 64 pixels.
+Group=fun
+Source=https://github.com/insanum/minichess/archive/5d8a81a4441b76e756fe9269c5014d6cd9f9cba7.tar.gz;
+Version=5d8a81a4
+Command=minichess;
+Sessions=x11;xwayland;
+Class=minichess.minichess
+Homepage=https://github.com/insanum/minichess
+
+[mixer-app]
+Comment=Three volume sliders.
+Group=sound
+Source=http://distcache.freebsd.org/ports-distfiles/mixer.app_1.8.0.orig.tar.gz;
+Sha256=223c08d91fd7930d6a97cea376b99fb0118cdea12406c7d62d17d38276b4dd15
+Version=1.8.0
+Command=Mixer.app;
+Sessions=x11;xwayland;
+Class=mixer_app.Mixer_app
+Homepage=https://www.dockapps.net/mixerapp
+
+[paginator]
+Comment=Workspaces and their windows in miniature.
+Group=tools
+Source=https://github.com/phillbush/paginator/archive/060234f3981276e99a22e0281c83a4fced8fec01.tar.gz;
+Version=060234f3
+Command=paginator;2;2;
+Sessions=x11;xwayland;
+Class=paginator.Paginator
+Homepage=https://github.com/phillbush/paginator
+
+[peksystray]
+Comment=Tray for the icons of other programs.
+Group=tools
+Source=https://downloads.sourceforge.net/project/peksystray/peksystray/0.3.0/peksystray-0.3.0.tar.gz;
+Sha256=89a1fdabee7ae9fdc079b0aee79ecade2d41438d2f41a321f1df5492d6e22ee5
+Version=0.3.0
+Command=peksystray;
+Sessions=x11;xwayland;
+Class=peksystray.peksystray
+Homepage=http://peksystray.sourceforge.net/
+
+[PulseMixer-app]
+Comment=Volume sliders for PulseAudio and PipeWire.
+Group=sound
+Source=https://github.com/thinksilicon/PulseMixer.app/archive/48893a27ce13617b690f4a254a6a5886b4e8e927.tar.gz;
+Version=48893a27
+Command=PulseMixer.app;
+Sessions=x11;xwayland;
+Class=pulsemixer_app.PulseMixer_app
+Homepage=https://github.com/thinksilicon/PulseMixer.app
+Preview=demo
+PreviewDemo=audio
+PreviewNote=Moves a pretend volume; your sound does not change.
+
+[Temperature-app]
+Comment=Temperature of a weather station.
+Group=sky
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=Temperature.app
+Version=251e851a
+Command=Temperature.app;-s;SBGR;
+Sessions=x11;xwayland;
+Class=temperature_app.Temperature_app
+Option1=-s
+Option1Name=Weather station (4 letters, as SBGR)
+Option1Pattern=[A-Za-z0-9]{4}
+Homepage=https://github.com/window-maker/dockapps/tree/master/Temperature.app
+
+[washerdryer]
+Comment=Timers for the washing machine and the dryer.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=washerdryer
+Version=251e851a
+Needs=gtk2;
+Command=washerDryer;
+Sessions=x11;xwayland;
+Class=washerDryer.washerDryer
+Homepage=https://github.com/window-maker/dockapps/tree/master/washerdryer
+
+[wmacpi]
+Comment=Battery charge and time left.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmacpi
+Version=251e851a
+Command=wmacpi;
+Sessions=x11;xwayland;
+Class=wmacpi.DockApp
+Requires=battery;
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmacpi
+
+[wmalauncher]
+Comment=Button that starts a program, with your picture.
+Group=tools
+Source=https://downloads.sourceforge.net/project/wmalauncher/wmalauncher-2021.1227.tar.gz;
+Sha256=54623099f75fa0a9204788c006d30ac077c93489e892d86e254eb50f1aebb884
+Version=2021.1227
+Command=wmalauncher;--command;big-wm-dockapp-center;--icon;/usr/share/icons/hicolor/scalable/apps/big-wm-dockapp-center.svg;
+Option1=--command
+Option1Name=Program that it opens
+Option1Pattern=.+
+Option2=--icon
+Option2Name=Its picture (.png or .svg)
+Option2Pattern=/.+
+Sessions=x11;xwayland;
+Class=wmalauncher.wmalauncher
+Homepage=https://sourceforge.net/projects/wmalauncher/
+
+[wmapcups]
+Comment=State of an APC UPS, through apcupsd.
+Group=system
+Source=https://github.com/aniline/wmapcups/archive/d634338e075339942d7460df5ac4c8ea053a8f91.tar.gz;
+Version=d634338e
+Command=wmapcups;
+Sessions=x11;xwayland;
+Class=wmapcups.DockApp
+Homepage=https://github.com/aniline/wmapcups
+
+[wmappkill]
+Comment=Lists your programs and ends one with a double click.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmappkill
+Version=251e851a
+Command=wmAppKill;
+Sessions=x11;xwayland;
+Class=wmAppKill.wmAppKill
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmappkill
+
+[wmArchUp]
+Comment=Tells when the system has updates.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmArchUp
+Version=251e851a
+Command=wmarchup;
+Sessions=x11;xwayland;
+Class=WMArchUp.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmArchUp
+
+[wmbatteries]
+Comment=Up to two batteries, power use and temperature.
+Group=system
+Source=https://github.com/tarjanm-movidius/wmbatteries/archive/848070817b596430d8722f4c8abda6fab7eef173.tar.gz;
+Version=84807081
+Command=wmbatteries;
+Sessions=x11;xwayland;
+Class=wmbatteries.DockApp
+Requires=battery;
+Homepage=https://github.com/tarjanm-movidius/wmbatteries
+
+[wmbiff]
+Comment=New messages in up to five mailboxes.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmbiff
+Version=251e851a
+Command=wmbiff;
+Sessions=x11;xwayland;
+Class=wmbiff.wmbiff
+ConfigFile=.wmbiffrc
+ConfigTemplate=share/doc/sample.wmbiffrc
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmbiff
+
+[wmbinclock]
+Comment=Binary clock.
+Group=clock
+Source=https://github.com/engerim42/wmbinclock/archive/8391e6a2ebe7777e67cd10f7813a100a0937ee15.tar.gz;
+Version=8391e6a2
+Command=wmBinClock;
+Sessions=x11;xwayland;
+Class=wmBinClock.wmBinClock
+Homepage=https://github.com/engerim42/wmbinclock
+
+[wmbio]
+Comment=Your biorhythm, from your date of birth.
+Group=fun
+Source=https://distfiles.gentoo.org/distfiles/ab/wmbio-1.02.tar.gz;
+Sha256=165483b121f2af7ce2f09a62f0f9fbe02118960c281fe5f4eacad62de39a0dbf
+Version=1.02
+Command=wmbio;
+Sessions=x11;xwayland;
+Class=wmbio.wmbio
+Homepage=http://wmbio.sourceforge.net/
+
+[wmblueclock]
+Comment=Blue digital clock.
+Group=clock
+Source=http://distcache.freebsd.org/ports-distfiles/wmblueclock-0.0.tar.bz2;
+Sha256=fc4b23f458a91981f8bfc9498ac03a3394a59ee91a3af1589f0de2be641cffb1
+Version=0.0
+Command=wmblueclock;
+Sessions=x11;xwayland;
+Class=wmblueclock.WMBlueClock
+Homepage=https://github.com/vampirefrog/wmblueclock
+
+[wmbluecpu]
+Comment=Blue graph of the processor.
+Group=system
+Source=http://distcache.freebsd.org/ports-distfiles/wmbluecpu-0.4.tar.bz2;
+Sha256=c90b382bb1bb11de994ae397572a062c7f80620f7cfca887f6c1f71241945a46
+Version=0.4
+Command=wmbluecpu;
+Sessions=x11;xwayland;
+Class=wmbluecpu.WMBlueCPU
+Homepage=https://github.com/vampirefrog/wmbluecpu
+
+[wmbluetooth]
+Comment=Connected Bluetooth devices and their batteries.
+Group=net
+Source=https://github.com/jaderfeijo/wmbluetooth/archive/1190b40eead72d200447bf5ad3169c2745faea03.tar.gz;
+Version=1190b40e
+Command=wmbluetooth;
+Sessions=x11;xwayland;
+Class=wmbluetooth.DockApp
+Homepage=https://github.com/jaderfeijo/wmbluetooth
+
+[wmbright]
+Comment=Brightness and gamma of the screen.
+Group=tools
+Source=https://github.com/Jolmberg/wmbright/archive/c82c51223070a3f331dd3701042fe3d7fae7e363.tar.gz;
+Version=c82c5122
+Command=wmbright;
+Sessions=x11;xwayland;
+Class=wmbright.wmbright
+Homepage=https://github.com/Jolmberg/wmbright
+
+[wmbrightness]
+Comment=Brightness of the screen.
+Group=tools
+Source=https://github.com/WJGardnerJr/wmbrightness/archive/075cc73c02557e4ee444e07a745c197de59c0436.tar.gz;
+Version=075cc73c
+Command=wmbrightness;
+Sessions=x11;xwayland;
+Class=wmbrightness.WmBrightness
+Homepage=https://github.com/WJGardnerJr/wmbrightness
+
+[wmbubble]
+Comment=Jar of water where bubbles show the load, with a duck.
+Group=system
+Source=https://github.com/rnjacobs/wmbubble/archive/f43a37e76eed1b0017ebbe19db0050ba8750a268.tar.gz;
+Version=f43a37e7
+Command=wmbubble;
+Sessions=x11;xwayland;
+Class=wmbubble.wmbubble
+Homepage=https://github.com/rnjacobs/wmbubble
+
+[wmc2d]
+Comment=Frequency, use and temperature of the cores.
+Group=system
+Source=https://github.com/Johns-Q/wmc2d/archive/e5b08f9c270d8746d6c0b7ad42c3ac142d975180.tar.gz;
+Version=e5b08f9c
+Command=wmc2d;
+Sessions=x11;xwayland;
+Class=wmc2d.wmc2d
+Homepage=https://github.com/Johns-Q/wmc2d
+
+[wmcalclockkbd]
+Comment=Clock with the date and the keyboard layout.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmcalclockkbd
+Version=251e851a
+Command=wmCalClockKbd;
+Sessions=x11;xwayland;
+Class=wmCalClockKbd.wmCalClockKbd
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmcalclockkbd
+
+[wmcalendar]
+Comment=Month calendar with the events of an iCalendar file.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmcalendar
+Version=251e851a
+Needs=gtk2;
+Command=wmCalendar;
+Sessions=x11;xwayland;
+Class=wmCalendar.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmcalendar
+
+[wmcdplay]
+Comment=CD player.
+Group=sound
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmcdplay
+Version=251e851a
+Command=wmcdplay;-w;
+Sessions=x11;xwayland;
+Class=wmcdplay.WMCDPlay
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmcdplay
+
+[wmcellauto]
+Comment=Cellular automata.
+Group=fun
+Source=https://github.com/d-torrance/wmcellauto/archive/6fc6b7d7ee007e2ac937f61c1e0242875c926f80.tar.gz;
+Version=6fc6b7d7
+Command=wmcellauto;
+Sessions=x11;xwayland;
+Class=wmcellauto.DockApp
+Homepage=https://github.com/d-torrance/wmcellauto
+
+[wmchaosgame]
+Comment=Fractals drawn point by point, by chance.
+Group=fun
+Source=https://github.com/d-torrance/wmchaosgame/archive/92a8593beee43cc87e0f08293994459c472e3621.tar.gz;
+Version=92a8593b
+Command=wmchaosgame;
+Sessions=x11;xwayland;
+Class=wmchaosgame.DockApp
+Homepage=https://github.com/d-torrance/wmchaosgame
+
+[wmcirno]
+Comment=Animated picture.
+Group=fun
+Source=https://github.com/slimulv1/wmcirno/archive/d5a9967bf36cca0f5e0f1bba71e176f35b8ee27d.tar.gz;
+Version=d5a9967b
+Command=wmcirno;
+Sessions=x11;xwayland;
+Class=wmcirno.wmcirno
+Homepage=https://github.com/slimulv1/wmcirno
+
+[wmcms]
+Comment=Processor, memory and swap in use.
+Group=system
+Source=https://distfiles.gentoo.org/distfiles/97/wmcms-0.3.5.tar.gz;
+Sha256=43b77173bab1b5f809bcfcbc52412c283f72cc305d5f9e94228282b0c662453d
+Version=0.3.5
+Command=wmcms;
+Sessions=x11;xwayland;
+Class=wmcms.DockApp
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmcms
+
+[wmcoremap]
+Comment=One light for each logical processor.
+Group=system
+Source=https://github.com/michaelsternberg/wmcoremap/archive/6132ef8b32539fd546015fec8ee40020ceb1899a.tar.gz;
+Version=6132ef8b
+Command=wmcoremap;
+Sessions=x11;xwayland;
+Class=wmcoremap.DockApp
+Homepage=https://github.com/michaelsternberg/wmcoremap
+
+[wmcp]
+Comment=Switches between the workspaces.
+Group=tools
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmcp
+Version=251e851a
+Command=wmcp;
+Sessions=x11;xwayland;
+Class=wmcp.WMcp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmcp
+
+[wmcpu]
+Comment=Processor, memory, disk and interrupts.
+Group=system
+Source=https://deb.debian.org/debian/pool/main/w/wmcpu/wmcpu_1.4.orig.tar.gz;
+Sha256=efd07c417acd1e1b28dd5c3a76e98e207261f68aa17784ccef252e8e80145e0f
+Version=1.4
+Command=wmcpu;
+Sessions=x11;xwayland;
+Class=wmcpu.wmcpu
+Homepage=https://packages.debian.org/trixie/wmcpu
+
+[wmcpumon]
+Comment=Activity of each processor.
+Group=system
+Source=https://github.com/Johns-Q/wmcpumon/archive/77138cf51b0da4f7c5bfabc61152f6264a50a5ed.tar.gz;
+Version=77138cf5
+Command=wmcpumon;
+Sessions=x11;xwayland;
+Class=wmcpumon.wmcpumon
+Homepage=https://github.com/Johns-Q/wmcpumon
+
+[wmdia]
+Comment=Text of a command over a picture, as on a slide.
+Group=tools
+Source=https://github.com/Johns-Q/wmdia/archive/2c7e2d1f1f2efdcdc19fa606bd24974443c1c800.tar.gz;
+Version=2c7e2d1f
+Command=wmdia;
+Sessions=x11;xwayland;
+Class=wmdia.wmdia
+Homepage=https://github.com/Johns-Q/wmdia
+
+[wmdiskmon]
+Comment=Space in use on the disks.
+Group=system
+Source=https://distfiles.gentoo.org/distfiles/24/wmdiskmon-0.0.2.tar.gz;
+Sha256=7f785aa2575c980bb2732fd69d53daeab6b2047b9e5dc3548d909145779fe06e
+Version=0.0.2
+Command=wmdiskmon;-p;/dev/sda1;
+Option1=-p
+Option1Name=Disk (as /dev/sda1)
+Option1Pattern=/dev/.+
+Sessions=x11;xwayland;
+Class=wmdiskmon.DockApp
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmdiskmon
+
+[wmdl]
+Comment=Doom's face, which suffers with the load.
+Group=system
+Source=https://vsaha.cz/software/_soubory/wm/wmdl-1.4.1.tar.gz;
+Sha256=69593b4f6180de327673dac1be399de5c778f21d6355d24ed9d7a672fa8ce4ba
+Version=1.4.1
+Command=wmdl;
+Sessions=x11;xwayland;
+Class=wmdl.WMdl
+Homepage=https://www.slackbuilds.org/repository/13.0/desktop/wmdl/
+
+[wmdonkeymon]
+Comment=Progress of the files of eDonkey.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmdonkeymon
+Version=251e851a
+Command=wmdonkeymon;-t;/tmp;
+Sessions=x11;xwayland;
+Class=wmdonkeymon.wmdonkeymon
+Option1=-t
+Option1Name=Folder of the unfinished files
+Option1Pattern=/.+
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmdonkeymon
+
+[wmdots]
+Comment=Shapes of dots that turn in 3D.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmdots
+Version=251e851a
+Command=wmdots;
+Sessions=x11;xwayland;
+Class=wmdots.wmdots
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmdots
+
+[wmDownload]
+Comment=Data received by a network interface.
+Group=net
+Source=https://distfiles.gentoo.org/distfiles/c1/wmDownload-0.1.2a.tar.gz;
+Sha256=77178290b9ac6e6b590280c8a9c6494fbe7853fff453e37651dd2ef9915c7213
+Version=0.1.2a
+Command=wmDownload;
+Sessions=x11;xwayland;
+Class=wmDownload.DockApp
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmDownload
+
+[wmdropbox]
+Comment=Activity of Dropbox.
+Group=net
+Source=https://github.com/d-torrance/wmdropbox/archive/afc0e41c6f9892018883133ae4fe4afabffb7735.tar.gz;
+Version=afc0e41c
+Command=wmdropbox;
+Sessions=x11;xwayland;
+Class=wmdropbox.DockApp
+Homepage=https://github.com/d-torrance/wmdropbox
+Preview=demo
+PreviewDemo=session
+PreviewNote=Uses pretend services of the session.
+
+[wmempty]
+Comment=Empty tile, to separate groups in the Dock.
+Group=tools
+Source=https://github.com/drink-uranium/wmempty/archive/fd1d96d52611e97eaaefe660a70352c21207d2bc.tar.gz;
+Version=fd1d96d5
+Command=wmempty;
+Sessions=x11;xwayland;
+Class=wmempty-5.DockApp
+Homepage=https://github.com/drink-uranium/wmempty
+
+[wmep8]
+Comment=Counts the days to an episode of Star Wars.
+Group=clock
+Source=https://github.com/andrewglind/wmep8/archive/ab893ebcb05ac82b39ef1fea9898445d167d7397.tar.gz;
+Version=ab893ebc
+Command=wmep8;
+Sessions=x11;xwayland;
+Class=wmep8.wmep8
+Homepage=https://github.com/andrewglind/wmep8
+
+[WMFan]
+Comment=Speed of the fans.
+Group=system
+Source=https://github.com/mgualdron/wmfan/archive/a0eadd271917fe980f1d90fbe1a382d9f590d497.tar.gz;
+Version=a0eadd27
+Command=wmfan;-withdrawn;
+Sessions=x11;xwayland;
+Class=wmfan.wmfan
+Homepage=https://github.com/mgualdron/wmfan
+
+[wmfelica]
+Comment=Balance of a FeliCa card.
+Group=tools
+Source=https://downloads.sourceforge.net/project/wmfelica/wmfelica/0.9/wmfelica-0.9.tar.gz;
+Sha256=e24c2c949339388bc9e8431ee92f4f2826a8e38971d96f785f931f2f13abec25
+Version=0.9
+Needs=libusb-compat;
+Command=wmfelica;
+Sessions=x11;xwayland;
+Class=wmfelica.DockApp
+Homepage=https://sourceforge.net/projects/wmfelica/
+
+[wmfire]
+Comment=Flames that grow with the load.
+Group=system
+Source=https://github.com/kennbr34/wmfire/archive/129dfc9fc744daf3cea028835e612ee9a1683f2d.tar.gz;
+Version=129dfc9f
+Command=wmfire;
+Sessions=x11;xwayland;
+Class=wmfire.wmfire
+Homepage=https://github.com/bbidulock/dockapps/tree/master/wmfire-1.2.4
+
+[wmfishtime]
+Comment=Clock with swimming fish.
+Group=clock
+Source=https://distfiles.gentoo.org/distfiles/f1/wmfishtime-1.24.tar.gz;
+Sha256=7d92889d295558acd8af79f4d74c6fa7c980ac1010b7f0691249a117b34bba07
+Version=1.24
+Needs=gtk2;
+Command=wmfishtime;
+Sessions=x11;xwayland;
+Class=fishmon.fishmon
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmfishtime
+
+[wmforkplop]
+Comment=New processes, and the busiest ones.
+Group=system
+Source=https://distfiles.gentoo.org/distfiles/cb/wmforkplop-0.9.3.tar.gz;
+Sha256=1510a99bce9f20db67560af4d13d94477ef5e1926adc769e783434d77b0f9d5b
+Version=0.9.3
+Command=wmforkplop;
+Sessions=x11;xwayland;
+Class=wmforkplop.wmforkplop
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmforkplop
+
+[wmfortune]
+Comment=A thought at each click.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmfortune
+Version=251e851a
+Command=wmfortune;
+Sessions=x11;xwayland;
+Class=wmfortune.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmfortune
+
+[wmframepic]
+Comment=Picture of a person, and the age at a click.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmframepic
+Version=251e851a
+Needs=argtable;
+Command=wmframepic;-n;Ana;-f;/usr/share/WindowMaker/Icons/GNUstep3D.xpm;-d;1;-m;1;-y;2020;
+Sessions=x11;xwayland;
+Class=wmframepic.wmframepic
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmframepic
+
+[wmfrog]
+Comment=Weather of a station, in drawings.
+Group=sky
+Source=https://github.com/tcolar/wmfrog/archive/5397eff873a21abdd4b43297801d030c372af40f.tar.gz;
+Version=5397eff8
+Command=wmfrog;-s;SBGR;
+Sessions=x11;xwayland;
+Class=wmfrog.wmfrog
+Option1=-s
+Option1Name=Weather station (4 letters, as SBGR)
+Option1Pattern=[A-Za-z0-9]{4}
+Homepage=https://github.com/tcolar/wmfrog
+
+[wmfu]
+Comment=Processor, memory, network and battery.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmfu
+Version=251e851a
+Command=wmfu;
+Sessions=x11;xwayland;
+Class=wmfu.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmfu
+
+[wmget]
+Comment=Downloads files in the background.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmget
+Version=251e851a
+Command=wmget;dock;
+Sessions=x11;xwayland;
+Class=wmget.wmget
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmget
+
+[wmgpumon]
+Comment=Use and temperature of an NVIDIA card.
+Group=system
+Source=https://github.com/0xhenrique/wmgpumon/archive/0c286f5b98c5845f2338082115cb48fd90ca01d5.tar.gz;
+Version=0c286f5b
+Command=wmgpumon;
+Sessions=x11;xwayland;
+Class=wmgpumon.WMGpumon
+Homepage=https://github.com/0xhenrique/wmgpumon
+
+[wmHBattery]
+Comment=Battery, drawn large.
+Group=system
+Source=https://github.com/HaydnH/wmHBattery/archive/d307905266f75d099abb82c43b1852503d94e50f.tar.gz;
+Version=d3079052
+Command=wmHBattery;
+Sessions=x11;xwayland;
+Class=wmHBattery.wmHBattery
+Requires=battery;
+Homepage=https://github.com/HaydnH/wmHBattery
+
+[wmhexaclock]
+Comment=The time in hexadecimal.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmhexaclock
+Version=251e851a
+Command=wmHexaClock;
+Sessions=x11;xwayland;
+Class=wmHexaClock.wmHexaClock
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmhexaclock
+
+[wmhikikomori]
+Comment=Counts the days since you last went out and talked to someone.
+Group=fun
+Source=https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/wmhikikomori/wmhiki-0.0.1.tar.gz;
+Sha256=7640220daea548778b26b07f9219185ffc8d715d289ed9086f4414a6d5b70d46
+Version=0.0.1
+Command=wmhikikomori;
+Sessions=x11;xwayland;
+Class=wmhikikomori.wmhikikomori
+Homepage=https://code.google.com/archive/p/wmhikikomori/
+
+[wmHGmail]
+Comment=Unread messages in Gmail.
+Group=net
+Source=https://github.com/HaydnH/wmHGmail/archive/30fa941155116c3c26ea92a9a22b1cb4a79dce39.tar.gz;
+Version=30fa9411
+Command=wmHGmail;
+Sessions=x11;xwayland;
+Class=wmHGmail.wmHGmail
+Homepage=https://github.com/HaydnH/wmHGmail
+
+[wmifs]
+Comment=Traffic of the network interfaces.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmifs
+Version=251e851a
+Command=wmifs;
+Sessions=x11;xwayland;
+Class=wmifs.wmifs
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmifs
+
+[wminet]
+Comment=Users, processes and connections of the computer.
+Group=net
+Source=https://distfiles.gentoo.org/distfiles/78/wminet-3.0.0.tar.gz;
+Sha256=013e0e290d790da577da5439b07a691eadf421b87a21b5f9f61e1e80b9783461
+Version=3.0.0
+Command=wminet;
+Sessions=x11;xwayland;
+Class=wminet.wminet
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wminet
+
+[wmitime]
+Comment=Clock with the date and Internet time.
+Group=clock
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmitime
+Version=251e851a
+Command=wmitime;
+Sessions=x11;xwayland;
+Class=wmitime.wmitime
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmitime
+
+[wmjmail]
+Comment=New, read and total messages in a local mailbox.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmjmail
+Version=251e851a
+Command=wmjmail;
+Sessions=x11;xwayland;
+Class=wmjmail.wmjmail
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmjmail
+
+[wmjulia]
+Comment=Animated Julia sets.
+Group=fun
+Source=http://distcache.freebsd.org/ports-distfiles/wmjulia-0.40.tar.gz;
+Sha256=5849bcf14231f44fffbe16bd205c881b423e8dbaa8746e7a20602147ab058e27
+Version=0.40
+Command=wmjulia;
+Sessions=x11;xwayland;
+Class=wmjulia.wmjulia
+Homepage=https://www.freshports.org/misc/wmjulia/
+
+[wmjupiter]
+Comment=Jupiter and its moons.
+Group=sky
+Source=https://github.com/engerim42/wmjupiter/archive/12acb65d40cb84e5a5aae4f3d1e2c11f9727a954.tar.gz;
+Version=12acb65d
+Command=wmJupiter;-l;100;
+Sessions=x11;xwayland;
+Class=wmJupiter.wmJupiter
+Homepage=https://github.com/engerim42/wmjupiter
+
+[wmkeys]
+Comment=Switches between maps of the keyboard.
+Group=tools
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmkeys
+Version=251e851a
+Command=wmkeys;
+Sessions=x11;xwayland;
+Class=wmkeys.wmkeys
+ConfigFile=.wmkeysrc
+ConfigTemplate=share/doc/wmkeysrc
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmkeys
+
+[wmlaptop]
+Comment=Processor, battery and time left of a laptop.
+Group=system
+Source=https://github.com/norayr/wmlaptop/archive/b051be8f89aa177e1a308cc7dd2be43cc5da2363.tar.gz;
+Version=b051be8f
+Command=wmlaptop;
+Sessions=x11;xwayland;
+Class=WmLaptop.WmLaptop
+Requires=battery;
+Homepage=https://github.com/norayr/wmlaptop
+
+[wmlenovo]
+Comment=Battery, fan and temperature of a Lenovo laptop.
+Group=system
+Source=https://github.com/varjatichko/wmlenovo/archive/f5268532e9937170f2ea79a156e9dc954810925d.tar.gz;
+Version=f5268532
+Command=wmlenovo;
+Sessions=x11;xwayland;
+Class=wmlenovo.DockApp
+Requires=battery;
+Homepage=https://github.com/varjatichko/wmlenovo
+
+[wmlife]
+Comment=Conway's Game of Life.
+Group=fun
+Source=https://distfiles.gentoo.org/distfiles/e4/wmlife-1.0.1.tar.gz;
+Sha256=4db33af31f661e1057d809413f679860bfb6e1d03d064f89792e84d1054ef8a1
+Version=1.0.1
+Needs=gtk2;
+Command=wmlife;
+Sessions=x11;xwayland;
+Class=wmlife.wmlife
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmlife
+
+[wmload]
+Comment=Graph of the load.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmload
+Version=251e851a
+Command=wmload;-withdrawn;
+Sessions=x11;xwayland;
+Class=wmload.WMLoad
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmload
+
+[wmmand]
+Comment=Explores the Mandelbrot set.
+Group=fun
+Source=https://github.com/ciotog/wmMand/archive/dc5f6167f08844092304d9c00328674e25e048f2.tar.gz;
+Version=dc5f6167
+Command=wmMand;
+Sessions=x11;xwayland;
+Class=wmMand.wmMand
+Homepage=https://github.com/ciotog/wmMand
+
+[wmmemfree]
+Comment=Memory and swap in use, in blue.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmmemfree
+Version=251e851a
+Command=wmmemfree;
+Sessions=x11;xwayland;
+Class=wmmemfree.WMMemFree
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmmemfree
+
+[wmmemmon]
+Comment=Memory and swap in use.
+Group=system
+Source=https://github.com/spellingmistake/wmmemmon/archive/824f22523b38f3062a7613604f03eea62f1ff187.tar.gz;
+Version=824f2252
+Command=wmmemmon;
+Sessions=x11;xwayland;
+Class=wmmemmon.DockApp
+Homepage=https://github.com/spellingmistake/wmmemmon
+
+[wmmp3]
+Comment=MP3 player, with mpg123.
+Group=sound
+Source=https://distfiles.gentoo.org/distfiles/7e/wmmp3-0.12.tar.gz;
+Sha256=babbb158f83befd0e8eab9d794c8353ea536a477cb8b3e500be389cf658941c3
+Version=0.12
+Command=wmmp3;
+Sessions=x11;xwayland;
+Class=wmmp3.wmmp3
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmmp3
+
+[wmnd]
+Comment=Graph of the traffic of each network interface.
+Group=net
+Source=https://github.com/wavexx/wmnd/archive/ef6c761205de4bfc093b5c5dcba44e64c4a56298.tar.gz;
+Version=ef6c7612
+Command=wmnd;
+Sessions=x11;xwayland;
+Class=wmnd.wmnd
+Homepage=https://github.com/wavexx/wmnd
+
+[wmnetload]
+Comment=Traffic of a network interface, and whether it is up.
+Group=net
+Source=https://distfiles.gentoo.org/distfiles/c3/wmnetload-1.3.tar.gz;
+Sha256=c2dcfb5075dd56fbdba9e92abc7854bd01c2652fc914490f9f7df07625275e64
+Version=1.3
+Command=wmnetload;
+Option1=-i
+Option1Name=Network interface
+Option1Pattern=[A-Za-z0-9._:-]+
+Sessions=x11;xwayland;
+Class=wmnetload.DockApp
+Homepage=https://github.com/bbidulock/wmnetload
+
+[wmomikuzi]
+Comment=Your luck, as in a Japanese temple.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmomikuzi
+Version=251e851a
+Command=wmomikuzi;
+Sessions=x11;xwayland;
+Class=wmomikuzi.DockApp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmomikuzi
+
+[wmpal]
+Comment=A small friend in the Dock.
+Group=fun
+Source=http://distcache.freebsd.org/ports-distfiles/wmpal-0.6.1.tar.gz;
+Sha256=ec164999bd98c9262fbd7786827f08eb37a5002ac787ad6c87e4160348032082
+Version=0.6.1
+Command=wmpal;
+Sessions=x11;xwayland;
+Class=wmpal.WMPal
+Homepage=https://www.freshports.org/misc/wmpal/
+
+[wmpasman]
+Comment=Keeps passwords and pastes them.
+Group=tools
+Source=https://distfiles.gentoo.org/distfiles/b0/wmpasman-2.2.tar.gz;
+Sha256=c6e7a808a8248c5ea43eb10f358917d446bdfac7a537d3f6667538425622cca7
+Version=2.2
+Command=wmpasman;
+Sessions=x11;xwayland;
+Class=wmpasman.Wmpasman
+Homepage=http://sourceforge.net/projects/wmpasman/
+
+[wmpinboard]
+Comment=Board of small notes.
+Group=tools
+Source=https://github.com/bbidulock/wmpinboard/archive/518bd9ab8a2cbe2a491945c3286e7821abc4c276.tar.gz;
+Version=518bd9ab
+Command=wmpinboard;-w;
+Sessions=x11;xwayland;
+Class=wmpinboard.WMPINBOARD
+Homepage=https://github.com/bbidulock/wmpinboard
+
+[wmping]
+Comment=Tells which computers answer on the network.
+Group=net
+Source=https://distfiles.gentoo.org/distfiles/59/wmping-0.2.1.tar.gz;
+Sha256=8d10c77839f087add2c3b2f483585ede92f4c57a4a18262c74406591877a3c33
+Version=0.2.1
+Command=wmping;
+Sessions=x11;xwayland;
+Class=wmping.wmping
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmping
+
+[wmpixeltemp]
+Comment=Temperatures of the processor and of the graphics card.
+Group=system
+Source=https://github.com/thebuyan/wmpixeltemp/archive/a73e5db55fe714f51cf8af32e2e5ef9840104900.tar.gz;
+Version=a73e5db5
+Command=wmpixeltemp;
+Sessions=x11;xwayland;
+Class=wmpixeltemp.WMPixelTemp
+Homepage=https://github.com/thebuyan/wmpixeltemp
+
+[wmpmixer]
+Comment=Volume mixer for PulseAudio and PipeWire.
+Group=sound
+Source=https://github.com/d-torrance/wmpmixer/archive/1eee76b101e71523ce24cb8eb81560a76a5f3ff9.tar.gz;
+Version=1eee76b1
+Command=wmpmixer;
+Sessions=x11;xwayland;
+Class=wmpmixer.wmpmixer
+Homepage=https://github.com/d-torrance/wmpmixer
+Preview=demo
+PreviewDemo=audio
+PreviewNote=Moves a pretend volume; your sound does not change.
+
+[wmpop3]
+Comment=New messages in a POP3 mailbox.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmpop3
+Version=251e851a
+Command=wmpop3;
+Sessions=x11;xwayland;
+Class=wmpop3.wmpop3
+ConfigFile=.wmpop3rc
+ConfigTemplate=share/doc/wmpop3rc
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmpop3
+
+[wmpop3lb]
+Comment=New messages in up to six POP3 mailboxes.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmpop3lb
+Version=251e851a
+Command=wmpop3lb;
+Sessions=x11;xwayland;
+Class=wmpop3lb.wmpop3lb
+ConfigFile=.wmpop3rc
+ConfigTemplate=share/doc/.wmpop3rc
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmpop3lb
+
+[wmpower]
+Comment=Battery and power saving.
+Group=system
+Source=https://github.com/edquist/wmpower/archive/24e17f88234b38b57d8dbd06da828916d4aef011.tar.gz;
+Version=24e17f88
+Command=wmpower;
+Sessions=x11;xwayland;
+Class=wmpower.wmpower
+Requires=battery;
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmpower
+
+[wmppp-app]
+Comment=Dials a PPP connection and shows its traffic.
+Group=net
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmppp.app
+Version=251e851a
+Command=wmppp;
+Sessions=x11;xwayland;
+Class=wmppp.wmppp
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmppp.app
+
+[wmpuzzle]
+Comment=Sliding puzzle of 16 pieces.
+Group=fun
+Source=http://distcache.freebsd.org/ports-distfiles/wmpuzzle-0.5.3.tar.gz;
+Sha256=f2bf055617f859214c4205f4c6d3394de8b15e9e8b7997a421b2750b20e5ce87
+Version=0.5.3
+Command=wmpuzzle;
+Sessions=x11;xwayland;
+Class=wmpuzzle.wmpuzzle
+Homepage=https://www.freshports.org/games/wmpuzzle/
+
+[wmpwvol]
+Comment=Volume and mute for PipeWire.
+Group=sound
+Source=https://github.com/jaderfeijo/wmpwvol/archive/2f9200c53200df6713d7f77524ebdb490abb5f2d.tar.gz;
+Version=2f9200c5
+Command=wmpwvol;
+Sessions=x11;xwayland;
+Class=wmpwvol.DockApp
+Homepage=https://github.com/jaderfeijo/wmpwvol
+
+[wmqstat]
+Comment=Players of game servers.
+Group=net
+Source=http://distcache.freebsd.org/ports-distfiles/wmqstat-0.0.4.tar.gz;
+Sha256=68137c536f2de1ee6a626f13720d4493ec0c1a80d3fdebf932f068eec6629afb
+Version=0.0.4
+Command=wmqstat;
+ConfigFile=.wmqstatrc
+Sessions=x11;xwayland;
+Class=wmqstat.wmqstat
+Homepage=https://sourceforge.net/projects/wmqstat/
+
+[wmquincunx]
+Comment=Falling balls that draw a bell curve.
+Group=fun
+Source=https://github.com/d-torrance/wmquincunx/archive/f038543addc7868025466f4ccf42825e0bd16bea.tar.gz;
+Version=f038543a
+Command=wmquincunx;
+Sessions=x11;xwayland;
+Class=wmquincunx.DockApp
+Homepage=https://github.com/d-torrance/wmquincunx
+
+[wmrandwalk]
+Comment=A walk with no direction.
+Group=fun
+Source=https://github.com/d-torrance/wmrandwalk/archive/b9d38eca397a104aa42063d56b49d901035af453.tar.gz;
+Version=b9d38eca
+Command=wmrandwalk;
+Sessions=x11;xwayland;
+Class=wmrandwalk.DockApp
+Homepage=https://github.com/d-torrance/wmrandwalk
+
+[wmressel]
+Comment=Changes the resolution of the screen.
+Group=tools
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmressel
+Version=251e851a
+Command=wmressel;
+Sessions=x11;xwayland;
+Class=wmressel.wmressel
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmressel
+
+[wmscript]
+Comment=Processor, memory and disk activity.
+Group=system
+Source=http://distcache.freebsd.org/ports-distfiles/wmscript-1.0.tar.gz;
+Sha256=11f7fcd03ab2eecafd09500dd42124f67229061043acbbe8b589bdd1fdec4a97
+Version=1.0
+Command=wmscript;
+Sessions=x11;xwayland;
+Class=wmscript.wmscript
+Homepage=https://www.freshports.org/sysutils/wmscript/
+
+[wmsm-app]
+Comment=Processor, memory and network.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmsm.app
+Version=251e851a
+Command=wmsm;
+Sessions=x11;xwayland;
+Class=wmsm.wmsm
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmsm.app
+
+[wmSMPmon]
+Comment=Graphs of up to two processors and the memory.
+Group=system
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmSMPmon
+Version=251e851a
+Command=wmSMPmon;
+Sessions=x11;xwayland;
+Class=wmSMPmon.wmSMPmon
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmSMPmon
+
+[wmsolar]
+Comment=The solar system, seen from above.
+Group=sky
+Source=https://github.com/engerim42/wmsolar/archive/37b9014a85b93284a9e8f719bb828b726b0d3aaa.tar.gz;
+Version=37b9014a
+Command=wmSolar;
+Sessions=x11;xwayland;
+Class=wmSolar.wmSolar
+Homepage=https://github.com/engerim42/wmsolar
+
+[wmspaceweather]
+Comment=Weather in space, from the GOES satellites.
+Group=sky
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmspaceweather
+Version=251e851a
+Command=wmSpaceWeather;
+Sessions=x11;xwayland;
+Class=wmSpaceWeather.wmSpaceWeather
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmspaceweather
+
+[wmstickynotes]
+Comment=Sticky notes on the desktop.
+Group=tools
+Source=https://github.com/d-torrance/wmstickynotes/archive/d6307962bfa79ed2f557dddd60a7a3ea53bdee04.tar.gz;
+Version=d6307962
+Needs=gtk2;
+Command=wmstickynotes;
+Sessions=x11;xwayland;
+Class=wmstickynotes.Wmstickynotes
+Homepage=https://github.com/bbidulock/dockapps/tree/master/wmstickynotes
+
+[wmstopwatch]
+Comment=Stopwatch: a click pauses it, a right click closes it.
+Group=clock
+Source=http://fccode.free.fr/dockapps/wmstopwatch-0.tbz2;
+Sha256=355d7dc897a2e97534604ef2112c7b7b45995540d3f30b3e14f7af6b0b29a22a
+Version=0
+Command=wmstopwatch;
+Sessions=x11;xwayland;
+Class=wmstopwatch.DockApp
+Homepage=http://fccode.free.fr/dockapps/
+
+[wmsweeper]
+Comment=Minesweeper.
+Group=fun
+Source=https://github.com/dmaciejak/wmsweeper/archive/6c7f06fc41b61dc4ee1f23c044b58c324f6555a9.tar.gz;
+Version=6c7f06fc
+Command=wmsweeper;
+Sessions=x11;xwayland;
+Class=wmsweeper.DockApp
+Homepage=https://github.com/dmaciejak/wmsweeper
+
+[wmsysmon]
+Comment=Memory, swap, disk activity and time since the start.
+Group=system
+Source=https://github.com/voyageur/wmsysmon/archive/00a005f485a8ef110a292a134f537fc7d27e5d56.tar.gz;
+Version=00a005f4
+Command=wmsysmon;
+Sessions=x11;xwayland;
+Class=wmsysmon.wmsysmon
+Homepage=https://github.com/voyageur/wmsysmon
+
+[wmsystray]
+Comment=Tray for the icons of other programs.
+Group=tools
+Source=https://github.com/bbidulock/wmsystray/archive/2832cee470d9d6801d5827335be59243c6962e7c.tar.gz;
+Version=2832cee4
+Command=wmsystray;
+Sessions=x11;xwayland;
+Class=wmsystray.WMSYSTRAY
+Homepage=https://github.com/bbidulock/wmsystray
+
+[wmtemp]
+Comment=Temperatures of the computer.
+Group=system
+Source=https://github.com/gryf/wmtemp/archive/8a1776fe09ba601b05b2e1ad8f809e6690f68408.tar.gz;
+Version=8a1776fe
+Command=wmtemp;
+Sessions=x11;xwayland;
+Class=wmtemp.wmtemp
+Requires=sensors;
+Homepage=https://github.com/gryf/wmtemp
+
+[wmtetris]
+Comment=Falling blocks to fit together.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmtetris
+Version=251e851a
+Command=wmtetris;
+Sessions=x11;xwayland;
+Class=wmtetris.wmtetris
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmtetris
+
+[wmtext]
+Comment=Text that a command writes.
+Group=tools
+Source=http://fccode.free.fr/dockapps/wmtext-2.tbz2;
+Sha256=7692c8633e3f5449936fd49199c10ea52fcabe44a28d26841b5d4da42672858f
+Version=2
+Command=wmtext;date;
+Sessions=x11;xwayland;
+Class=wmtext.DockApp
+Homepage=https://www.dockapps.net/wmtext
+
+[wmtimer]
+Comment=Alarm, countdown and stopwatch.
+Group=clock
+Source=https://github.com/bbidulock/wmtimer/archive/8bfbd5b97cbc16f97291c6d87968da9ce684e017.tar.gz;
+Version=8bfbd5b9
+Needs=gtk2;
+Command=wmtimer;
+Sessions=x11;xwayland;
+Class=wmtimer.wmtimer
+Homepage=https://github.com/bbidulock/wmtimer
+
+[wmtube]
+Comment=Plays videos of YouTube and PeerTube.
+Group=sound
+Source=https://github.com/michaelsternberg/wmtube/archive/440cecce8549777558c6f5f36e08bee9110588f8.tar.gz;
+Version=440cecce
+Command=wmtube;
+Sessions=x11;xwayland;
+Class=wmtube.DockApp
+Homepage=https://github.com/michaelsternberg/wmtube
+
+[wmtunlo]
+Comment=Endless tunnel.
+Group=fun
+Source=https://github.com/window-maker/dockapps/archive/251e851a9d59d8bd0263ba1eebe08196f98f6d0b.tar.gz;
+Subdirectory=wmtunlo
+Version=251e851a
+Command=wmtunlo;
+Sessions=x11;xwayland;
+Class=wmtunlo.wmtunlo
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmtunlo
+
+[wmufo]
+Comment=Animated progress of SETI@home, which ended in 2020.
+Group=sky
+Source=https://downloads.sourceforge.net/project/wmseti/wmufo/1.2.3/wmufo-1.2.3.tar.gz;
+Sha256=10548361abcbe4feeb3e8bf802c7bf94df994de5d89c7ada94d0557c307081d8
+Version=1.2.3
+Needs=gtk2;
+Command=wmufo;
+Sessions=x11;xwayland;
+Class=wmufo.wmufo
+Homepage=http://wmseti.sourceforge.net/
+
+[wmupmon]
+Comment=Time since the computer was turned on.
+Group=system
+Source=http://distcache.freebsd.org/ports-distfiles/wmupmon-0.1.3.tar.bz2;
+Sha256=7583f163fa472ec72a4f952c2ece8648a3ca709e4594b2b1591987671b0f38bc
+Version=0.1.3
+Command=wmupmon;
+Sessions=x11;xwayland;
+Class=wmupmon.DockApp
+Homepage=https://www.freshports.org/sysutils/wmupmon/
+
+[wmvolt]
+Comment=Charge of the battery.
+Group=system
+Source=https://github.com/gromnitsky/wmvolt/archive/9263517a5ead62fa2eed1438654f3739dce765e2.tar.gz;
+Version=9263517a
+Command=wmvolt;
+Sessions=x11;xwayland;
+Class=wmvolt.DockApp
+Requires=battery;
+Homepage=https://github.com/gromnitsky/wmvolt
+
+[wmvpn]
+Comment=VPN connection, its time and traffic.
+Group=net
+Source=https://github.com/d-torrance/wmvpn/archive/1b26bc6645aa1b80ce0bd4a2c9a7723229ad1fe3.tar.gz;
+Version=1b26bc66
+Command=wmvpn;
+Sessions=x11;xwayland;
+Class=wmvpn.DockApp
+Homepage=https://github.com/d-torrance/wmvpn
+
+[wmwave]
+Comment=Quality of a wireless connection.
+Group=net
+Source=https://deb.debian.org/debian/pool/main/w/wmwave/wmwave_0.4.orig.tar.gz;
+Sha256=9b4d83cf0ef8880b1ca1a14a8ffe8753b305a9fae2634561526d0d64b5019032
+Version=0.4
+Command=wmwave;
+Sessions=x11;xwayland;
+Class=wmwave.wmwave
+Requires=wifi;
+Homepage=https://github.com/agx/wmwave-debian
+
+[wmweather-]
+Comment=Weather, forecast and maps of a station in the United States.
+Group=sky
+Source=https://distfiles.gentoo.org/distfiles/71/wmweather+-2.18.tar.gz;
+Sha256=c0ca451aa8cd9f4fb7701e393b7288b56fb8cb358737481a9472949909194b6d
+Version=2.18
+Command=wmweather+;-s;KJFK;
+Sessions=x11;xwayland;
+Class=wmweather+.DockApp
+Option1=-s
+Option1Name=Weather station (4 letters, as KJFK)
+Option1Pattern=[A-Za-z0-9]{4}
+Homepage=https://sourceforge.net/projects/wmweatherplus/
+
+[wmwebcam]
+Comment=Picture of the webcam.
+Group=tools
+Source=https://www.dockapps.net/download/wmwebcam-0.3.5.tar.gz;
+Sha256=bc7975733a14315c042237774dc2cc3fe3656016f17109ea34dfff35b6e1500b
+Version=0.3.5
+Needs=v4l-utils;libjpeg-turbo;
+Command=wmwebcam;
+Sessions=x11;xwayland;
+Requires=camera;
+Homepage=https://github.com/window-maker/dockapps/tree/master/wmwebcam
+Preview=image
+PreviewNote=The test has no camera to show.
+
+[wmXName]
+Comment=State of zones hosted at XName.
+Group=net
+Source=https://distfiles.gentoo.org/distfiles/4c/wmXName-0.01.tgz;
+Sha256=3e67f87accd87d87d067e9d72bdac8d5d287e197b068e04a0e24eaf13c0aca85
+Version=0.01
+Command=wmXName;
+Sessions=x11;xwayland;
+Class=wmXName.wmXName
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmXName
+
+[wmxres]
+Comment=Chooses a video mode.
+Group=tools
+Source=https://distfiles.gentoo.org/distfiles/88/wmxres-1.4.tar.gz;
+Sha256=379565bb76112bbcd89a75e47417fb1de570c6ed54b7c9a5c120475899ea3ebd
+Version=1.4
+Command=wmxres;
+Sessions=x11;xwayland;
+Class=wmxres.DockApp
+Homepage=https://packages.gentoo.org/packages/x11-plugins/wmxres
+
+[wmxss]
+Comment=Screen savers inside the tile.
+Group=fun
+Source=https://www.dockapps.net/download/wmxss-0.1.tar.gz;
+Sha256=951be63692083189e27c4bf4e014c8d920eb8ceeefd9b9637d23de7dd09c737e
+Version=0.1
+Command=wmxss;
+Sessions=x11;xwayland;
+Class=wmxss.wmxss
+Homepage=https://www.dockapps.net/wmxss
+
+[xscreensaver-app]
+Comment=Locks the session with XScreenSaver.
+Group=tools
+Source=http://distcache.freebsd.org/ports-distfiles/XScreenSaver.App-2.3.tar.gz;
+Sha256=f5ee06a00f57153f1f8e3dac480a6eb3ab93e74406c23ff6bf1dbc67d39138e1
+Version=2.3
+Command=XScreenSaver.App;
+Sessions=x11;xwayland;
+Class=XScreenSaver.App.DockApp
+Homepage=http://xscreensaverapp.sourceforge.net/

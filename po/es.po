@@ -1,8 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:25-0300\n"
+"POT-Creation-Date: 2026-12-28 01:10-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -463,7 +464,7 @@ msgstr ""
 msgid "sound;audio;mixer;mute;"
 msgstr "sonido;audio;mezclador;silencio;"
 
-#: catalog/dockapps.desktop.in
+#: catalog/dockapps.desktop.in catalog/sources.desktop.in
 msgid "Moves a pretend volume; your sound does not change."
 msgstr "Mueve un volumen ficticio; su sonido no cambia."
 
@@ -882,6 +883,570 @@ msgstr "Un par de ojos que miran el puntero por toda la sesión Wayland."
 msgid "xeyes;mouse;native;"
 msgstr "xeyes;ratón;nativo;"
 
+#: catalog/sources.desktop.in
+msgid "Processor, memory, swap and battery in one tile."
+msgstr "Procesador, memoria, swap y batería en un solo mosaico."
+
+#: catalog/sources.desktop.in
+msgid "Three volume sliders of the ALSA mixer."
+msgstr "Tres controles de volumen del mezclador ALSA."
+
+#: catalog/sources.desktop.in
+msgid "The time in Swatch beats, a thousand to the day."
+msgstr "La hora en «beats» de Swatch, mil por día."
+
+#: catalog/sources.desktop.in
+msgid "Memory, cache and swap in use."
+msgstr "Memoria, caché y swap en uso."
+
+#: catalog/sources.desktop.in
+msgid "Load, memory and swap as bars."
+msgstr "Carga, memoria y swap en barras."
+
+#: catalog/sources.desktop.in
+msgid "Analog clock with the date."
+msgstr "Reloj analógico con la fecha."
+
+#: catalog/sources.desktop.in
+msgid "Bubbles, a duck and fish that follow the load and the memory."
+msgstr "Burbujas, un pato y peces que siguen la carga y la memoria."
+
+#: catalog/sources.desktop.in
+msgid "Connects and disconnects a Bluetooth device with a click."
+msgstr "Conecta y desconecta un dispositivo Bluetooth con un clic."
+
+#: catalog/sources.desktop.in
+msgid "Bubbles and a duck that follow the load."
+msgstr "Burbujas y un pato que siguen la carga."
+
+#: catalog/sources.desktop.in
+msgid "Graph of the processor and of the memory."
+msgstr "Gráfico del procesador y de la memoria."
+
+#: catalog/sources.desktop.in
+msgid "Tray for the icons of other programs."
+msgstr "Bandeja para los iconos de otros programas."
+
+#: catalog/sources.desktop.in
+msgid "Temperature of several weather stations."
+msgstr "Temperatura de varias estaciones meteorológicas."
+
+#: catalog/sources.desktop.in
+msgid "Shows and switches the keyboard layout."
+msgstr "Muestra y cambia la distribución del teclado."
+
+#: catalog/sources.desktop.in
+msgid "Clock with hands, with the calendar on a click."
+msgstr "Reloj de agujas; un clic muestra el calendario."
+
+#: catalog/sources.desktop.in
+msgid "Clock that opens a calendar."
+msgstr "Reloj que abre un calendario."
+
+#: catalog/sources.desktop.in
+msgid "Chess in 64 pixels."
+msgstr "Ajedrez en 64 píxeles."
+
+#: catalog/sources.desktop.in
+msgid "Three volume sliders."
+msgstr "Tres controles de volumen."
+
+#: catalog/sources.desktop.in
+msgid "Workspaces and their windows in miniature."
+msgstr "Espacios de trabajo y sus ventanas en miniatura."
+
+#: catalog/sources.desktop.in
+msgid "Volume sliders for PulseAudio and PipeWire."
+msgstr "Controles de volumen para PulseAudio y PipeWire."
+
+#: catalog/sources.desktop.in
+msgid "Temperature of a weather station."
+msgstr "Temperatura de una estación meteorológica."
+
+#: catalog/sources.desktop.in
+msgid "Weather station (4 letters, as SBGR)"
+msgstr "Estación meteorológica (4 letras, como SBGR)"
+
+#: catalog/sources.desktop.in
+msgid "Timers for the washing machine and the dryer."
+msgstr "Temporizadores de la lavadora y la secadora."
+
+#: catalog/sources.desktop.in
+msgid "Battery charge and time left."
+msgstr "Carga y autonomía de la batería."
+
+#: catalog/sources.desktop.in
+msgid "Button that starts a program, with your picture."
+msgstr "Botón que abre un programa, con su imagen."
+
+#: catalog/sources.desktop.in
+msgid "Program that it opens"
+msgstr "Programa que abre"
+
+#: catalog/sources.desktop.in
+msgid "Its picture (.png or .svg)"
+msgstr "Su imagen (.png o .svg)"
+
+#: catalog/sources.desktop.in
+msgid "State of an APC UPS, through apcupsd."
+msgstr "Estado de un SAI de APC, mediante apcupsd."
+
+#: catalog/sources.desktop.in
+msgid "Lists your programs and ends one with a double click."
+msgstr "Lista sus programas y termina uno con doble clic."
+
+#: catalog/sources.desktop.in
+msgid "Tells when the system has updates."
+msgstr "Avisa cuando el sistema tiene actualizaciones."
+
+#: catalog/sources.desktop.in
+msgid "Up to two batteries, power use and temperature."
+msgstr "Hasta dos baterías, consumo y temperatura."
+
+#: catalog/sources.desktop.in
+msgid "New messages in up to five mailboxes."
+msgstr "Mensajes nuevos en hasta cinco buzones."
+
+#: catalog/sources.desktop.in
+msgid "Binary clock."
+msgstr "Reloj binario."
+
+#: catalog/sources.desktop.in
+msgid "Your biorhythm, from your date of birth."
+msgstr "Su biorritmo, según la fecha de nacimiento."
+
+#: catalog/sources.desktop.in
+msgid "Blue digital clock."
+msgstr "Reloj digital azul."
+
+#: catalog/sources.desktop.in
+msgid "Blue graph of the processor."
+msgstr "Gráfico azul del procesador."
+
+#: catalog/sources.desktop.in
+msgid "Connected Bluetooth devices and their batteries."
+msgstr "Dispositivos Bluetooth conectados y sus baterías."
+
+#: catalog/sources.desktop.in
+msgid "Brightness and gamma of the screen."
+msgstr "Brillo y gamma de la pantalla."
+
+#: catalog/sources.desktop.in
+msgid "Brightness of the screen."
+msgstr "Brillo de la pantalla."
+
+#: catalog/sources.desktop.in
+msgid "Jar of water where bubbles show the load, with a duck."
+msgstr "Recipiente de agua donde las burbujas muestran la carga, con un pato."
+
+#: catalog/sources.desktop.in
+msgid "Frequency, use and temperature of the cores."
+msgstr "Frecuencia, uso y temperatura de los núcleos."
+
+#: catalog/sources.desktop.in
+msgid "Clock with the date and the keyboard layout."
+msgstr "Reloj con la fecha y la distribución del teclado."
+
+#: catalog/sources.desktop.in
+msgid "Month calendar with the events of an iCalendar file."
+msgstr "Calendario del mes con los eventos de un archivo iCalendar."
+
+#: catalog/sources.desktop.in
+msgid "CD player."
+msgstr "Reproductor de CD."
+
+#: catalog/sources.desktop.in
+msgid "Cellular automata."
+msgstr "Autómatas celulares."
+
+#: catalog/sources.desktop.in
+msgid "Fractals drawn point by point, by chance."
+msgstr "Fractales dibujados punto a punto, al azar."
+
+#: catalog/sources.desktop.in
+msgid "Animated picture."
+msgstr "Imagen animada."
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and swap in use."
+msgstr "Procesador, memoria y swap en uso."
+
+#: catalog/sources.desktop.in
+msgid "One light for each logical processor."
+msgstr "Una luz para cada procesador lógico."
+
+#: catalog/sources.desktop.in
+msgid "Switches between the workspaces."
+msgstr "Cambia de espacio de trabajo."
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory, disk and interrupts."
+msgstr "Procesador, memoria, disco e interrupciones."
+
+#: catalog/sources.desktop.in
+msgid "Activity of each processor."
+msgstr "Actividad de cada procesador."
+
+#: catalog/sources.desktop.in
+msgid "Text of a command over a picture, as on a slide."
+msgstr "Texto de un comando sobre una imagen, como en una diapositiva."
+
+#: catalog/sources.desktop.in
+msgid "Space in use on the disks."
+msgstr "Espacio ocupado en los discos."
+
+#: catalog/sources.desktop.in
+msgid "Disk (as /dev/sda1)"
+msgstr "Disco (como /dev/sda1)"
+
+#: catalog/sources.desktop.in
+msgid "Doom's face, which suffers with the load."
+msgstr "La cara de Doom, que sufre con la carga."
+
+#: catalog/sources.desktop.in
+msgid "Progress of the files of eDonkey."
+msgstr "Progreso de los archivos de eDonkey."
+
+#: catalog/sources.desktop.in
+msgid "Folder of the unfinished files"
+msgstr "Carpeta de los archivos incompletos"
+
+#: catalog/sources.desktop.in
+msgid "Shapes of dots that turn in 3D."
+msgstr "Figuras de puntos que giran en 3D."
+
+#: catalog/sources.desktop.in
+msgid "Data received by a network interface."
+msgstr "Datos recibidos por una interfaz de red."
+
+#: catalog/sources.desktop.in
+msgid "Activity of Dropbox."
+msgstr "Actividad de Dropbox."
+
+#: catalog/sources.desktop.in
+msgid "Uses pretend services of the session."
+msgstr "Usa servicios ficticios de la sesión."
+
+#: catalog/sources.desktop.in
+msgid "Empty tile, to separate groups in the Dock."
+msgstr "Mosaico vacío, para separar grupos en el Dock."
+
+#: catalog/sources.desktop.in
+msgid "Counts the days to an episode of Star Wars."
+msgstr "Cuenta los días para un episodio de Star Wars."
+
+#: catalog/sources.desktop.in
+msgid "Speed of the fans."
+msgstr "Velocidad de los ventiladores."
+
+#: catalog/sources.desktop.in
+msgid "Balance of a FeliCa card."
+msgstr "Saldo de una tarjeta FeliCa."
+
+#: catalog/sources.desktop.in
+msgid "Flames that grow with the load."
+msgstr "Llamas que crecen con la carga."
+
+#: catalog/sources.desktop.in
+msgid "Clock with swimming fish."
+msgstr "Reloj con peces que nadan."
+
+#: catalog/sources.desktop.in
+msgid "New processes, and the busiest ones."
+msgstr "Procesos nuevos y los más activos."
+
+#: catalog/sources.desktop.in
+msgid "A thought at each click."
+msgstr "Una frase con cada clic."
+
+#: catalog/sources.desktop.in
+msgid "Picture of a person, and the age at a click."
+msgstr "Foto de una persona, y su edad al hacer clic."
+
+#: catalog/sources.desktop.in
+msgid "Weather of a station, in drawings."
+msgstr "El tiempo de una estación, en dibujos."
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory, network and battery."
+msgstr "Procesador, memoria, red y batería."
+
+#: catalog/sources.desktop.in
+msgid "Downloads files in the background."
+msgstr "Descarga archivos en segundo plano."
+
+#: catalog/sources.desktop.in
+msgid "Use and temperature of an NVIDIA card."
+msgstr "Uso y temperatura de una tarjeta NVIDIA."
+
+#: catalog/sources.desktop.in
+msgid "Battery, drawn large."
+msgstr "Batería, en dibujo grande."
+
+#: catalog/sources.desktop.in
+msgid "The time in hexadecimal."
+msgstr "La hora en hexadecimal."
+
+#: catalog/sources.desktop.in
+msgid "Counts the days since you last went out and talked to someone."
+msgstr "Cuenta los días desde que saliste de casa y hablaste con alguien."
+
+#: catalog/sources.desktop.in
+msgid "Unread messages in Gmail."
+msgstr "Mensajes sin leer en Gmail."
+
+#: catalog/sources.desktop.in
+msgid "Traffic of the network interfaces."
+msgstr "Tráfico de las interfaces de red."
+
+#: catalog/sources.desktop.in
+msgid "Users, processes and connections of the computer."
+msgstr "Usuarios, procesos y conexiones del equipo."
+
+#: catalog/sources.desktop.in
+msgid "Clock with the date and Internet time."
+msgstr "Reloj con la fecha y la hora de Internet."
+
+#: catalog/sources.desktop.in
+msgid "New, read and total messages in a local mailbox."
+msgstr "Mensajes nuevos, leídos y total de un buzón local."
+
+#: catalog/sources.desktop.in
+msgid "Animated Julia sets."
+msgstr "Conjuntos de Julia animados."
+
+#: catalog/sources.desktop.in
+msgid "Jupiter and its moons."
+msgstr "Júpiter y sus lunas."
+
+#: catalog/sources.desktop.in
+msgid "Switches between maps of the keyboard."
+msgstr "Cambia entre mapas de teclado."
+
+#: catalog/sources.desktop.in
+msgid "Processor, battery and time left of a laptop."
+msgstr "Procesador, batería y autonomía de un portátil."
+
+#: catalog/sources.desktop.in
+msgid "Battery, fan and temperature of a Lenovo laptop."
+msgstr "Batería, ventilador y temperatura de un portátil Lenovo."
+
+#: catalog/sources.desktop.in
+msgid "Conway's Game of Life."
+msgstr "El Juego de la Vida, de Conway."
+
+#: catalog/sources.desktop.in
+msgid "Graph of the load."
+msgstr "Gráfico de la carga."
+
+#: catalog/sources.desktop.in
+msgid "Explores the Mandelbrot set."
+msgstr "Explora el conjunto de Mandelbrot."
+
+#: catalog/sources.desktop.in
+msgid "Memory and swap in use, in blue."
+msgstr "Memoria y swap en uso, en azul."
+
+#: catalog/sources.desktop.in
+msgid "Memory and swap in use."
+msgstr "Memoria y swap en uso."
+
+#: catalog/sources.desktop.in
+msgid "MP3 player, with mpg123."
+msgstr "Reproductor de MP3, con mpg123."
+
+#: catalog/sources.desktop.in
+msgid "Graph of the traffic of each network interface."
+msgstr "Gráfico del tráfico de cada interfaz de red."
+
+#: catalog/sources.desktop.in
+msgid "Traffic of a network interface, and whether it is up."
+msgstr "Tráfico de una interfaz de red, y si está activa."
+
+#: catalog/sources.desktop.in
+msgid "Network interface"
+msgstr "Interfaz de red"
+
+#: catalog/sources.desktop.in
+msgid "Your luck, as in a Japanese temple."
+msgstr "Su suerte, como en un templo japonés."
+
+#: catalog/sources.desktop.in
+msgid "A small friend in the Dock."
+msgstr "Un pequeño amigo en el Dock."
+
+#: catalog/sources.desktop.in
+msgid "Keeps passwords and pastes them."
+msgstr "Guarda contraseñas y las pega."
+
+#: catalog/sources.desktop.in
+msgid "Board of small notes."
+msgstr "Tablón de notas."
+
+#: catalog/sources.desktop.in
+msgid "Tells which computers answer on the network."
+msgstr "Indica qué equipos responden en la red."
+
+#: catalog/sources.desktop.in
+msgid "Temperatures of the processor and of the graphics card."
+msgstr "Temperaturas del procesador y de la tarjeta gráfica."
+
+#: catalog/sources.desktop.in
+msgid "Volume mixer for PulseAudio and PipeWire."
+msgstr "Mezclador de volumen para PulseAudio y PipeWire."
+
+#: catalog/sources.desktop.in
+msgid "New messages in a POP3 mailbox."
+msgstr "Mensajes nuevos en un buzón POP3."
+
+#: catalog/sources.desktop.in
+msgid "New messages in up to six POP3 mailboxes."
+msgstr "Mensajes nuevos en hasta seis buzones POP3."
+
+#: catalog/sources.desktop.in
+msgid "Battery and power saving."
+msgstr "Batería y ahorro de energía."
+
+#: catalog/sources.desktop.in
+msgid "Dials a PPP connection and shows its traffic."
+msgstr "Marca una conexión PPP y muestra su tráfico."
+
+#: catalog/sources.desktop.in
+msgid "Sliding puzzle of 16 pieces."
+msgstr "Rompecabezas deslizante de 16 piezas."
+
+#: catalog/sources.desktop.in
+msgid "Volume and mute for PipeWire."
+msgstr "Volumen y silencio para PipeWire."
+
+#: catalog/sources.desktop.in
+msgid "Players of game servers."
+msgstr "Jugadores en servidores de juegos."
+
+#: catalog/sources.desktop.in
+msgid "Falling balls that draw a bell curve."
+msgstr "Bolitas que caen y dibujan la campana de Gauss."
+
+#: catalog/sources.desktop.in
+msgid "A walk with no direction."
+msgstr "Un paseo sin rumbo."
+
+#: catalog/sources.desktop.in
+msgid "Changes the resolution of the screen."
+msgstr "Cambia la resolución de la pantalla."
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and disk activity."
+msgstr "Procesador, memoria y actividad del disco."
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and network."
+msgstr "Procesador, memoria y red."
+
+#: catalog/sources.desktop.in
+msgid "Graphs of up to two processors and the memory."
+msgstr "Gráficos de hasta dos procesadores y de la memoria."
+
+#: catalog/sources.desktop.in
+msgid "The solar system, seen from above."
+msgstr "El sistema solar, visto desde arriba."
+
+#: catalog/sources.desktop.in
+msgid "Weather in space, from the GOES satellites."
+msgstr "El tiempo en el espacio, de los satélites GOES."
+
+#: catalog/sources.desktop.in
+msgid "Sticky notes on the desktop."
+msgstr "Notas adhesivas en el escritorio."
+
+#: catalog/sources.desktop.in
+msgid "Stopwatch: a click pauses it, a right click closes it."
+msgstr "Cronómetro: un clic lo pausa, el clic derecho lo cierra."
+
+#: catalog/sources.desktop.in
+msgid "Minesweeper."
+msgstr "Buscaminas."
+
+#: catalog/sources.desktop.in
+msgid "Memory, swap, disk activity and time since the start."
+msgstr "Memoria, swap, actividad del disco y tiempo encendido."
+
+#: catalog/sources.desktop.in
+msgid "Temperatures of the computer."
+msgstr "Temperaturas del equipo."
+
+#: catalog/sources.desktop.in
+msgid "Falling blocks to fit together."
+msgstr "Bloques que caen para encajar."
+
+#: catalog/sources.desktop.in
+msgid "Text that a command writes."
+msgstr "Texto que escribe un comando."
+
+#: catalog/sources.desktop.in
+msgid "Alarm, countdown and stopwatch."
+msgstr "Alarma, cuenta atrás y cronómetro."
+
+#: catalog/sources.desktop.in
+msgid "Plays videos of YouTube and PeerTube."
+msgstr "Reproduce vídeos de YouTube y PeerTube."
+
+#: catalog/sources.desktop.in
+msgid "Endless tunnel."
+msgstr "Túnel sin fin."
+
+#: catalog/sources.desktop.in
+msgid "Animated progress of SETI@home, which ended in 2020."
+msgstr "Progreso animado de SETI@home, que terminó en 2020."
+
+#: catalog/sources.desktop.in
+msgid "Time since the computer was turned on."
+msgstr "Tiempo desde que se encendió el equipo."
+
+#: catalog/sources.desktop.in
+msgid "Charge of the battery."
+msgstr "Carga de la batería."
+
+#: catalog/sources.desktop.in
+msgid "VPN connection, its time and traffic."
+msgstr "Conexión VPN, con tiempo y tráfico."
+
+#: catalog/sources.desktop.in
+msgid "Quality of a wireless connection."
+msgstr "Calidad de una conexión inalámbrica."
+
+#: catalog/sources.desktop.in
+msgid "Weather, forecast and maps of a station in the United States."
+msgstr "Tiempo, pronóstico y mapas de una estación de Estados Unidos."
+
+#: catalog/sources.desktop.in
+msgid "Weather station (4 letters, as KJFK)"
+msgstr "Estación meteorológica (4 letras, como KJFK)"
+
+#: catalog/sources.desktop.in
+msgid "Picture of the webcam."
+msgstr "Imagen de la cámara web."
+
+#: catalog/sources.desktop.in
+msgid "The test has no camera to show."
+msgstr "La prueba no tiene cámara que mostrar."
+
+#: catalog/sources.desktop.in
+msgid "State of zones hosted at XName."
+msgstr "Estado de las zonas alojadas en XName."
+
+#: catalog/sources.desktop.in
+msgid "Chooses a video mode."
+msgstr "Elige un modo de vídeo."
+
+#: catalog/sources.desktop.in
+msgid "Screen savers inside the tile."
+msgstr "Salvapantallas dentro del mosaico."
+
+#: catalog/sources.desktop.in
+msgid "Locks the session with XScreenSaver."
+msgstr "Bloquea la sesión con XScreenSaver."
+
 #: data/io.github.big_windowmaker.DockappCenter.desktop.in src/main.c
 #: src/window.c
 msgid "DockApp Center"
@@ -930,6 +1495,10 @@ msgstr "sensores de temperatura"
 #: src/details.c
 msgid "a Wi-Fi card"
 msgstr "una tarjeta Wi-Fi"
+
+#: src/details.c
+msgid "a camera"
+msgstr "una cámara"
 
 #: src/details.c
 msgid "running"
@@ -1044,8 +1613,8 @@ msgid "Several at once"
 msgstr "Varias a la vez"
 
 #: src/details.c
-msgid "Yes, in the X11 session"
-msgstr "Sí, en la sesión X11"
+msgid "Yes"
+msgstr "Sí"
 
 #: src/details.c
 msgid "No"
@@ -1126,8 +1695,25 @@ msgid "It has no signature: be sure of where it came from."
 msgstr "No tiene firma: asegúrese de su procedencia."
 
 #: src/local.c
-msgid "This file is not a program: its permissions do not let it run."
-msgstr "Este archivo no es un programa: sus permisos no dejan ejecutarlo."
+#, c-format
+msgid "It is already installed, as %s."
+msgstr "Ya está instalado, como %s."
+
+#: src/local.c
+msgid ""
+"This is source code. It is built here, apart from your files and the "
+"network, and goes only in your home."
+msgstr ""
+"Esto es código fuente. Se compila aquí, aislado de sus archivos y de la red, "
+"y queda solo en su carpeta personal."
+
+#: src/local.c
+msgid ""
+"This file is not a program, a source archive (.tar.gz, .zip), a .desktop "
+"file or a package."
+msgstr ""
+"Este archivo no es un programa, un paquete de código fuente (.tar.gz, .zip), "
+"un archivo .desktop ni un paquete del sistema."
 
 #: src/local.c
 msgid "The arguments have a quote that does not close."
@@ -1143,12 +1729,48 @@ msgid "Give it a name."
 msgstr "Póngale un nombre."
 
 #: src/local.c
+#, c-format
+msgid ""
+"It is built, but does not run without these packages, which were not "
+"installed: %s"
+msgstr ""
+"Está compilado, pero no funciona sin estos paquetes, que no se instalaron: %s"
+
+#: src/local.c
+msgid ""
+"It has several programs. Which one is the dockapp? The likeliest is chosen."
+msgstr ""
+"Tiene varios programas. ¿Cuál es el dockapp? El más probable ya está elegido."
+
+#: src/local.c
+#, c-format
+msgid ""
+"%s\n"
+"What the build said is in %s"
+msgstr ""
+"%s\n"
+"Lo que dijo la compilación está en %s"
+
+#: src/local.c
+#, c-format
+msgid "It is built. To run it needs these packages: %s"
+msgstr "Está compilado. Para funcionar necesita estos paquetes: %s"
+
+#: src/local.c
 msgid "The package was not installed."
 msgstr "El paquete no se instaló."
 
 #: src/local.c
-msgid "Program, .desktop file or package"
-msgstr "Programa, archivo .desktop o paquete"
+msgid "The list of your own dockapps could not be read."
+msgstr "No se pudo leer la lista de sus dockapps."
+
+#: src/local.c
+msgid "Building it… This can take a minute."
+msgstr "Compilando… Puede tardar un minuto."
+
+#: src/local.c
+msgid "Program, source archive, .desktop file or package"
+msgstr "Programa, código fuente (.tar.gz, .zip), archivo .desktop o paquete"
 
 #: src/local.c src/window.c
 msgid "_Cancel"
@@ -1283,6 +1905,59 @@ msgstr "Elija dónde queda. Un icono que ya esté allí deja sitio."
 msgid "First free _place"
 msgstr "_Primer lugar libre"
 
+#: src/source.c
+msgid "This archive could not be opened."
+msgstr "No se pudo abrir este archivo."
+
+#: src/source.c
+msgid ""
+"It did not build: its code is too old for this system, or needs changes."
+msgstr ""
+"No compiló: su código es demasiado antiguo para este sistema, o necesita "
+"cambios."
+
+#: src/source.c
+msgid "There is no program in it: it can be a library or a theme."
+msgstr "No contiene ningún programa: puede ser una biblioteca o un tema."
+
+#: src/source.c
+#, c-format
+msgid "It was written for something that is no longer there: %s"
+msgstr "Se escribió para algo que ya no existe: %s"
+
+#: src/source.c
+msgid "Its source could not be downloaded. Check the network and try again."
+msgstr ""
+"No se pudo descargar el código fuente. Compruebe la red e inténtelo de nuevo."
+
+#: src/source.c
+msgid ""
+"What is at its address now is not the source that was tested. It was not "
+"used."
+msgstr ""
+"Lo que hay ahora en su dirección no es el código fuente que se probó. No se "
+"usó."
+
+#: src/source.c
+msgid ""
+"The compiler or a library it needs could not be downloaded. Check the "
+"network, or update the system, and try again."
+msgstr ""
+"No se pudo descargar el compilador o una biblioteca que necesita. Compruebe "
+"la red, o actualice el sistema, e inténtelo de nuevo."
+
+#: src/source.c
+msgid "It took more than 15 minutes to build, and was stopped."
+msgstr "La compilación pasó de 15 minutos y se detuvo."
+
+#: src/source.c
+msgid "The build stopped before its end."
+msgstr "La compilación se detuvo antes de terminar."
+
+#: src/source.c
+msgid "Another dockapp is being built. Wait for it to end."
+msgstr "Se está compilando otro dockapp. Espere a que termine."
+
 #: src/window.c
 msgid "This computer has no battery."
 msgstr "Este equipo no tiene batería."
@@ -1300,6 +1975,10 @@ msgid "This computer has no Wi-Fi card."
 msgstr "Este equipo no tiene tarjeta Wi-Fi."
 
 #: src/window.c
+msgid "This computer has no camera."
+msgstr "Este equipo no tiene cámara."
+
+#: src/window.c
 msgid "Only for the Wayland session."
 msgstr "Solo para la sesión Wayland."
 
@@ -1313,11 +1992,11 @@ msgstr "Solo para la sesión X11."
 
 #: src/window.c
 msgid ""
-"This window manager is older than the Center and does not let it change the "
-"Dock and the Clip. Update the system and log in again."
+"Log out and in again: the window manager in use is from before the Center, "
+"and does not let it change the Dock and the Clip."
 msgstr ""
-"Este gestor de ventanas es más antiguo que el Centro y no le deja cambiar el "
-"Dock y el Clip. Actualice el sistema y vuelva a iniciar sesión."
+"Cierre la sesión y vuelva a entrar: el gestor de ventanas en uso es anterior "
+"a la Central y no le deja cambiar el Dock y el Clip."
 
 #: src/window.c
 msgid "There is no room there. Pick another place."
@@ -1532,8 +2211,16 @@ msgid "F_orget…"
 msgstr "Olvi_dar…"
 
 #: src/window.c
+msgid "U_ninstall…"
+msgstr "De_sinstalar…"
+
+#: src/window.c
 msgid "U_ninstall package…"
 msgstr "_Desinstalar paquete…"
+
+#: src/window.c
+msgid "None: built here from its source"
+msgstr "Ninguno: compilado aquí, del código fuente"
 
 #: src/window.c
 msgid "size not known"
@@ -1678,6 +2365,78 @@ msgid "Installing…"
 msgstr "Instalando…"
 
 #: src/window.c
+msgid "What it _said"
+msgstr "Lo que _dijo"
+
+#: src/window.c
+#, c-format
+msgid "It is built, and needs these packages to run: %s"
+msgstr "Está compilado, y necesita estos paquetes para funcionar: %s"
+
+#: src/window.c
+msgid "Cancelling…"
+msgstr "Cancelando…"
+
+#: src/window.c
+msgid "Downloading and building it…"
+msgstr "Descargando y compilando…"
+
+#: src/window.c
+#, c-format
+msgid ""
+"No package of this system has it. Its source comes from %s and is built "
+"here, apart from your files and the network. It goes only in your home, and "
+"leaves with Uninstall.\n"
+"\n"
+"It is an old program of other people: in the Dock it can do all that you can."
+msgstr ""
+"Ningún paquete de este sistema lo trae. Su código fuente viene de %s y se "
+"compila aquí, aislado de sus archivos y de la red. Queda solo en su carpeta "
+"personal y se quita con Desinstalar.\n"
+"\n"
+"Es un programa antiguo, hecho por otras personas: en el Dock puede hacer "
+"todo lo que usted puede."
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"\n"
+"It also needs these packages, for the whole system: %s"
+msgstr ""
+"\n"
+"\n"
+"También necesita estos paquetes, para todo el sistema: %s"
+
+#: src/window.c
+msgid "Install this dockapp from its source?"
+msgstr "¿Instalar este dockapp desde el código fuente?"
+
+#: src/window.c
+msgid "Remove it from the Dock or the Clip first."
+msgstr "Quítela antes del Dock o del Clip."
+
+#: src/window.c
+msgid "Uninstall this dockapp?"
+msgstr "¿Desinstalar este dockapp?"
+
+#: src/window.c
+msgid ""
+"What was built from its source is deleted. Its settings in your home stay."
+msgstr ""
+"Lo que se compiló del código fuente se borra. Sus preferencias en su carpeta "
+"personal se quedan."
+
+#: src/window.c
+msgid "_Uninstall"
+msgstr "_Desinstalar"
+
+#: src/window.c
+#, c-format
+msgid "%s was uninstalled."
+msgstr "%s se desinstaló."
+
+#: src/window.c
 #, c-format
 msgid ""
 "%s was uninstalled, but an icon of it is still there. Remove it with the "
@@ -1732,21 +2491,12 @@ msgid "Uninstall this package?"
 msgstr "¿Desinstalar este paquete?"
 
 #: src/window.c
-msgid "_Uninstall"
-msgstr "_Desinstalar"
-
-#: src/window.c
-#, c-format
-msgid "%s was uninstalled."
-msgstr "%s se desinstaló."
-
-#: src/window.c
 msgid "Uninstalling…"
 msgstr "Desinstalando…"
 
 #: src/window.c
-msgid "Remove it from the Dock or the Clip first."
-msgstr "Quítela antes del Dock o del Clip."
+msgid "It leaves My dockapps, and what was built from its source is deleted."
+msgstr "Sale de Mis dockapps, y lo que se compiló del código fuente se borra."
 
 #: src/window.c
 #, c-format
@@ -1798,6 +2548,10 @@ msgstr "Este valor no es válido: %s"
 #: src/window.c
 msgid "It is in My dockapps. Test it here before you add it."
 msgstr "Está en Mis dockapps. Pruébela aquí antes de añadirla."
+
+#: src/window.c
+msgid "This version of the Center does not know that dockapp."
+msgstr "Esta versión de la Central no conoce ese dockapp."
 
 #: src/window.c
 msgid "Volume and music go back to their places in the Dock at the next login."
@@ -1959,5 +2713,18 @@ msgid "Start with the _session"
 msgstr "I_niciar con la sesión"
 
 #: src/window.c
+msgid "Add anothe_r"
+msgstr "Añadir ot_ro"
+
+#: src/window.c
 msgid "The list of dockapps is missing."
 msgstr "Falta la lista de dockapps."
+
+#~ msgid "Days since the last time you did something."
+#~ msgstr "Días desde la última vez que hizo algo."
+
+#~ msgid "Yes, in the X11 session"
+#~ msgstr "Sí, en la sesión X11"
+
+#~ msgid "This file is not a program: its permissions do not let it run."
+#~ msgstr "Este archivo no es un programa: sus permisos no dejan ejecutarlo."

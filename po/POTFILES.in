@@ -1,8 +1,10 @@
 catalog/dockapps.desktop.in
+catalog/sources.desktop.in
 data/io.github.big_windowmaker.DockappCenter.desktop.in
 src/details.c
 src/local.c
 src/main.c
 src/packages.c
 src/picker.c
+src/source.c
 src/window.c

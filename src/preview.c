@@ -174,7 +174,7 @@ static GPtrArray *sandbox_command(const PreviewSpec *spec, const char *directory
 	if (spec->home)
 		add(argv, "--ro-bind", spec->home, "/run/home", NULL);
 	if (spec->program)
-		add(argv, "--ro-bind", spec->program, spec->argv[0], NULL);
+		add(argv, "--ro-bind", spec->program, spec->program, NULL);
 	add(argv, "--remount-ro", "/dev", "--remount-ro", "/", NULL);
 	add(argv, "--chdir", "/home/demo", "--setenv", "HOME", "/home/demo", "--setenv", "USER", "demo", "--setenv",
 	    "PATH", "/usr/bin", "--setenv", "XDG_RUNTIME_DIR", "/run/user/1000", "--setenv", "WAYLAND_DISPLAY",

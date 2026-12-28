@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/actions/workflows/ci.yml"><img src="https://github.com/big-windowmaker/big-wm-dockapp-center/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-informational" alt="Versão 0.1.0"></a>
+  <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-informational" alt="Versão 0.2.0"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later">
   <img src="https://img.shields.io/badge/sess%C3%B5es-X11%20%7C%20Wayland-555" alt="X11 e Wayland">
   <img src="https://img.shields.io/badge/GTK-3-4a86cf" alt="GTK 3">
@@ -44,7 +44,9 @@ reúne todos os do Big WindowMaker numa janela só.
 | ✅ | **Adicionar, mover e remover** | Sem reiniciar o gerenciador de janelas, com **Desfazer** e com a escolha de iniciar ou não com a sessão. |
 | ⚙️ | **Configurar** | Opções como latitude, fuso e aeroporto numa janela; a cópia em uso reinicia com o valor novo. |
 | 📦 | **Instalar e desinstalar** | Pelo instalador do sistema, com a sua senha. O que a sessão exige não é desinstalado. |
-| 🧩 | **Dockapps próprios** | Um programa, um `.desktop` ou um pacote seu entra em **Meus dockapps**. Nada roda antes de você testar ou adicionar. |
+| 🏗️ | **134 do código-fonte** | Dockapps que nenhum pacote traz: a Central baixa, confere e compila isolado, só para você, sem senha. |
+| 🔁 | **Mais de uma cópia** | **Adicionar outro** põe o mesmo dockapp de novo, no Dock ou no Clip. |
+| 🧩 | **Dockapps próprios** | Um programa, o código-fonte baixado da internet, um `.desktop` ou um pacote seu entra em **Meus dockapps**. Nada roda antes de você testar ou adicionar. |
 | 🌗 | **Claro e escuro** | Segue o tema do Big WindowMaker. |
 
 ## 📊 Dados gerais
@@ -53,11 +55,11 @@ reúne todos os do Big WindowMaker numa janela só.
 |---|---|
 | **Comando** | `big-wm-dockapp-center` |
 | **Pacotes** | `big-wm-dockapp-center` (o aplicativo) e `big-wm-dockapp-catalog` (a lista, que o menu e o login também leem) |
-| **Versão** | 0.1.0, de 27 de dezembro de 2026 ([mudanças](CHANGELOG.md), [Releases](https://github.com/big-windowmaker/big-wm-dockapp-center/releases)) |
+| **Versão** | 0.2.0 ([mudanças](CHANGELOG.md), [Releases](https://github.com/big-windowmaker/big-wm-dockapp-center/releases)) |
 | **Sistema** | Big WindowMaker, BigLinux e Manjaro, `x86_64` |
 | **Sessões** | Window Maker (X11) e wlmaker (Wayland), com ou sem XWayland |
-| **Catálogo** | 56 programas de 48 pacotes: 46 rodam no X11, 41 pelo XWayland e 10 são nativos do wlmaker |
-| **Teste no quadro** | 26 ao vivo, 27 com dados de demonstração e 3 só em imagem |
+| **Catálogo** | 190 programas: 56 de 48 pacotes (46 rodam no X11, 41 pelo XWayland e 10 são nativos do wlmaker) e 134 compilados do código-fonte |
+| **Teste no quadro** | dos pacotes, 26 ao vivo, 27 com dados de demonstração e 3 só em imagem |
 | **Feito em** | C, GTK 3, cairo e libwayland-server |
 | **Idiomas** | português do Brasil, espanhol e inglês |
 | **Leve** | 13,8 MiB de memória, nenhum uso de CPU com a janela parada e nada em execução depois de fechada |
@@ -103,9 +105,9 @@ reúne todos os do Big WindowMaker numa janela só.
 Baixe e confira os dois pacotes da [última versão](https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest):
 
 ```sh
-endereco=https://github.com/big-windowmaker/big-wm-dockapp-center/releases/download/v0.1.0
-curl -fLO "$endereco/big-wm-dockapp-center-0.1.0-1-x86_64.pkg.tar.zst"
-curl -fLO "$endereco/big-wm-dockapp-catalog-0.1.0-1-any.pkg.tar.zst"
+endereco=https://github.com/big-windowmaker/big-wm-dockapp-center/releases/download/v0.2.0
+curl -fLO "$endereco/big-wm-dockapp-center-0.2.0-1-x86_64.pkg.tar.zst"
+curl -fLO "$endereco/big-wm-dockapp-catalog-0.2.0-1-any.pkg.tar.zst"
 curl -fLO "$endereco/SHA256SUMS"
 sha256sum -c SHA256SUMS
 sudo pacman -Syu
@@ -116,9 +118,9 @@ Abra pelo menu de aplicativos, em **Central de DockApps**, ou com `big-wm-dockap
 
 > [!IMPORTANT]
 > Para **pôr, mover e remover** dockapps, a Central precisa de um gerenciador de janelas que aceite a mudança com a
-> sessão aberta: `windowmaker` `1:0.96.0.r130.g558e67f-32` ou `wlmaker` `1:0.8.r96.g5576886-35`, do
+> sessão aberta: `windowmaker` `1:0.96.0.r130.g558e67f-32` ou `wlmaker` `1:0.8.r96.g5576886-35` (`-37` para mais de uma cópia), do
 > [Big WindowMaker](https://github.com/big-windowmaker/packages), ou mais novos. Confira com
-> `pacman -Q windowmaker wlmaker`. Se o `pacman -Syu` ainda não trouxe essas versões, a galeria, o teste e a instalação já
+> `pacman -Q windowmaker wlmaker` e, depois de atualizar, saia e entre na sessão. Se o `pacman -Syu` ainda não trouxe essas versões, a galeria, o teste e a instalação já
 > funcionam, e a Central avisa que o Dock não pode ser mudado.
 
 ### Remover
@@ -140,7 +142,7 @@ O pacman instala todas as obrigatórias.
 | `bubblewrap` | isolar o dockapp em teste |
 | `xorg-xwayland` | testar os dockapps do X11 |
 | `dbus`, `python`, `python-gobject` | os serviços inventados das demonstrações: música, bandeja, pendrive |
-| `bash`, `pacman`, `libarchive` | baixar um pacote só para o teste, sem instalar |
+| `bash`, `pacman`, `libarchive`, `curl` | baixar um pacote só para o teste e compilar do código-fonte, sem instalar o compilador |
 | `glibc`, `hicolor-icon-theme` | base e ícone |
 | `big-wm-dockapp-catalog` | a lista e as imagens dos dockapps |
 
@@ -169,6 +171,12 @@ Para compilar: `git`, `meson`, `gettext`, `glib2-devel` e `wayland-protocols`; p
 **Desinstalar pacote…** tira o programa do sistema, para todos os usuários, e diz antes o que mais sai junto.
 
 Para um programa seu: **Mais → Adicionar dockapp local…**, com o arquivo e um nome. Ele fica em **Meus dockapps**.
+
+Baixou o código-fonte de um dockapp, por exemplo do [dockapps.net](https://www.dockapps.net/)? Escolha o próprio `.tar.gz` ali
+mesmo: a Central compila, mostra o programa que saiu e o cadastra.
+
+A página **[big-windowmaker.github.io/dockapps](https://big-windowmaker.github.io/dockapps/)** tem todos eles com imagem e
+download; **Instalar pela Central** abre a janela no dockapp escolhido.
 
 ## ⌨️ Teclado
 
@@ -204,11 +212,32 @@ antes dele, **Instalar** diz que nenhum repositório tem o pacote. O
 
 Os que começam com `wlm`, o `big-wm-tray` e o `wmake-zones-wl` são nativos do Wayland e só aparecem no wlmaker.
 
+### 🏗️ Do código-fonte
+
+<details>
+<summary>Os 134 que a Central baixa e compila</summary>
+
+| Categoria | Programas |
+|---|---|
+| 🕒 Relógios e calendário | `asbeats`, `astime`, `hvclock`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmstopwatch`, `wmtimer` |
+| 🖥️ Sistema | `allin1`, `asmem`, `asmon`, `bubblefishymon`, `cputnik`, `wmacpi`, `wmapcups`, `wmAppKill`, `wmarchup`, `wmbatteries`, `wmbluecpu`, `wmbubble`, `wmc2d`, `wmcms`, `wmcoremap`, `wmcpu`, `wmcpumon`, `wmdiskmon`, `wmdl`, `wmfan`, `wmfire`, `wmforkplop`, `wmfu`, `wmgpumon`, `wmHBattery`, `wmlaptop`, `wmlenovo`, `wmload`, `wmmemfree`, `wmmemmon`, `wmpixeltemp`, `wmpower`, `wmscript`, `wmsm`, `wmSMPmon`, `wmsysmon`, `wmtemp`, `wmupmon`, `wmvolt` |
+| 🌐 Rede e energia | `btdockapp`, `wmbiff`, `wmbluetooth`, `wmdonkeymon`, `wmDownload`, `wmdropbox`, `wmget`, `wmHGmail`, `wmifs`, `wminet`, `wmjmail`, `wmnd`, `wmnetload`, `wmping`, `wmpop3`, `wmpop3lb`, `wmppp`, `wmqstat`, `wmvpn`, `wmwave`, `wmXName` |
+| 🔊 Som e música | `AlsaMixer.app`, `Mixer.app`, `PulseMixer.app`, `wmcdplay`, `wmmp3`, `wmpmixer`, `wmpwvol`, `wmtube` |
+| 🌤️ Clima e céu | `dwgo`, `Temperature.app`, `wmfrog`, `wmJupiter`, `wmSolar`, `wmSpaceWeather`, `wmufo`, `wmweather+` |
+| 🧰 Ferramentas | `docker`, `fookb`, `paginator`, `peksystray`, `wmalauncher`, `wmbright`, `wmbrightness`, `wmcp`, `wmdia`, `wmempty`, `wmfelica`, `wmkeys`, `wmpasman`, `wmpinboard`, `wmressel`, `wmstickynotes`, `wmsystray`, `wmtext`, `wmwebcam`, `wmxres`, `XScreenSaver.App` |
+| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmhikikomori`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
+
+</details>
+
+São programas antigos, escritos por muita gente; o [catálogo](docs/01-catalogo.md#do-código-fonte) diz de onde vem cada um e a
+[instalação](docs/05-instalacao.md#do-código-fonte), o que fica isolado e o que não.
+
 ## 🆘 Ajuda e problemas
 
 | O que aparece | O que fazer |
 |---|---|
-| "Este gerenciador de janelas é mais antigo que a Central…" | Atualize o `windowmaker` ou o `wlmaker` ([versões](#pelos-pacotes-desta-página)) e saia e entre na sessão. |
+| "Saia da sessão e entre de novo…" | A sessão aberta ainda usa o gerenciador de janelas de antes da atualização. Se o aviso continuar depois do login, atualize o `windowmaker` ou o `wlmaker` ([versões](#pelos-pacotes-desta-página)). |
+| "Não compilou…" | **O que ele disse** mostra o registro. O programa pode depender de algo que não existe mais. |
 | O dockapp não cabe onde você quer | Escolha outro lugar no mapa, ou deixe em **Primeiro lugar livre**. |
 | "Este computador não tem bateria" (ou sensor, ou Wi-Fi) | O teste mostra dados inventados. O programa não funciona sem o aparelho. |
 | O pacote não é encontrado | Atualize a lista com `sudo pacman -Syu`. Alguns dockapps vêm do repositório [`[big-wm]`](https://github.com/big-windowmaker/repo#ativar). |
@@ -243,11 +272,13 @@ DOCKAPP_CENTER_SOURCE="git+file://$PWD/.." makepkg -si
 | Caminho | O que é |
 |---|---|
 | `catalog/dockapps.desktop.in` | o catálogo; os campos estão descritos em `src/catalog.h` |
+| `catalog/sources.desktop.in` | os dockapps compilados do código-fonte |
 | `catalog/previews/` | a imagem de cada dockapp |
 | `src/window.c`, `picker.c`, `details.c`, `local.c` | a interface |
 | `src/preview.c`, `stage.c`, `preview-init.c` | o teste: um compositor Wayland mínimo dentro da janela e o isolamento com `bubblewrap` |
 | `src/session*.c` | o Dock e o Clip: propriedades X no Window Maker, `zwlmaker_dock_control_v1` no wlmaker |
 | `src/packages.c`, `fetch.c`, `fetch-package.sh` | o que o pacman sabe, e baixar um pacote só para o teste |
+| `src/source.c`, `data/build/` | baixar, conferir e compilar o código-fonte, isolado |
 | `src/store.c` | favoritos e `~/.config/big-wm/dockapps.ini`, que os scripts da sessão também leem |
 | `data/demo/` | os dados inventados das demonstrações |
 
@@ -265,7 +296,8 @@ DOCKAPP_CENTER_SOURCE="git+file://$PWD/.." makepkg -si
 
 ## 🤝 Contribuir
 
-Um dockapp novo entra com uma seção em `catalog/dockapps.desktop.in` e uma imagem de 64 × 64 em
+Um dockapp novo entra com uma seção em `catalog/dockapps.desktop.in` (de pacote) ou `catalog/sources.desktop.in` (do
+código-fonte) e uma imagem de 64 × 64 em
 `catalog/previews/ID.png`; `meson test` confere os dois. `tools/check-coverage.py` acusa um pacote do `big-dockapps` fora
 do catálogo e um do catálogo fora da lista da ISO.
 
@@ -291,7 +323,8 @@ Traduções ficam em `po/`. Depois de mudar um texto do programa, rode `meson co
 **DockApp Center** finds, tries and places the dockapps of [Big WindowMaker](https://github.com/big-windowmaker), on X11
 (Window Maker) and Wayland (wlmaker). Each dockapp runs live inside the window, in a sandbox, before you use it. A map of
 the Dock and the Clip then lets you pick its place, also between two icons, without restarting the window manager. It also
-installs and uninstalls packages through the system's installer and accepts your own dockapps.
+installs and uninstalls packages through the system's installer, builds 134 more dockapps from their source in a sandbox, and
+accepts your own, as a program or as a source archive.
 
 Download both packages from the [latest release](https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest),
 check them with `sha256sum -c SHA256SUMS` and install them with `sudo pacman -U ./big-wm-dockapp-*.pkg.tar.zst`. Changing

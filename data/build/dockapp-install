@@ -1,0 +1,172 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Gets the source of a dockapp and builds it in DEST, for this user only:
+#
+#   dockapp-install DEST SUBDIR SHA256 URL|FILE...
+#
+# SUBDIR and SHA256 may be empty. The first address that gives a file with that
+# SHA-256 is used. What DEST had stays there if this fails. Prints:
+#
+#   program<TAB>PATH     each program built, the likeliest dockapp first
+#   package<TAB>NAME     a package it needs to run, not installed here
+#   missing<TAB>NAME     it did not build for lack of this, of no known package
+#
+# Exit status: that of dockapp-build; 6 the source could not be had; 7 it is not
+# the file with that SHA-256 any more; 8 what builds it could not be had; 9 it
+# took too long. SIGTERM ends it, with what DEST had back in its place.
+# Compilers and libraries that this computer lacks are downloaded for the build
+# and thrown away: nothing is installed.
+set -u
+here=$(dirname -- "$(readlink -f -- "$0")")
+fetch=${DOCKAPP_CENTER_FETCH:-$here/../fetch-package}
+
+dest=${1:?} subdir=$2 sha256=$3
+shift 3
+parent=$(dirname -- "$dest")
+kept=$parent/.${dest##*/}.before
+old=$parent/.${dest##*/}.old
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/big-wm-dockapp-build
+mkdir -p -- "$cache" "$parent" || exit 1
+exec 9>"$cache/lock" && flock 9 || exit 1
+
+# What was built or unpacked can deny even its owner.
+discard() {
+	[ ! -d "$1" ] || chmod -R u+rwX -- "$1"
+	rm -rf -- "${1:?}"
+}
+# Not built: what was there comes back. Also after a run that was cut short.
+restore() {
+	[ ! -e "$kept" ] || { discard "$dest" && mv -T -- "$kept" "$dest"; }
+}
+discard "$old"
+restore || exit 1
+# One runs at a time: these were left by one that was cut short.
+for work in "$cache"/build.*; do
+	discard "$work"
+done
+work=$(mktemp -d "$cache/build.XXXXXX") || exit 1
+child='' building=''
+# shellcheck disable=SC2329 # by the trap below
+cleanup() {
+	[ -z "$child" ] || { kill "$child" && wait "$child"; } 2>/dev/null
+	[ -z "$building" ] || discard "$dest"
+	restore
+	discard "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+# In the background, so that a signal is not left for when it ends.
+run() {
+	"$@" 9>&- &
+	child=$!
+	wait "$child"
+	local status=$?
+	child=
+	return "$status"
+}
+
+archive=''
+changed=0
+for address; do
+	case $address in
+	http://* | https://*)
+		name=${address%%[?#]*}
+		file=$work/${name##*/}
+		run curl -fsSL --proto '=http,https' --proto-redir '=http,https' --connect-timeout 15 --max-time 180 \
+			--max-filesize 60000000 -A 'big-wm-dockapp-center' -o "$file" -- "$address" || continue ;;
+	*) file=$address ;;
+	esac
+	if [ -n "$sha256" ] && [ "$(sha256sum <"$file")" != "$sha256  -" ]; then
+		echo "$address: not the file it should be" >&2
+		changed=1
+		continue
+	fi
+	archive=$file
+	break
+done
+[ -n "$archive" ] || exit $((6 + changed))
+
+# Packages of what old programs ask for: "build" ones only make it.
+package_of() {
+	case $1 in
+	gtk/* | gdk/* | gtk+-2.0) echo gtk2 ;;
+	gdk-pixbuf/gdk-pixbuf-xlib.h | gdk-pixbuf-xlib/* | gdk-pixbuf-xlib-2.0) echo gdk-pixbuf-xlib ;;
+	imake | meson | cmake | autoconf | automake | libtool | gettext | bison | flex) echo build "$1" ;;
+	X11/xpm.h) echo libxpm ;;
+	X11/Xaw/*) echo libxaw ;;
+	alsa/* | -lasound | alsa) echo alsa-lib ;;
+	argtable2.h | argtable2) echo argtable ;;
+	boost/*) echo build boost ;;
+	curl/* | -lcurl | libcurl) echo curl ;;
+	Imlib2.h | imlib2) echo imlib2 ;;
+	ical.h | libical/* | -lical) echo libical ;;
+	jpeglib.h | -ljpeg) echo libjpeg-turbo ;;
+	mpd/* | libmpdclient) echo libmpdclient ;;
+	pulse/* | libpulse) echo libpulse ;;
+	sensors/* | -lsensors) echo lm_sensors ;;
+	sndio.h) echo sndio ;;
+	usb.h | -lusb) echo libusb-compat ;;
+	libv4l* | -lv4l*) echo v4l-utils ;;
+	xosd.h | -lxosd) echo xosd ;;
+	libdockapp/* | dockapp | dockapp.h) echo libdockapp ;;
+	libupsclient) echo nut ;;
+	esac
+}
+
+extra=() runtime=()
+command -v gcc >/dev/null || extra+=(gcc)
+command -v make >/dev/null || extra+=(make)
+command -v pkg-config >/dev/null || extra+=(pkgconf)
+
+# Unpacks the packages of extra in $work/root, without installing them.
+fetch_extra() {
+	[ ${#extra[@]} -gt 0 ] || return 0
+	mkdir -p "$work/packages"
+	# pacman wants to be root: it is, in a namespace that can write only there.
+	run bwrap --unshare-user --uid 0 --gid 0 --unshare-pid --die-with-parent --ro-bind / / --dev /dev --proc /proc \
+		--bind "$work" "$work" "$fetch" "$work/packages" "${extra[@]}" >&2
+}
+
+[ ! -e "$dest" ] || mv -T -- "$dest" "$kept" || exit 1
+building=1
+for _ in 1 2 3 4; do
+	root=
+	if [ ${#extra[@]} -gt 0 ]; then
+		fetch_extra || exit 8
+		root=$work/packages/root
+	fi
+	# The program is not trusted with the size of its log.
+	DOCKAPP_BUILD_ROOT=$root run timeout --kill-after=5 900 "$here/dockapp-build" "$archive" "$dest" "$subdir" \
+		>"$work/result" 2> >(head -c 4M >&2; exec cat >/dev/null)
+	status=$?
+	[ "$status" != 124 ] && [ "$status" != 137 ] || exit 9
+	[ "$status" = 5 ] || break
+	known=
+	while IFS=$'\t' read -r _ need; do
+		read -r first second <<<"$(package_of "$need")"
+		package=${second:-$first}
+		[ -n "$package" ] || continue
+		case " ${extra[*]} " in *" $package "*) continue ;; esac
+		extra+=("$package") known=1
+		[ -n "$second" ] || runtime+=("$package")
+	done < <(grep '^needs' "$work/result")
+	[ -n "$known" ] || break
+	discard "$dest"
+	discard "$work/packages"
+done
+if [ "$status" != 0 ]; then
+	sed -n 's/^needs/missing/p' "$work/result"
+	exit "$status"
+fi
+building=''
+# Renamed first: what is half deleted must not come back.
+[ ! -e "$kept" ] || { mv -T -- "$kept" "$old" && discard "$old"; }
+# The build runs the archive's own programs, which can write there too.
+while IFS=$'\t' read -r key path; do
+	[ "$key" = program ] && [ "$path" = "$dest/start/${path##*/}" ] && [ -f "$path" ] && printf 'program\t%s\n' "$path"
+done <"$work/result"
+for package in "${runtime[@]}"; do
+	pacman -Qq -- "$package" >/dev/null 2>&1 || printf 'package\t%s\n' "$package"
+done
+exit 0
