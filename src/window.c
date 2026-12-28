@@ -2454,7 +2454,12 @@ GtkWidget *window_new(GtkApplication *application)
 	GtkWidget *card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 	gtk_box_pack_start(GTK_BOX(card), build_preview(window), FALSE, FALSE, 0);
 	gtk_box_pack_start(GTK_BOX(card), build_description(window), TRUE, TRUE, 0);
-	gtk_box_pack_start(GTK_BOX(box), card, TRUE, TRUE, 0);
+	GtkWidget *scrolled = gtk_scrolled_window_new(NULL, NULL);
+	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+	gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(scrolled), FALSE);
+	gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scrolled), TRUE);
+	gtk_container_add(GTK_CONTAINER(scrolled), card);
+	gtk_box_pack_start(GTK_BOX(box), scrolled, TRUE, TRUE, 0);
 	gtk_box_pack_start(GTK_BOX(box), build_actions(window), FALSE, FALSE, 0);
 	gtk_container_add(GTK_CONTAINER(window->window), box);
 
