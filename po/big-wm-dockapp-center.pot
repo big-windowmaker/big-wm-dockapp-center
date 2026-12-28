@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 19:25-0300\n"
+"POT-Creation-Date: 2026-12-27 23:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -455,7 +455,7 @@ msgstr ""
 msgid "sound;audio;mixer;mute;"
 msgstr ""
 
-#: catalog/dockapps.desktop.in
+#: catalog/dockapps.desktop.in catalog/sources.desktop.in
 msgid "Moves a pretend volume; your sound does not change."
 msgstr ""
 
@@ -851,6 +851,550 @@ msgstr ""
 msgid "xeyes;mouse;native;"
 msgstr ""
 
+#: catalog/sources.desktop.in
+msgid "Processor, memory, swap and battery in one tile."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Three volume sliders of the ALSA mixer."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "The time in Swatch beats, a thousand to the day."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Memory, cache and swap in use."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Load, memory and swap as bars."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Analog clock with the date."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Bubbles, a duck and fish that follow the load and the memory."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Connects and disconnects a Bluetooth device with a click."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Graph of the processor and of the memory."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Tray for the icons of other programs."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Temperature of several weather stations."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Shows and switches the keyboard layout."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Clock that opens a calendar."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Chess in 64 pixels."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Three volume sliders."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Workspaces and their windows in miniature."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Volume sliders for PulseAudio and PipeWire."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Temperature of a weather station."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Weather station (4 letters, as SBGR)"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Timers for the washing machine and the dryer."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Battery charge and time left."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Button that starts a program, with your picture."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Program that it opens"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Its picture (.png or .svg)"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "State of an APC power supply, through apcupsd."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Lists your programs and ends one with a double click."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Tells when the system has updates."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Up to two batteries, power use and temperature."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "New messages in up to five mailboxes."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Binary clock."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Your biorhythm, from your date of birth."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Blue digital clock."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Blue graph of the processor."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Connected Bluetooth devices and their batteries."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Brightness and gamma of the screen."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Brightness of the screen."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Jar of water where bubbles show the load, with a duck."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Frequency, use and temperature of the cores."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Clock with the date and the keyboard layout."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Month calendar with the events of an iCalendar file."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "CD player."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Cellular automata."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Fractals drawn point by point, by chance."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Animated picture."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and swap in use."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "One light for each logical processor."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Switches between the workspaces."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory, disk and interrupts."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Activity of each processor."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Text of a command over a picture, as on a slide."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Space in use on the disks."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Disk (as /dev/sda1)"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Doom's face, which suffers with the load."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Progress of the files of eDonkey."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Folder of the unfinished files"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Shapes of dots that turn in 3D."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Data received by a network interface."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Activity of Dropbox."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Uses pretend services of the session."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Empty tile, to separate groups in the Dock."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Counts the days to an episode of Star Wars."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Speed of the fans."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Balance of a FeliCa card."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Flames that grow with the load."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "New processes, and the busiest ones."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "A thought at each click."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Picture of a person, and the age at a click."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Weather of a station, in drawings."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory, network and battery."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Downloads files in the background."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Use and temperature of an NVIDIA card."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Battery, drawn large."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "The time in hexadecimal."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Unread messages in Gmail."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Traffic of the network interfaces."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Users, processes and connections of the computer."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Clock with the date and Internet time."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "New, read and total messages in a local mailbox."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Animated Julia sets."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Jupiter and its moons."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Switches between maps of the keyboard."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, battery and time left of a laptop."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Battery, fan and temperature of a Lenovo laptop."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Conway's Game of Life."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Graph of the load."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Explores the Mandelbrot set."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Memory and swap in use, in blue."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Memory and swap in use."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "MP3 player, with mpg123."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Graph of the traffic of each network interface."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Traffic of a network interface, and whether it is up."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Network interface"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Your luck, as in a Japanese temple."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "A small friend in the Dock."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Keeps passwords and pastes them."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Board of small notes."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Tells which computers answer on the network."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Temperatures of the processor and of the graphics card."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Volume mixer for PulseAudio and PipeWire."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "New messages in a POP3 mailbox."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "New messages in up to six POP3 mailboxes."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Battery and power saving."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Dials a PPP connection and shows its traffic."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Sliding puzzle of 16 pieces."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Volume and mute for PipeWire."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Players of game servers."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Falling balls that draw a bell curve."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "A walk with no direction."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Changes the resolution of the screen."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and disk activity."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Processor, memory and network."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Graphs of up to two processors and the memory."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "The solar system, seen from above."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Weather in space, from the GOES satellites."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Sticky notes on the desktop."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Minesweeper."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Memory, swap, disk activity and time since the start."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Temperatures of the computer."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Falling blocks to fit together."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Text that a command writes."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Alarm, countdown and stopwatch."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Plays videos of YouTube and PeerTube."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Endless tunnel."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Animated progress of SETI@home, which ended in 2020."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Time since the computer was turned on."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Charge of the battery."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "VPN connection, its time and traffic."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Quality of a wireless connection."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Weather, forecast and maps of a station in the United States."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Weather station (4 letters, as KJFK)"
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Picture of the webcam."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "The test has no camera to show."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "State of zones hosted at XName."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Chooses a video mode."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Screen savers inside the tile."
+msgstr ""
+
+#: catalog/sources.desktop.in
+msgid "Locks the session with XScreenSaver."
+msgstr ""
+
 #: data/io.github.big_windowmaker.DockappCenter.desktop.in src/main.c
 #: src/window.c
 msgid "DockApp Center"
@@ -898,6 +1442,10 @@ msgstr ""
 
 #: src/details.c
 msgid "a Wi-Fi card"
+msgstr ""
+
+#: src/details.c
+msgid "a camera"
 msgstr ""
 
 #: src/details.c
@@ -1013,7 +1561,7 @@ msgid "Several at once"
 msgstr ""
 
 #: src/details.c
-msgid "Yes, in the X11 session"
+msgid "Yes"
 msgstr ""
 
 #: src/details.c
@@ -1087,7 +1635,15 @@ msgid "It has no signature: be sure of where it came from."
 msgstr ""
 
 #: src/local.c
-msgid "This file is not a program: its permissions do not let it run."
+msgid ""
+"This is source code. It is built here, apart from your files and the "
+"network, and goes only in your home."
+msgstr ""
+
+#: src/local.c
+msgid ""
+"This file is not a program, a source archive (.tar.gz, .zip), a .desktop "
+"file or a package."
 msgstr ""
 
 #: src/local.c
@@ -1104,11 +1660,36 @@ msgid "Give it a name."
 msgstr ""
 
 #: src/local.c
+msgid ""
+"It has several programs. Which one is the dockapp? The likeliest is chosen."
+msgstr ""
+
+#: src/local.c
+#, c-format
+msgid ""
+"%s\n"
+"What the build said is in %s"
+msgstr ""
+
+#: src/local.c
+#, c-format
+msgid "It is built. To run it needs these packages: %s"
+msgstr ""
+
+#: src/local.c
 msgid "The package was not installed."
 msgstr ""
 
 #: src/local.c
-msgid "Program, .desktop file or package"
+msgid "The list of your own dockapps could not be read."
+msgstr ""
+
+#: src/local.c
+msgid "Building it… This can take a minute."
+msgstr ""
+
+#: src/local.c
+msgid "Program, source archive, .desktop file or package"
 msgstr ""
 
 #: src/local.c src/window.c
@@ -1244,6 +1825,28 @@ msgstr ""
 msgid "First free _place"
 msgstr ""
 
+#: src/source.c
+msgid "Its source could not be downloaded. Check the network and try again."
+msgstr ""
+
+#: src/source.c
+msgid "This archive could not be opened."
+msgstr ""
+
+#: src/source.c
+msgid "There is no program in it: it can be a library or a theme."
+msgstr ""
+
+#: src/source.c
+#, c-format
+msgid "It was written for something that is no longer there: %s"
+msgstr ""
+
+#: src/source.c
+msgid ""
+"It did not build: its code is too old for this system, or needs changes."
+msgstr ""
+
 #: src/window.c
 msgid "This computer has no battery."
 msgstr ""
@@ -1261,6 +1864,10 @@ msgid "This computer has no Wi-Fi card."
 msgstr ""
 
 #: src/window.c
+msgid "This computer has no camera."
+msgstr ""
+
+#: src/window.c
 msgid "Only for the Wayland session."
 msgstr ""
 
@@ -1274,8 +1881,8 @@ msgstr ""
 
 #: src/window.c
 msgid ""
-"This window manager is older than the Center and does not let it change the "
-"Dock and the Clip. Update the system and log in again."
+"Log out and in again: the window manager in use is from before the Center, "
+"and does not let it change the Dock and the Clip."
 msgstr ""
 
 #: src/window.c
@@ -1485,7 +2092,15 @@ msgid "F_orget…"
 msgstr ""
 
 #: src/window.c
+msgid "U_ninstall…"
+msgstr ""
+
+#: src/window.c
 msgid "U_ninstall package…"
+msgstr ""
+
+#: src/window.c
+msgid "None: built here from its source"
 msgstr ""
 
 #: src/window.c
@@ -1616,6 +2231,63 @@ msgid "Installing…"
 msgstr ""
 
 #: src/window.c
+msgid "What it _said"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "It is built, and needs these packages to run: %s"
+msgstr ""
+
+#: src/window.c
+msgid "Downloading and building it…"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"No package of this system has it. Its source comes from %s and is built "
+"here, apart from your files and the network. It goes only in your home, and "
+"leaves with Uninstall.\n"
+"\n"
+"It is an old program of other people: in the Dock it can do all that you can."
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid ""
+"\n"
+"\n"
+"It also needs these packages, for the whole system: %s"
+msgstr ""
+
+#: src/window.c
+msgid "Install this dockapp from its source?"
+msgstr ""
+
+#: src/window.c
+msgid "Remove it from the Dock or the Clip first."
+msgstr ""
+
+#: src/window.c
+msgid "Uninstall this dockapp?"
+msgstr ""
+
+#: src/window.c
+msgid ""
+"What was built from its source is deleted. Its settings in your home stay."
+msgstr ""
+
+#: src/window.c
+msgid "_Uninstall"
+msgstr ""
+
+#: src/window.c
+#, c-format
+msgid "%s was uninstalled."
+msgstr ""
+
+#: src/window.c
 #, c-format
 msgid ""
 "%s was uninstalled, but an icon of it is still there. Remove it with the "
@@ -1662,20 +2334,11 @@ msgid "Uninstall this package?"
 msgstr ""
 
 #: src/window.c
-msgid "_Uninstall"
-msgstr ""
-
-#: src/window.c
-#, c-format
-msgid "%s was uninstalled."
-msgstr ""
-
-#: src/window.c
 msgid "Uninstalling…"
 msgstr ""
 
 #: src/window.c
-msgid "Remove it from the Dock or the Clip first."
+msgid "It leaves My dockapps, and what was built from its source is deleted."
 msgstr ""
 
 #: src/window.c
@@ -1725,6 +2388,10 @@ msgstr ""
 
 #: src/window.c
 msgid "It is in My dockapps. Test it here before you add it."
+msgstr ""
+
+#: src/window.c
+msgid "This version of the Center does not know that dockapp."
 msgstr ""
 
 #: src/window.c
@@ -1882,6 +2549,10 @@ msgstr ""
 
 #: src/window.c
 msgid "Start with the _session"
+msgstr ""
+
+#: src/window.c
+msgid "Add anothe_r"
 msgstr ""
 
 #: src/window.c

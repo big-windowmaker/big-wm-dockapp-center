@@ -149,13 +149,43 @@ static char *new_id(const Catalog *catalog, GKeyFile *file, const char *program)
 	}
 }
 
-char *store_add_local(const Catalog *catalog, const LocalDockapp *local, GError **error)
+char *store_new_id(const Catalog *catalog, const char *program, GError **error)
+{
+	g_autofree char *path = store_catalog_path();
+	g_autoptr(GKeyFile) file = load(path, error);
+	return file ? new_id(catalog, file, program) : NULL;
+}
+
+gboolean store_install_source(const Dockapp *dockapp, const char *program, GError **error)
+{
+	g_autofree char *path = store_catalog_path();
+	g_autoptr(GKeyFile) file = load(path, error);
+	if (!file)
+		return FALSE;
+	g_auto(GStrv) command = g_strdupv(dockapp->command);
+	g_set_str(&command[0], program);
+	g_key_file_set_string(file, dockapp->id, "Name", dockapp->name);
+	g_key_file_set_string_list(file, dockapp->id, "Command", (const char *const *)command, g_strv_length(command));
+	const char *sessions[] = {"x11", "xwayland"};
+	g_key_file_set_string_list(file, dockapp->id, "Sessions", sessions,
+				   dockapp->sessions & SESSION_XWAYLAND ? G_N_ELEMENTS(sessions) : 1);
+	if (dockapp->group)
+		g_key_file_set_string(file, dockapp->id, "Group", dockapp->group);
+	if (dockapp->wm_class) {
+		g_key_file_set_string(file, dockapp->id, "Class", dockapp->wm_class);
+		g_key_file_set_string(file, dockapp->id, "Instance", dockapp->wm_instance);
+	}
+	g_key_file_set_boolean(file, dockapp->id, "Trusted", TRUE);
+	return save(file, path, error);
+}
+
+char *store_add_local(const Catalog *catalog, const char *wanted_id, const LocalDockapp *local, GError **error)
 {
 	g_autofree char *path = store_catalog_path();
 	g_autoptr(GKeyFile) file = load(path, error);
 	if (!file)
 		return NULL;
-	g_autofree char *id = new_id(catalog, file, local->argv[0]);
+	g_autofree char *id = wanted_id ? g_strdup(wanted_id) : new_id(catalog, file, local->argv[0]);
 	g_key_file_set_string(file, id, "Name", local->name);
 	if (local->comment && *local->comment)
 		g_key_file_set_string(file, id, "Comment", local->comment);

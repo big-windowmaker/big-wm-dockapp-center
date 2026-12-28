@@ -51,7 +51,8 @@ static const char *requirement_name(const char *id)
 	} names[] = {{"battery", _("a battery")},
 		     {"cpufreq", _("a processor whose frequency can be read")},
 		     {"sensors", _("temperature sensors")},
-		     {"wifi", _("a Wi-Fi card")}};
+		     {"wifi", _("a Wi-Fi card")},
+		     {"camera", _("a camera")}};
 	for (gsize i = 0; i < G_N_ELEMENTS(names); i++)
 		if (g_str_equal(id, names[i].id))
 			return names[i].name;
@@ -154,7 +155,7 @@ void details_show(GtkWindow *parent, const Catalog *catalog, const Session *sess
 	add_row(grid, &row, _("Needs the hardware"), requires->len ? requires->str : _("Nothing in particular"));
 	if (*variants)
 		add_row(grid, &row, _("Same function"), variants);
-	add_row(grid, &row, _("Several at once"), dockapp->multiple ? _("Yes, in the X11 session") : _("No"));
+	add_row(grid, &row, _("Several at once"), dockapp->multiple ? _("Yes") : _("No"));
 	add_row(grid, &row, _("In the Dock and the Clip"), instances);
 	add_row(grid, &row, _("Preview"), previews[dockapp->preview]);
 	if (dockapp->preview_note)

@@ -181,13 +181,20 @@ static void on_change_done(GObject *source, GAsyncResult *result, gpointer data)
 	g_task_return_pointer(task, NULL, NULL);
 }
 
-void packages_change_async(const char *target, gboolean remove, GCancellable *cancellable,
+void packages_change_async(const char *const *targets, gboolean remove, GCancellable *cancellable,
 			   GAsyncReadyCallback callback, gpointer data)
 {
 	GTask *task = g_task_new(NULL, cancellable, callback, data);
 	const char *installer = g_getenv("DOCKAPP_CENTER_INSTALLER") ?: "pamac-installer";
-	const char *argv[] = {installer, remove ? "--remove" : target, remove ? target : NULL, NULL};
-	g_autoptr(GSubprocess) process = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, NULL);
+	g_autoptr(GPtrArray) argv = g_ptr_array_new();
+	g_ptr_array_add(argv, (gpointer)installer);
+	if (remove)
+		g_ptr_array_add(argv, (gpointer)"--remove");
+	for (; *targets; targets++)
+		g_ptr_array_add(argv, (gpointer)*targets);
+	g_ptr_array_add(argv, NULL);
+	g_autoptr(GSubprocess) process =
+		g_subprocess_newv((const char *const *)argv->pdata, G_SUBPROCESS_FLAGS_NONE, NULL);
 	if (!process) {
 		g_task_return_pointer(task,
 				      g_strdup(_("The package installer (pamac-installer, of pamac-gtk) is missing.")),

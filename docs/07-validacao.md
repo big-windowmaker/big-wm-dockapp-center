@@ -1,6 +1,7 @@
 # 07 · Validação
 
-Cada linha de `matriz-de-testes.csv` é um programa numa sessão, com 15 verificações. "passou" só
+Cada linha de `matriz-de-testes.csv` é um programa de pacote numa sessão, com 15 verificações. Os 129 do código-fonte têm
+outra prova: baixar, conferir, compilar e desenhar no quadro ([instalação](05-instalacao.md#do-código-fonte)). "passou" só
 aparece no que foi executado.
 
 | Sessão | passou | falhou | bloqueado | não executado | não aplicável |
@@ -14,6 +15,10 @@ aparece no que foi executado.
 - **Não executado:** instalar e desinstalar pela Central na outra sessão, ou pacotes que não estavam
   no repositório da máquina virtual, como os sete dockapps extras.
 - **Não aplicável:** variante de outra sessão, programa sem preferências ou de instância única.
+
+**Cópias:** duas de cada programa, lado a lado, no laboratório. 23 dos pacotes aceitam no wlmaker e no X11; o
+`big-wm-clock-calendar` e o controle do Dock com abas são de instância única; `wmbattery`, `wmix`, `wmwork` e `wmtictactoe` não
+puderam ser vistos aos pares.
 
 A coluna "Evidência" diz a versão de cada linha: windowmaker -31 e wlmaker -34 na maior parte. Nas
 versões -32 e -35, que a Central exige, foram repetidos os sete extras e, pela janela, adicionar,
@@ -68,6 +73,7 @@ Fechada, a Central não deixa nada em execução.
 | big-wm `tests/run.sh` | passou |
 | Testes do Meson, também com AddressSanitizer e UBSan | passou, 3 de 3, nenhum erro de memória |
 | Os 53 programas com teste no quadro, um a um | passou, 53 de 53 |
+| Os 129 do código-fonte no Window Maker, com o comando do catálogo | passou: nenhum abre janela além do ícone; os de bateria, som e troca de resolução pedem o aparelho |
 | wlmaker `ctest` | passou, 30 de 30 |
 | windowmaker, `makepkg` com os testes do pacote | passou |
 | big-dockapps, `makepkg` | passou |
@@ -80,7 +86,7 @@ Fechada, a Central não deixa nada em execução.
 |---|---|
 | Só com o teclado | passou |
 | Orca 51.2 lê galeria, ficha e mensagens | passou |
-| pt_BR, espanhol e inglês (436 mensagens) | passou |
+| pt_BR, espanhol e inglês (601 mensagens) | passou |
 | Tema claro e escuro, escala 1× e 2× | passou |
 | 1280 × 800 e 1360 × 768 | passou |
 
@@ -89,3 +95,4 @@ Fechada, a Central não deixa nada em execução.
 - Computador físico; `wmbattery` e `wmix` com bateria e placa de som.
 - Dois monitores e mudança de escala no X11 (no wlmaker passou).
 - ISO gerada com as mudanças.
+- `wmwebcam` com uma câmera.

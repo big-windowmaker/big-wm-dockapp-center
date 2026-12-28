@@ -1,0 +1,135 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Gets the source of a dockapp and builds it in DEST, for this user only:
+#
+#   dockapp-install DEST SUBDIR SHA256 URL|FILE...
+#
+# SUBDIR and SHA256 may be empty. The first address that gives a file with that
+# SHA-256 is used. What DEST had stays there if this fails. Prints:
+#
+#   program<TAB>PATH     each program built, the likeliest dockapp first
+#   package<TAB>NAME     a package it needs to run, not installed here
+#   missing<TAB>NAME     it did not build for lack of this, of no known package
+#
+# Exit status: that of dockapp-build, or 6 when the source could not be had.
+# Compilers and libraries that this computer lacks are downloaded for the build
+# and thrown away: nothing is installed.
+set -u
+here=$(dirname -- "$(readlink -f -- "$0")")
+fetch=${DOCKAPP_CENTER_FETCH:-$here/../fetch-package}
+
+dest=${1:?} subdir=$2 sha256=$3
+shift 3
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/big-wm-dockapp-center
+mkdir -p -- "$cache" "$(dirname -- "$dest")" || exit 1
+work=$(mktemp -d "$cache/build.XXXXXX") || exit 1
+kept=
+# shellcheck disable=SC2329 # by the trap below
+cleanup() {
+	# Not built: what was there comes back.
+	if [ -n "$kept" ]; then
+		rm -rf -- "${dest:?}"
+		mv -T -- "$kept" "$dest"
+	fi
+	chmod -R u+rwX -- "$work" 2>/dev/null
+	rm -rf -- "${work:?}"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+archive=
+for address; do
+	case $address in
+	http://* | https://*)
+		name=${address%%[?#]*}
+		file=$work/${name##*/}
+		curl -fsSL --proto '=http,https' --proto-redir '=http,https' --connect-timeout 15 --max-time 180 \
+			--max-filesize 60000000 -A 'big-wm-dockapp-center' -o "$file" -- "$address" || continue ;;
+	*) file=$address ;;
+	esac
+	if [ -n "$sha256" ] && [ "$(sha256sum <"$file")" != "$sha256  -" ]; then
+		echo "$address: not the file it should be" >&2
+		continue
+	fi
+	archive=$file
+	break
+done
+[ -n "$archive" ] || exit 6
+
+# Packages of what old programs ask for: "build" ones only make it.
+package_of() {
+	case $1 in
+	gtk/* | gdk/* | gtk+-2.0) echo gtk2 ;;
+	gdk-pixbuf/gdk-pixbuf-xlib.h | gdk-pixbuf-xlib/* | gdk-pixbuf-xlib-2.0) echo gdk-pixbuf-xlib ;;
+	imake) echo build imake ;;
+	X11/xpm.h) echo libxpm ;;
+	X11/Xaw/*) echo libxaw ;;
+	alsa/* | -lasound | alsa) echo alsa-lib ;;
+	argtable2.h | argtable2) echo argtable ;;
+	boost/*) echo build boost ;;
+	curl/* | -lcurl | libcurl) echo curl ;;
+	Imlib2.h | imlib2) echo imlib2 ;;
+	ical.h | libical/* | -lical) echo libical ;;
+	jpeglib.h | -ljpeg) echo libjpeg-turbo ;;
+	mpd/* | libmpdclient) echo libmpdclient ;;
+	pulse/* | libpulse) echo libpulse ;;
+	sensors/* | -lsensors) echo lm_sensors ;;
+	sndio.h) echo sndio ;;
+	usb.h | -lusb) echo libusb-compat ;;
+	libv4l* | -lv4l*) echo v4l-utils ;;
+	xosd.h | -lxosd) echo xosd ;;
+	libdockapp/* | dockapp | dockapp.h) echo libdockapp ;;
+	libupsclient) echo nut ;;
+	esac
+}
+
+extra=() runtime=()
+command -v gcc >/dev/null || extra+=(gcc)
+command -v make >/dev/null || extra+=(make)
+command -v pkg-config >/dev/null || extra+=(pkgconf)
+
+# Unpacks the packages of extra in $work/root, without installing them.
+fetch_extra() {
+	[ ${#extra[@]} -gt 0 ] || return 0
+	mkdir -p "$work/packages"
+	# pacman wants to be root: it is, in a namespace that can write only there.
+	bwrap --unshare-user --uid 0 --gid 0 --unshare-pid --die-with-parent --ro-bind / / --dev /dev --proc /proc \
+		--bind "$work" "$work" "$fetch" "$work/packages" "${extra[@]}" >&2
+}
+
+[ -e "$dest" ] && mv -T -- "$dest" "$work/before" && kept=$work/before
+for _ in 1 2 3; do
+	root=
+	if [ ${#extra[@]} -gt 0 ]; then
+		fetch_extra || exit 5
+		root=$work/packages/root
+	fi
+	DOCKAPP_BUILD_ROOT=$root timeout --kill-after=5 900 "$here/dockapp-build" "$archive" "$dest" "$subdir" >"$work/result"
+	status=$?
+	[ "$status" = 5 ] || break
+	known=
+	while IFS=$'\t' read -r _ need; do
+		read -r first second <<<"$(package_of "$need")"
+		package=${second:-$first}
+		[ -n "$package" ] || continue
+		case " ${extra[*]} " in *" $package "*) continue ;; esac
+		extra+=("$package") known=1
+		[ -n "$second" ] || runtime+=("$package")
+	done < <(grep '^needs' "$work/result")
+	[ -n "$known" ] || break
+	rm -rf -- "${dest:?}"
+	chmod -R u+rwX -- "$work/packages" 2>/dev/null
+	rm -rf -- "${work:?}/packages"
+done
+if [ "$status" != 0 ]; then
+	sed -n 's/^needs/missing/p' "$work/result"
+	[ -n "$kept" ] || rm -rf -- "${dest:?}"
+	exit "$status"
+fi
+kept=
+sed -n '/^program/p' "$work/result"
+for package in "${runtime[@]}"; do
+	pacman -Qq -- "$package" >/dev/null 2>&1 || printf 'package\t%s\n' "$package"
+done
+exit 0

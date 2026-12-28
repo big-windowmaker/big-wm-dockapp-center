@@ -44,10 +44,25 @@ static gboolean product_runs_on_wlmaker(const Catalog *catalog, const char *prod
 	return FALSE;
 }
 
+/* An address that names its content, or the content's checksum. */
+static void check_source(const Dockapp *dockapp)
+{
+	for (char **address = dockapp->source; *address; address++) {
+		g_assert_true(g_str_has_prefix(*address, "https://") || g_str_has_prefix(*address, "http://"));
+		if (!dockapp->sha256)
+			g_assert_true(g_regex_match_simple("^https://github\\.com/.+/archive/[0-9a-f]{40}\\.tar\\.gz$",
+							   *address, 0, 0));
+	}
+	if (dockapp->sha256)
+		g_assert_true(g_regex_match_simple("^[0-9a-f]{64}$", dockapp->sha256, 0, 0));
+	/* A name in PATH, never a place of the machine that made the list. */
+	g_assert_null(strchr(dockapp->command[0], '/'));
+}
+
 static void test_entries(void)
 {
 	const char *demos[] = {"audio", "clipboard", "programs", "session", "traffic", "tray", NULL};
-	const char *hardware[] = {"battery", "cpufreq", "sensors", "wifi", NULL};
+	const char *hardware[] = {"battery", "cpufreq", "sensors", "wifi", "camera", NULL};
 	clear_user_file();
 	Catalog *catalog = load();
 	g_assert_cmpuint(catalog->dockapps->len, >, 40);
@@ -56,17 +71,21 @@ static void test_entries(void)
 		const Dockapp *dockapp = catalog->dockapps->pdata[i];
 		g_test_message("%s", dockapp->id);
 		g_assert_nonnull(dockapp->comment);
-		g_assert_nonnull(dockapp->package);
-		g_assert_nonnull(dockapp->license);
+		g_assert_true(!dockapp->package != !dockapp->source);
+		if (dockapp->source)
+			check_source(dockapp);
+		else
+			g_assert_nonnull(dockapp->license);
 		g_assert_nonnull(dockapp->homepage);
 		g_assert_true(has_group(catalog, dockapp->group));
 		g_assert_nonnull(catalog_find(catalog, dockapp->product));
 		/* What is on the Dock is found by this name. */
 		g_autofree char *tile = dockapp_tile_name(dockapp);
-		g_assert_nonnull(tile);
+		/* Or, of a source, by what its first test says. */
+		g_assert_true(tile || dockapp->source);
 		if (dockapp->wm_class)
 			g_assert_true(g_hash_table_add(classes, dockapp->wm_class));
-		if (dockapp->sessions & SESSION_X11)
+		if (dockapp->sessions & SESSION_X11 && !dockapp->source)
 			g_assert_nonnull(dockapp->wm_class);
 		if (!product_runs_on_wlmaker(catalog, dockapp->product))
 			g_assert_nonnull(dockapp->wayland_reason);
@@ -146,8 +165,8 @@ static void test_local(void)
 	Catalog *catalog = load();
 	const char *argv[] = {"/home/me/meu dock", "--x", NULL};
 	const LocalDockapp local = {.name = "Meu", .group = "system", .argv = argv};
-	g_autofree char *first = store_add_local(catalog, &local, &error);
-	g_autofree char *second = store_add_local(catalog, &local, &error);
+	g_autofree char *first = store_add_local(catalog, NULL, &local, &error);
+	g_autofree char *second = store_add_local(catalog, NULL, &local, &error);
 	g_assert_no_error(error);
 	g_assert_cmpstr(first, ==, "local-meu-dock");
 	g_assert_cmpstr(second, ==, "local-meu-dock-2");
@@ -164,6 +183,32 @@ static void test_local(void)
 	catalog = load();
 	g_assert_null(catalog_find(catalog, first));
 	g_assert_nonnull(catalog_find(catalog, second));
+	catalog_unref(catalog);
+}
+
+/* Built from its source, it is what the user's file says; without that file it
+ * is there to be installed. */
+static void test_source(void)
+{
+	g_autoptr(GError) error = NULL;
+	clear_user_file();
+	Catalog *catalog = load();
+	const Dockapp *doom = catalog_find(catalog, "wmdl");
+	g_assert_cmpstr(doom->program, ==, "wmdl");
+	g_assert_true(store_install_source(doom, "/home/me/x/start/wmdl", &error));
+	g_assert_no_error(error);
+	catalog_unref(catalog);
+
+	catalog = load();
+	doom = catalog_find(catalog, "wmdl");
+	g_assert_false(doom->local);
+	g_assert_cmpstr(doom->program, ==, "/home/me/x/start/wmdl");
+	g_assert_cmpstr(dockapp_command(doom, TRUE)[0], ==, "/home/me/x/start/wmdl");
+	catalog_unref(catalog);
+
+	g_assert_true(store_forget_local("wmdl", &error));
+	catalog = load();
+	g_assert_cmpstr(catalog_find(catalog, "wmdl")->program, ==, "wmdl");
 	catalog_unref(catalog);
 }
 
@@ -236,6 +281,7 @@ int main(int argc, char **argv)
 	g_test_add_func("/catalog/search", test_search);
 	g_test_add_func("/user/settings", test_user_settings);
 	g_test_add_func("/user/local", test_local);
+	g_test_add_func("/user/source", test_source);
 	g_test_add_func("/user/command-text", test_command_text);
 	g_test_add_func("/user/broken-file", test_broken_user_file);
 	g_test_add_func("/user/favorites", test_favorites);

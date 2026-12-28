@@ -5,7 +5,7 @@ escreve em `WMState`, `State.plist` nem `Dockapps.plist`.
 
 ## A extensão em cada gerenciador
 
-| | Window Maker -32 | wlmaker -35 |
+| | Window Maker -32 | wlmaker -37 |
 |---|---|---|
 | Patch | `0042` | `Lets programs put, move and remove dock apps` e mais dois |
 | Estado | propriedade `_WINDOWMAKER_DOCK_STATE` na janela raiz | eventos de `zwlmaker_dock_control_v1` |
@@ -24,9 +24,16 @@ Dock.
 | Mover | entre Dock e Clip e entre ícones, com desfazer; sem ele ao sair de uma gaveta ou ao levar uma de várias cópias ao primeiro lugar livre |
 | Remover | encerra só aquele ícone; pacote e preferências ficam; com desfazer |
 | Ícone travado | pergunta antes de remover; volta travado ao desfazer |
-| Segunda cópia | só no Window Maker, nos 22 programas que a aceitam |
+| Segunda cópia | "Adicionar outro", nas duas sessões, nos 45 programas do catálogo que a aceitam, nos do código-fonte e nos próprios |
 | Clique repetido | não cria cópia: enquanto o pedido corre, os botões ficam presos |
 | Sem lugar | diz que está cheio; nada muda |
+
+No wlmaker cada cópia tem um nome: `wmcube`, `wmcube:2`, `wmcube:3`. A primeira leva o nome sem número, então o que já estava
+no Dock continua valendo. `big-wm-dockapps --start ID CÓPIAS` inicia só as que faltam, no login também. Com o wlmaker -35 ou
+-36 tudo funciona, menos a segunda cópia.
+
+Depois de atualizar o pacote do gerenciador, a sessão aberta continua com o antigo na memória e sem a extensão. O aviso da
+Central pede para sair e entrar de novo.
 
 Gavetas aparecem e o que está nelas pode ser retirado; adicionar a uma gaveta não é oferecido.
 Arrastar da galeria para o Dock também não: nenhum dos dois gerenciadores recebe esse arrasto. O

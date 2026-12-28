@@ -5,9 +5,10 @@
 #include <string.h>
 
 #include "packages.h"
+#include "source.h"
 #include "store.h"
 
-typedef enum { FILE_NONE, FILE_PROGRAM, FILE_DESCRIPTOR, FILE_PACKAGE } FileKind;
+typedef enum { FILE_NONE, FILE_PROGRAM, FILE_DESCRIPTOR, FILE_PACKAGE, FILE_SOURCE, FILE_BUILT } FileKind;
 
 typedef struct {
 	GtkWidget *dialog, *file, *about, *name, *arguments, *program, *program_label, *group, *kind, *icon, *problem;
@@ -16,6 +17,8 @@ typedef struct {
 	char *comment;
 	char *command; /* the program, before its arguments */
 	char *package; /* "name version", as pacman -Q prints it */
+	char *id;      /* of what is built from a source, until it is kept */
+	SourceBuild *build;
 	LocalDone done;
 	gpointer data;
 } LocalDialog;
@@ -27,6 +30,11 @@ static void local_dialog_free(gpointer data)
 	g_free(local->comment);
 	g_free(local->command);
 	g_free(local->package);
+	/* Built, and not wanted. */
+	if (local->id && local->build)
+		source_remove(local->id);
+	g_free(local->id);
+	source_build_free(local->build);
 	g_free(local);
 }
 
@@ -181,11 +189,62 @@ static void read_package(LocalDialog *local, const char *path)
 	gtk_widget_show(local->program_label);
 }
 
-static void on_file_set(GtkFileChooserButton *button, gpointer data)
+/* The catalog's entry with that very archive, whose tile and arguments are known. */
+static const Dockapp *find_known_source(const Catalog *catalog, const char *path)
 {
-	LocalDialog *local = data;
-	g_autofree char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(button));
+	g_autoptr(GMappedFile) file = g_mapped_file_new(path, FALSE, NULL);
+	if (!file)
+		return NULL;
+	g_autoptr(GBytes) bytes = g_mapped_file_get_bytes(file);
+	g_autofree char *sha256 = g_compute_checksum_for_bytes(G_CHECKSUM_SHA256, bytes);
+	for (guint i = 0; i < catalog->dockapps->len; i++) {
+		const Dockapp *dockapp = catalog->dockapps->pdata[i];
+		if (dockapp->source && !dockapp->subdirectory && g_strcmp0(dockapp->sha256, sha256) == 0)
+			return dockapp;
+	}
+	return NULL;
+}
+
+static void forget_build(LocalDialog *local)
+{
+	if (local->id && local->build)
+		source_remove(local->id);
+	g_clear_pointer(&local->id, g_free);
+	g_clear_pointer(&local->build, source_build_free);
+}
+
+/* The archive's name without its version: "wmdl-1.4.1.tar.gz" is wmdl. */
+static char *project_name(const char *path)
+{
+	char *name = g_path_get_basename(path);
+	for (char *c = name; *c; c++) {
+		gboolean version = (*c == '-' || *c == '_') && (g_ascii_isdigit(c[1]) || (c[1] == 'v' && g_ascii_isdigit(c[2])));
+		if (version || g_str_has_prefix(c, ".tar") || g_str_equal(c, ".tgz") || g_str_equal(c, ".zip") ||
+		    g_str_has_prefix(c, ".tbz") || g_str_equal(c, ".txz")) {
+			*c = '\0';
+			break;
+		}
+	}
+	return name;
+}
+
+static void read_source(LocalDialog *local, const char *path)
+{
+	const Dockapp *known = find_known_source(local->catalog, path);
+	g_autofree char *name = known ? g_strdup(known->name) : project_name(path);
+	local->file_kind = FILE_SOURCE;
+	local->id = known ? g_strdup(known->id) : store_new_id(local->catalog, name, NULL);
+	gtk_entry_set_text(GTK_ENTRY(local->name), name);
+	if (known && known->group)
+		gtk_combo_box_set_active_id(GTK_COMBO_BOX(local->group), known->group);
+	set_problem(local, _("This is source code. It is built here, apart from your files and the network, and goes only "
+			     "in your home."));
+}
+
+static void read_file(LocalDialog *local, const char *path)
+{
 	local->file_kind = FILE_NONE;
+	forget_build(local);
 	g_clear_pointer(&local->comment, g_free);
 	gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(local->program));
 	gtk_widget_hide(local->program);
@@ -197,19 +256,28 @@ static void on_file_set(GtkFileChooserButton *button, gpointer data)
 		set_problem(local, NULL);
 		return;
 	}
-	if (g_str_has_suffix(path, ".desktop") || g_str_has_suffix(path, ".ini")) {
+	if (source_is_archive(path)) {
+		read_source(local, path);
+	} else if (g_str_has_suffix(path, ".desktop") || g_str_has_suffix(path, ".ini")) {
 		read_descriptor(local, path);
 	} else if (strstr(path, ".pkg.tar")) {
 		read_package(local, path);
 	} else if (g_file_test(path, G_FILE_TEST_IS_EXECUTABLE)) {
 		g_autofree char *name = g_path_get_basename(path);
 		local->file_kind = FILE_PROGRAM;
-		set_command(local, (char *[]){path, NULL});
+		set_command(local, (char *[]){(char *)path, NULL});
 		gtk_entry_set_text(GTK_ENTRY(local->name), name);
 		set_problem(local, NULL);
 	} else {
-		set_problem(local, _("This file is not a program: its permissions do not let it run."));
+		set_problem(local, _("This file is not a program, a source archive (.tar.gz, .zip), a .desktop file or a "
+				     "package."));
 	}
+}
+
+static void on_file_set(GtkFileChooserButton *button, gpointer data)
+{
+	g_autofree char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(button));
+	read_file(data, path);
 }
 
 static const Dockapp *find_same_command(const Catalog *catalog, char *const *argv)
@@ -261,11 +329,87 @@ static void save_entry(LocalDialog *local)
 		.argv = (const char *const *)argv->pdata,
 		.wayland = gtk_combo_box_get_active(GTK_COMBO_BOX(local->kind)) == 1,
 	};
-	g_autofree char *id = store_add_local(local->catalog, &entry, &error);
-	if (id)
-		finish(local, id);
-	else
+	g_autofree char *id = store_add_local(local->catalog, local->id, &entry, &error);
+	if (!id) {
 		set_problem(local, error->message);
+		return;
+	}
+	g_clear_pointer(&local->id, g_free);
+	finish(local, id);
+}
+
+/* What was built, with the program chosen among several. */
+static void save_build(LocalDialog *local)
+{
+	const char *program = local->build->programs[MAX(0, gtk_combo_box_get_active(GTK_COMBO_BOX(local->program)))];
+	const Dockapp *known = catalog_find(local->catalog, local->id);
+	if (!known) {
+		g_free(local->command);
+		local->command = g_strdup(program);
+		save_entry(local);
+		return;
+	}
+	g_autoptr(GError) error = NULL;
+	if (!store_install_source(known, program, &error)) {
+		set_problem(local, error->message);
+		return;
+	}
+	g_autofree char *id = g_steal_pointer(&local->id);
+	finish(local, id);
+}
+
+static void offer_build(LocalDialog *local)
+{
+	gtk_widget_set_sensitive(local->dialog, TRUE);
+	local->file_kind = FILE_BUILT;
+	int count = 0;
+	for (char **path = local->build->programs; *path; path++, count++) {
+		g_autofree char *name = g_path_get_basename(*path);
+		gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(local->program), name);
+	}
+	gtk_combo_box_set_active(GTK_COMBO_BOX(local->program), 0);
+	if (count == 1 || catalog_find(local->catalog, local->id)) {
+		save_build(local);
+		return;
+	}
+	gtk_widget_show(local->program);
+	gtk_widget_show(local->program_label);
+	set_problem(local, _("It has several programs. Which one is the dockapp? The likeliest is chosen."));
+}
+
+static void on_needs_installed(GObject *source, GAsyncResult *result, gpointer data)
+{
+	g_autoptr(GtkWidget) dialog = data;
+	LocalDialog *local = g_object_get_data(G_OBJECT(dialog), "local");
+	g_autofree char *problem = packages_change_finish(result);
+	if (!gtk_widget_get_visible(dialog))
+		return;
+	offer_build(local);
+}
+
+static void on_built(GObject *source, GAsyncResult *result, gpointer data)
+{
+	g_autoptr(GtkWidget) dialog = data;
+	LocalDialog *local = g_object_get_data(G_OBJECT(dialog), "local");
+	g_autoptr(GError) error = NULL;
+	local->build = source_build_finish(result, &error);
+	/* Closed meanwhile. */
+	if (!gtk_widget_get_visible(dialog))
+		return;
+	if (!local->build) {
+		gtk_widget_set_sensitive(dialog, TRUE);
+		g_autofree char *log = source_log_path();
+		g_autofree char *text = g_strdup_printf(_("%s\nWhat the build said is in %s"), error->message, log);
+		set_problem(local, text);
+	} else if (*local->build->packages) {
+		g_autofree char *names = g_strjoinv(", ", local->build->packages);
+		g_autofree char *text = g_strdup_printf(_("It is built. To run it needs these packages: %s"), names);
+		set_problem(local, text);
+		packages_change_async((const char *const *)local->build->packages, FALSE, NULL, on_needs_installed,
+				      g_object_ref(dialog));
+	} else {
+		offer_build(local);
+	}
 }
 
 static void on_package_installed(GObject *source, GAsyncResult *result, gpointer data)
@@ -299,7 +443,20 @@ static void on_response(GtkDialog *dialog, int response, gpointer data)
 	} else if (local->file_kind == FILE_PACKAGE) {
 		g_autofree char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(local->file));
 		gtk_widget_set_sensitive(local->dialog, FALSE);
-		packages_change_async(path, FALSE, NULL, on_package_installed, g_object_ref(local->dialog));
+		packages_change_async((const char *[]){path, NULL}, FALSE, NULL, on_package_installed,
+				      g_object_ref(local->dialog));
+	} else if (local->file_kind == FILE_SOURCE) {
+		g_autofree char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(local->file));
+		if (!local->id || !path) {
+			set_problem(local, _("The list of your own dockapps could not be read."));
+			return;
+		}
+		gtk_widget_set_sensitive(local->dialog, FALSE);
+		set_problem(local, _("Building it… This can take a minute."));
+		source_build_async(local->id, (const char *[]){path, NULL}, NULL, NULL, on_built,
+				   g_object_ref(local->dialog));
+	} else if (local->file_kind == FILE_BUILT) {
+		save_build(local);
 	} else {
 		save_entry(local);
 	}
@@ -329,7 +486,7 @@ static GtkWidget *wrapped_label(void)
 /* The dialog belongs to the button. */
 static GtkWidget *new_file_button(GtkWindow *parent)
 {
-	GtkWidget *dialog = gtk_file_chooser_dialog_new(_("Program, .desktop file or package"), NULL,
+	GtkWidget *dialog = gtk_file_chooser_dialog_new(_("Program, source archive, .desktop file or package"), NULL,
 							GTK_FILE_CHOOSER_ACTION_OPEN, _("_Cancel"), GTK_RESPONSE_CANCEL,
 							_("_Open"), GTK_RESPONSE_ACCEPT, NULL);
 	gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
@@ -342,7 +499,7 @@ static GtkWidget *new_file_button(GtkWindow *parent)
 	return gtk_file_chooser_button_new_with_dialog(dialog);
 }
 
-void local_show_dialog(GtkWindow *parent, Catalog *catalog, LocalDone done, gpointer data)
+void local_show_dialog(GtkWindow *parent, Catalog *catalog, const char *path, LocalDone done, gpointer data)
 {
 	LocalDialog *local = g_new0(LocalDialog, 1);
 	local->catalog = catalog_ref(catalog);
@@ -394,4 +551,8 @@ void local_show_dialog(GtkWindow *parent, Catalog *catalog, LocalDone done, gpoi
 	g_signal_connect(local->dialog, "response", G_CALLBACK(on_response), local);
 	set_problem(local, _("Nothing runs before you test it or add it."));
 	gtk_widget_show_all(local->dialog);
+	if (path) {
+		gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(local->file), path);
+		read_file(local, path);
+	}
 }

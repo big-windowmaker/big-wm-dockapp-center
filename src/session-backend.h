@@ -8,7 +8,7 @@ typedef struct {
 	SessionDone done;
 	gpointer data;
 	gint64 deadline;
-	gpointer backend; /* session-x11.c: the window that asked; session-wayland.c: the id to start */
+	gpointer backend; /* session-x11.c: the window that asked; session-wayland.c: the program to start */
 } SessionRequest;
 
 typedef struct {
@@ -25,6 +25,7 @@ struct _Session {
 	const SessionBackend *backend; /* NULL: no interface */
 	gpointer state;
 	gboolean wayland;
+	gboolean copies; /* each of a dockapp has a place of its own */
 	gboolean places[2];
 	SessionRoom rooms[2];
 	GPtrArray *icons;

@@ -60,6 +60,8 @@ void session_free(Session *session);
 gboolean session_is_wayland(const Session *session);
 /* Whether the window manager lets a program move its icons. */
 gboolean session_can_control(const Session *session);
+/* Whether each copy of a dockapp has a place of its own. */
+gboolean session_can_copy(const Session *session);
 gboolean session_has_place(const Session *session, SessionPlace place);
 /* Unlimited where the window manager does not say. */
 const SessionRoom *session_room(const Session *session, SessionPlace place);
@@ -74,8 +76,15 @@ typedef struct {
 	const char *name;     /* what its icon is called */
 	const char *wm_class; /* Window Maker only */
 	const char *const *argv;
+	guint copies;		    /* that run once this one does */
 	gboolean autostart, locked; /* Window Maker only */
 } SessionDockapp;
+
+/* The name for one more tile of a dockapp whose first one is called name:
+ * wlmaker's are "name", "name:2", "name:3"... */
+char *session_free_name(const Session *session, const char *name);
+/* Whether a tile called icon_name is a copy of that dockapp. */
+gboolean session_is_copy(const char *icon_name, const char *name);
 
 /* Starts a dockapp there; done once its tile runs, or will not. */
 void session_add(Session *session, const SessionDockapp *dockapp, const SessionSpot *spot, SessionDone done,

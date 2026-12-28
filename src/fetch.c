@@ -67,7 +67,7 @@ void fetch_async(const char *package, GCancellable *cancellable, GAsyncReadyCall
 	 * there and ends with this process. */
 	const char *argv[] = {"bwrap", "--unshare-user", "--uid", "0", "--gid", "0", "--unshare-pid", "--die-with-parent",
 			      "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--bind", directory, directory,
-			      g_getenv("DOCKAPP_CENTER_FETCH") ?: FETCH_PACKAGE, package, directory, NULL};
+			      g_getenv("DOCKAPP_CENTER_FETCH") ?: FETCH_PACKAGE, directory, package, NULL};
 	g_autoptr(GSubprocess) process = g_subprocess_newv(
 		argv, G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_PIPE, &error);
 	if (!process) {

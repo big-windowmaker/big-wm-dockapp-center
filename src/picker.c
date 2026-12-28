@@ -25,6 +25,9 @@ const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *ic
 		g_shell_parse_argv(icon->command, NULL, &argv, NULL);
 	for (guint i = 0; i < catalog->dockapps->len; i++) {
 		const Dockapp *dockapp = catalog->dockapps->pdata[i];
+		/* Not built here: what runs is the user's own copy of it. */
+		if (dockapp->source && !g_path_is_absolute(dockapp->program))
+			continue;
 		if (icon->wm_class) {
 			if (g_strcmp0(icon->wm_class, dockapp->wm_class) != 0)
 				continue;
@@ -43,7 +46,7 @@ const Dockapp *picker_find_dockapp(const Catalog *catalog, const SessionIcon *ic
 			continue;
 		}
 		g_autofree char *name = icon->dockapp ? dockapp_tile_name(dockapp) : NULL;
-		if (name && g_str_equal(name, icon->name))
+		if (name && session_is_copy(icon->name, name))
 			return dockapp;
 	}
 	/* Two of the user's own that differ in arguments, and it has neither's. */

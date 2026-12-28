@@ -1,0 +1,221 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Builds a dockapp from its source, for this user only:
+#
+#   dockapp-build ARCHIVE DEST [SUBDIR]
+#
+# DEST ends up with bin/, share/ and the like, and with start/: what runs each
+# program by its bare name, which many give their window as its class. Prints
+# "program<TAB>PATH" for each one of start/, the likeliest dockapp first. The log
+# goes to stderr.
+# Exit status: 2 not a source archive, 3 it did not build, 4 nothing to run
+# came out, 5 something it needs is missing ("needs<TAB>NAME" says what).
+#
+# DOCKAPP_BUILD_ROOT is a directory with unpacked packages to add to /usr.
+#
+# The archive is unpacked and built in a sandbox without network, which sees
+# neither the home directory nor the session. Most of these programs are from
+# around the year 2000: compiler/cc is what makes today's GCC take them.
+set -u
+here=$(dirname -- "$(readlink -f -- "$0")")
+
+if [ "${1:-}" != --inside ]; then
+	archive=$(readlink -f -- "${1:?}") || exit 2
+	dest=${2:?}
+	mkdir -p -- "$dest" || exit 1
+	dest=$(readlink -f -- "$dest")
+	case $dest in
+	*[[:space:]\&#]*) echo "a path with a space or one of &# does not work in makefiles: $dest" >&2; exit 1 ;;
+	esac
+	system=(--ro-bind /usr /usr)
+	[ -z "${DOCKAPP_BUILD_ROOT:-}" ] ||
+		system=(--overlay-src /usr --overlay-src "$DOCKAPP_BUILD_ROOT/usr" --ro-overlay /usr)
+	exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
+		"${system[@]}" --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
+		--symlink usr/bin /sbin --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /etc/alternatives /etc/alternatives \
+		--proc /proc --dev /dev --tmpfs /tmp --tmpfs /build --tmpfs /usr/local \
+		--ro-bind "$archive" /run/source --ro-bind "$here" /run/tools \
+		--bind "$dest" "$dest" --chdir /build \
+		--setenv PATH /run/tools/compiler:/usr/bin:/usr/bin/core_perl --setenv HOME /build --setenv LC_ALL C.UTF-8 \
+		/bin/bash /run/tools/dockapp-build --inside "$(basename -- "$archive")" "$dest" "${3:-}"
+fi
+
+name=$2 dest=$3 subdir=$4
+exec 3>&1 1>&2 </dev/null
+ulimit -c 0
+export CC=cc CXX=c++ CFLAGS="-O2 -pipe" CXXFLAGS="-O2 -pipe"
+jobs=-j$(nproc)
+
+mkdir source
+case $name in
+*.gz | *.tgz | *.bz2 | *.tbz | *.tbz2 | *.xz | *.txz | *.zst | *.Z | *.tar | *.zip)
+	bsdtar -xf /run/source -C source --no-same-owner --no-same-permissions || exit 2 ;;
+*) exit 2 ;;
+esac
+cd source || exit 2
+# The one directory most archives have.
+while [ -z "$subdir" ] && entries=(*) && [ ${#entries[@]} = 1 ] && [ -d "${entries[0]}" ]; do
+	project=${entries[0]}
+	cd "$project" || exit 2
+done
+if [ -n "$subdir" ]; then
+	project=${subdir##*/}
+	cd "$subdir" 2>/dev/null || cd ./*/"$subdir" || exit 2
+fi
+project=${project:-$name}
+chmod -R u+rwX .
+
+has() { compgen -G "$1" >/dev/null; }
+# The directory with something to build: here, or one below.
+if ! has 'configure*' && ! has '[Mm]akefile*' && ! has GNUmakefile && ! has Imakefile && ! has CMakeLists.txt &&
+	! has meson.build && ! has autogen.sh; then
+	inner=$(find . -mindepth 2 -maxdepth 3 \( -name configure -o -iname 'makefile' -o -name Imakefile -o \
+		-name CMakeLists.txt -o -name meson.build \) -printf '%d %h\n' | sort -n | head -n1 | cut -d' ' -f2-)
+	[ -z "$inner" ] || cd "$inner" || exit 2
+fi
+
+# Objects and programs of the author's machine.
+find . -type f \( -name '*.o' -o -name '*.lo' -o -name '*.la' -o -name '*.a' -o -name config.cache \) -delete
+while IFS= read -r -d '' file; do
+	[ "$(head -c4 -- "$file" | tr -d '\0')" = $'\177ELF' ] && rm -f -- "$file"
+done < <(find . -type f -size +2k -print0)
+
+# Older than this architecture.
+machine=$(gcc -dumpmachine)
+while IFS= read -r -d '' file; do
+	printf '#!/bin/sh\necho %s\n' "$machine" >"$file"
+	chmod +x "$file"
+done < <(find . \( -name config.guess -o -name config.sub \) -print0)
+
+# Where they used to go: the path is also written in the programs.
+grep -rlIZE '/usr/(local|X11R6)' . | xargs -0r sed -i -E "s#/usr/(local|X11R6)#$dest#g"
+
+# asclock's configure asks for a theme.
+[ ! -d themes/classic ] || [ -e default_theme ] || ln -s themes/classic default_theme
+
+mkdir -p "$dest"/{bin,share/man/man1}
+touch /build/start
+sleep 0.01
+variables=(CC=cc CXX=c++ "PREFIX=$dest" "prefix=$dest" "BINDIR=$dest/bin" "bindir=$dest/bin" "MANDIR=$dest/share/man"
+	"mandir=$dest/share/man" "DATADIR=$dest/share" "datadir=$dest/share")
+built=1
+if [ -f meson.build ]; then
+	meson setup --prefix="$dest" --libdir=lib --buildtype=release _build && meson compile -C _build &&
+		{ meson install -C _build; built=0; }
+elif [ -f CMakeLists.txt ]; then
+	cmake -B _build -DCMAKE_INSTALL_PREFIX="$dest" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 &&
+		cmake --build _build "$jobs" && { cmake --install _build; built=0; }
+else
+	fixed=()
+	if [ -f configure ]; then
+		# Its generated files are not made again: the versions that made them are gone.
+		fixed=(ACLOCAL=: AUTOCONF=: AUTOMAKE=: AUTOHEADER=: MAKEINFO=:)
+		chmod +x configure
+	elif [ -f autogen.sh ] || [ -f bootstrap ] || [ -f configure.ac ] || [ -f configure.in ]; then
+		mkdir -p m4
+		touch -a NEWS README AUTHORS ChangeLog
+		grep -qs AM_PATH_GTK_2_0 configure.ac configure.in && ! pkg-config --exists gtk+-2.0 && echo gtk+-2.0 >>/build/missing
+		NOCONFIGURE=1 autoreconf -fi || { [ -f autogen.sh ] && NOCONFIGURE=1 bash autogen.sh; }
+	elif [ -f Imakefile ] && ! has '[Mm]akefile'; then
+		command -v xmkmf >/dev/null || { printf 'needs\timake\n' >&3; exit 5; }
+		xmkmf -a
+	fi
+	[ ! -f configure ] || ./configure --prefix="$dest" --mandir="$dest/share/man" --sysconfdir="$dest/etc" ||
+		./configure --prefix="$dest"
+	if [ -f configure ] && [ -f Makefile ]; then
+		make "$jobs" -k "${fixed[@]}" || make "${fixed[@]}"
+		built=$?
+		make install "${fixed[@]}"
+	elif has '[Mm]akefile*' || [ -f GNUmakefile ]; then
+		file=()
+		has '[Mm]akefile' || [ -f GNUmakefile ] || file=(-f "$(compgen -G '[Mm]akefile*' | grep -iE 'linux|unix|x11' | head -n1)")
+		[ "${file[1]-x}" ] || file=(-f "$(compgen -G '[Mm]akefile*' | head -n1)")
+		# With its own CFLAGS: they carry the paths and the options.
+		unset CFLAGS CXXFLAGS
+		make "${file[@]}" CC=cc CXX=c++ "PREFIX=$dest" "prefix=$dest" || make "${file[@]}"
+		built=$?
+		make "${file[@]}" install "${variables[@]}" || make "${file[@]}" install DESTDIR="$dest" CC=cc
+	else
+		# No instructions: one program of all the files.
+		shopt -s nullglob
+		sources=(*.c)
+		if [ ${#sources[@]} -gt 0 ]; then
+			cc -O2 -o "${project%%-[0-9]*}" "${sources[@]}" && built=0
+		else
+			built=0 # scripts, if anything
+		fi
+	fi
+fi
+
+is_program() {
+	[ -f "$1" ] && [ ! -L "$1" ] || return 1
+	case ${1##*/} in
+	*.o | *.so | *.so.* | *.a | *.la | *.sh | *.h | *.c | *.xpm | *.xbm | *.in | *.am | *.m4 | *.1 | *.1x | *.status | configure* | config* | \
+		install* | libtool | missing | mkinstalldirs | depcomp | compile | ltmain* | *autogen* | bootstrap | test* | rpmbuild | rules | conftest* | setup.py | CMakeDetermine* | a.out) return 1 ;;
+	esac
+	case $(head -c4 -- "$1" | tr -d '\0') in
+	$'\177ELF') return 0 ;;
+	'#!'*) [ -x "$1" ] ;;
+	*) return 1 ;;
+	esac
+}
+
+# What "make install" put where it should not, or did not put anywhere.
+for tree in "$dest/usr" "$dest/usr/local" "$dest/usr/X11R6" "$dest/$dest"; do
+	[ -d "$tree/bin" ] && cp -Rn "$tree/." "$dest/"
+done
+[ "$(find "$dest/bin" -type f | head -n1)" ] || while IFS= read -r -d '' file; do
+	is_program "$file" && install -m755 -- "$file" "$dest/bin/${file##*/}"
+done < <(find . /usr/local -type f -newer /build/start -print0; find . -maxdepth 2 -type f -perm -u+x -print0)
+
+if [ "$built" != 0 ]; then
+	# Half of it is not it: a helper script came with a program that failed.
+	compiled=0
+	while IFS= read -r -d '' file; do
+		[ "$(head -c4 -- "$file" | tr -d '\0')" = $'\177ELF' ] && compiled=1
+	done < <(find "$dest/bin" -type f -print0)
+	[ "$compiled" = 1 ] || rm -rf -- "${dest:?}/bin"
+fi
+
+# What explains it, and its sample settings.
+mkdir -p "$dest/share/doc"
+find . -maxdepth 2 -type f \( -iname 'readme*' -o -name '*rc' -o -name '*.conf' -o -iname '*sample*' -o -iname '*example*' \) \
+	-size -100k -exec cp -n {} "$dest/share/doc/" \;
+find "$dest/bin" -type f -exec chmod +x {} + 2>/dev/null
+
+# The likeliest first: named as the project, compiled, then the rest.
+wanted=${project%%-[0-9]*} wanted=${wanted,,}
+while IFS= read -r -d '' file; do
+	is_program "$file" || continue
+	base=${file##*/}
+	rank=5
+	[ "$(head -c2 -- "$file")" = '#!' ] && rank=7
+	[[ ${base,,} == *dockapp* || ${base,,} == wm* || ${base,,} == *.app ]] && rank=$((rank - 1))
+	[[ ${base,,} == *config* || ${base,,} == *ctl || ${base,,} == *client ]] && rank=$((rank + 2))
+	[ "${base,,}" = "$wanted" ] && rank=1
+	printf '%s\t%s\n' "$rank" "$file"
+done < <(find "$dest/bin" -type f -print0 2>/dev/null) | sort -n | cut -f2- >/build/programs
+if [ -s /build/programs ]; then
+	mkdir -p "$dest/start"
+	while IFS= read -r file; do
+		base=${file##*/}
+		# shellcheck disable=SC2016 # for the script that it writes
+		printf '#!/bin/bash\nexec -a %q -- "$(dirname -- "$0")/../bin/"%q "$@"\n' "$base" "$base" >"$dest/start/$base"
+		chmod +x "$dest/start/$base"
+		printf 'program\t%s\n' "$dest/start/$base" >&3
+	done </build/programs
+	exit 0
+fi
+# What configure looked for last is what stopped it.
+if [ -f config.log ]; then
+	sed -nE "s/^.*No package '([^']+)' found.*/\1/p; s/^.*Package '([^',]+)'.* not found.*/\1/p" config.log >>/build/missing
+	[ -f Makefile ] || sed -nE 's/.*fatal error: ([^:]+): No such file.*/\1/p; s/.*cannot find (-l[^: ]+).*/\1/p' config.log |
+		tail -n1 >>/build/missing
+fi
+if [ -s /build/missing ]; then
+	sort -u /build/missing | sed 's/^/needs\t/' >&3
+	exit 5
+fi
+[ "$built" = 0 ] && exit 4
+exit 3

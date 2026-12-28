@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# The compiler dockapp-build puts first in PATH: GCC taking C as it was
+# written around the year 2000. What GCC 14 made errors go back to warnings,
+# variables defined in several files are one again, "extern inline" is what it
+# was, and the libraries can come in any order. The usual headers are included first: without its prototype a
+# function that gives a pointer gives half of one on a 64-bit machine.
+self=${0##*/}
+case $self in
+c++ | g++) real=/usr/bin/g++ language=c++ ;;
+*) real=/usr/bin/gcc language=c ;;
+esac
+
+args=() compiles=0 links=1 probe=0 last=
+for word; do
+	# "-D" or "-L" of something that was not found takes the next word.
+	[[ $last == -[DLI] && $word == -* ]] && unset 'args[-1]'
+	last=$word
+	case $word in
+	-m486 | -m386 | -mpentium* | -mcpu=* | -march=i* | -m32 | -Werror | -Werror=* | -fwritable-strings | -static | -malign-* | -s | -lboost_system) continue ;;
+	-c | -S | -M | -MM) links=0 ;;
+	-E) exec "$real" "$@" ;; # imake's and configure's preprocessor
+	*conftest*) probe=1 ;;
+	esac
+	case $word in
+	*.c | *.cc | *.cpp | *.cxx | *.C) compiles=1 ;;
+	esac
+	args+=("$word")
+done
+
+libraries=()
+if [ "$links" = 1 ] && [ "$probe" = 0 ]; then
+	args=(-Wl,--no-as-needed,--copy-dt-needed-entries -L/usr/lib "${args[@]}")
+	libraries=(-Wl,--as-needed -lXpm -lXext -lX11 -lstdc++ -lm -ldl)
+	for library in v4l1 gdk_pixbuf_xlib-2.0 gdk_pixbuf-2.0; do
+		[ -e "/usr/lib/lib$library.so" ] && libraries+=("-l$library")
+	done
+fi
+if [ "$compiles" = 0 ]; then
+	exec "$real" "${args[@]}" "${libraries[@]}"
+fi
+
+old=(-w -fpermissive -D_GNU_SOURCE -I/run/tools/compiler/include)
+for directory in X11 X11/extensions WINGs gdk-pixbuf-2.0 gtk-2.0 cairo pango-1.0 harfbuzz atk-1.0 glib-2.0; do
+	old+=(-idirafter "/usr/include/$directory")
+done
+old+=(-idirafter /usr/lib/glib-2.0/include -idirafter /usr/lib/gtk-2.0/include)
+usual=(-include /run/tools/compiler/usual.h)
+[ "$language" = c++ ] || old+=(-fcommon -fgnu89-inline)
+if [ "$language" = c++ ]; then
+	attempts=("-std=gnu++14 usual" "-std=gnu++14" "-std=gnu++98 usual")
+elif [ "$probe" = 1 ]; then
+	exec "$real" -std=gnu17 "${old[@]}" "${args[@]}"
+else
+	attempts=("-std=gnu17 usual" "-std=gnu17" "-std=gnu89 usual" "-std=gnu89")
+fi
+errors=$(mktemp)
+for attempt in "${attempts[@]}"; do
+	read -r standard with <<<"$attempt"
+	extra=()
+	[ -n "$with" ] && extra=("${usual[@]}")
+	if "$real" "$standard" "${old[@]}" "${extra[@]}" "${args[@]}" "${libraries[@]}" 2>"$errors.now"; then
+		cat "$errors.now" >&2
+		rm -f "$errors" "$errors.now"
+		exit 0
+	fi
+	[ -s "$errors" ] || cp "$errors.now" "$errors"
+done
+cat "$errors" >&2
+sed -nE 's/.*fatal error: ([^:]+): No such file.*/\1/p; s/.*cannot find -l([^: ]+).*/-l\1/p' "$errors" >>/build/missing
+rm -f "$errors" "$errors.now"
+exit 1

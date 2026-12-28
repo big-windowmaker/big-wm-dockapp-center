@@ -16,6 +16,7 @@
 #include "pictures.h"
 #include "preview.h"
 #include "session.h"
+#include "source.h"
 #include "store.h"
 
 #define PICTURE_SIZE 64
@@ -59,7 +60,7 @@ struct _Window {
 	GtkWidget *stage, *test, *zoom, *mode, *version;
 	GtkWidget *name, *description, *state, *authors, *package, *sessions, *favorite;
 	GtkWidget *instance, *place, *map, *everywhere, *autostart;
-	GtkWidget *details_button, *configure, *uninstall, *main_action;
+	GtkWidget *details_button, *configure, *uninstall, *another, *main_action;
 	GtkWidget *status, *offer_button, *spinner;
 
 	Catalog *catalog;
@@ -108,9 +109,23 @@ static gboolean runs_here(const Window *window, const Dockapp *dockapp)
 
 static gboolean is_installed(const Window *window, const Dockapp *dockapp)
 {
-	if (!dockapp->local)
+	if (dockapp->package)
 		return packages_version(window->packages, dockapp->package) != NULL;
-	return g_file_test(dockapp->command[0], G_FILE_TEST_IS_EXECUTABLE);
+	/* One of the user's own, or built here from its source. */
+	return g_path_is_absolute(dockapp->program) && g_file_test(dockapp->program, G_FILE_TEST_IS_EXECUTABLE);
+}
+
+/* Of the user's own: its directory has its id. */
+static gboolean is_built_here(const Dockapp *dockapp)
+{
+	g_autofree char *directory = source_directory_of(dockapp->command[0]);
+	g_autofree char *own = source_directory(dockapp->id);
+	return g_strcmp0(directory, own) == 0;
+}
+
+static gboolean can_copy(const Window *window, const Dockapp *dockapp)
+{
+	return dockapp->multiple && session_can_copy(window->session);
 }
 
 /* SessionIcon of the dockapp, borrowed from the session. */
@@ -160,6 +175,8 @@ static const char *missing_hardware(const Dockapp *dockapp)
 			return _("This computer has no temperature sensor.");
 		if (g_str_equal(*id, "wifi") && !glob_exists("/sys/class/net", "", "wireless"))
 			return _("This computer has no Wi-Fi card.");
+		if (g_str_equal(*id, "camera") && !glob_exists("/dev", "video", NULL))
+			return _("This computer has no camera.");
 	}
 	return NULL;
 }
@@ -178,8 +195,8 @@ static char *unavailable_reason(const Window *window, const Dockapp *dockapp)
 	if (hardware)
 		return g_strdup(hardware);
 	if (!session_can_control(window->session))
-		return g_strdup(_("This window manager is older than the Center and does not let it change the Dock and "
-				  "the Clip. Update the system and log in again."));
+		return g_strdup(_("Log out and in again: the window manager in use is from before the Center, and does "
+				  "not let it change the Dock and the Clip."));
 	return NULL;
 }
 
@@ -527,8 +544,31 @@ static void forget_fetched(Window *window)
 	g_clear_pointer(&window->fetched, g_free);
 }
 
+/* What the user built has no picture of its own: its tile, as last seen. */
+static void keep_picture(Window *window)
+{
+	const Dockapp *dockapp = selected_dockapp(window);
+	if (preview_get_state(window->preview) != PREVIEW_RUNNING || !dockapp || dockapp->icon || !is_built_here(dockapp))
+		return;
+	cairo_surface_t *tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, TILE_SIZE, TILE_SIZE);
+	cairo_t *cr = cairo_create(tile);
+	cairo_translate(cr, -TILE_OFFSET, -TILE_OFFSET);
+	preview_draw_background(cr);
+	stage_draw(preview_get_stage(window->preview), cr);
+	cairo_destroy(cr);
+	g_autofree char *directory = source_directory(dockapp->id);
+	g_autofree char *path = g_build_filename(directory, "tile.png", NULL);
+	g_autoptr(GError) error = NULL;
+	if (cairo_surface_write_to_png(tile, path) != CAIRO_STATUS_SUCCESS ||
+	    !store_set_string(dockapp->id, "Icon", path, &error))
+		g_warning("%s: %s", path, error ? error->message : "not written");
+	cairo_surface_destroy(tile);
+	/* The file's monitor reads the catalog again, and the gallery with it. */
+}
+
 static void stop_preview(Window *window)
 {
+	keep_picture(window);
 	preview_stop(window->preview);
 	forget_fetched(window);
 }
@@ -538,13 +578,20 @@ static void start_preview(Window *window, const Dockapp *dockapp)
 	g_autofree char *home = dockapp->preview_home ? preview_demo_home(dockapp->preview_home) : NULL;
 	g_autofree char *root = window->fetched ? g_build_filename(window->fetched, "root", NULL) : NULL;
 	char **argv = dockapp->preview_command ?: dockapp->command_override ?: dockapp->command;
+	/* The program of one built here is not in PATH. */
+	g_auto(GStrv) own_argv = NULL;
+	if (dockapp->source && !g_path_is_absolute(argv[0])) {
+		argv = own_argv = g_strdupv(argv);
+		g_set_str(&argv[0], dockapp->program);
+	}
 	gboolean outside = g_path_is_absolute(argv[0]) && !g_str_has_prefix(argv[0], "/usr/");
+	g_autofree char *directory = outside ? source_directory_of(argv[0]) : NULL;
 	PreviewSpec spec = {
 		.argv = (const char *const *)argv,
 		.x11 = !(dockapp->sessions & SESSION_WAYLAND),
 		.demo = dockapp->preview_demo,
 		.home = home,
-		.program = outside ? argv[0] : NULL,
+		.program = directory ?: outside ? argv[0] : NULL,
 		.extra_root = root,
 	};
 	g_autoptr(GError) error = NULL;
@@ -607,7 +654,7 @@ static void learn_class(Window *window)
 	const Dockapp *dockapp = selected_dockapp(window);
 	const char *instance;
 	const char *wm_class = preview_get_wm_class(window->preview, &instance);
-	if (!dockapp || !dockapp->local || dockapp->wm_class || !wm_class)
+	if (!dockapp || !(dockapp->local || dockapp->source) || dockapp->wm_class || !wm_class)
 		return;
 	g_autoptr(GError) error = NULL;
 	if ((!strchr(instance, '.') || store_set_string(dockapp->id, "Instance", instance, &error)) &&
@@ -768,7 +815,7 @@ static char *describe_state(const Window *window, const Dockapp *dockapp, const 
 static void fill_instances(Window *window, const Dockapp *dockapp, const GPtrArray *icons)
 {
 	GtkComboBoxText *combo = GTK_COMBO_BOX_TEXT(window->instance);
-	gboolean several = dockapp->multiple && !session_is_wayland(window->session);
+	gboolean several = can_copy(window, dockapp);
 	window->filling = TRUE;
 	gtk_combo_box_text_remove_all(combo);
 	for (guint i = 0; i < icons->len; i++) {
@@ -820,6 +867,8 @@ static void refresh_preview_box(Window *window, const Dockapp *dockapp)
 	set_label(window->mode, mode);
 	gtk_widget_set_tooltip_text(window->test, dockapp->preview_note);
 	const char *version = packages_version(window->packages, dockapp->package);
+	if (!version)
+		version = dockapp->version;
 	if (!version && window->package_details)
 		version = window->package_details->version;
 	set_label(window->version, version ? version : _("Not known"));
@@ -838,14 +887,17 @@ static void refresh_actions(Window *window, const Dockapp *dockapp, const Sessio
 		action = icon->place == PLACE_DOCK ? _("_Remove from the Dock") :
 			 icon->place == PLACE_CLIP ? _("_Remove from the Clip") :
 						     _("_Remove from the drawer");
-	else if (!installed && dockapp->package)
+	else if (!installed && !dockapp->local)
 		action = _("_Install");
 	else
 		action = place == PLACE_DOCK ? _("_Add to the Dock") : _("_Add to the Clip");
 	gtk_button_set_label(GTK_BUTTON(window->main_action), action);
-	gboolean possible = icon || (installed ? !reason && place_exists : dockapp->package != NULL);
+	gboolean possible = icon || (installed ? !reason && place_exists : !dockapp->local);
 	gtk_widget_set_sensitive(window->main_action, !window->busy && possible);
 	gtk_widget_set_tooltip_text(window->main_action, !icon && installed ? reason : NULL);
+
+	gtk_widget_set_visible(window->another, icon && can_copy(window, dockapp));
+	gtk_widget_set_sensitive(window->another, !window->busy && installed && !reason && place_exists);
 
 	gboolean placeable = !window->busy && installed && !reason && place_exists;
 	gtk_widget_set_sensitive(window->map, placeable);
@@ -873,10 +925,11 @@ static void refresh_actions(Window *window, const Dockapp *dockapp, const Sessio
 			       dockapp->configure || dockapp->config_file || dockapp->options[0].flag);
 	gtk_widget_set_sensitive(window->configure, !window->busy && installed);
 
-	gtk_button_set_label(GTK_BUTTON(window->uninstall),
-			     dockapp->local ? _("F_orget…") : _("U_ninstall package…"));
-	gtk_widget_set_sensitive(window->uninstall,
-				 !window->busy && (dockapp->local || (installed && window->package_details)));
+	gtk_button_set_label(GTK_BUTTON(window->uninstall), dockapp->local  ? _("F_orget…") :
+							    dockapp->source ? _("U_ninstall…") :
+									      _("U_ninstall package…"));
+	gtk_widget_set_sensitive(window->uninstall, !window->busy && (dockapp->local || (installed && dockapp->source) ||
+								      (installed && window->package_details)));
 }
 
 static void refresh_card(Window *window)
@@ -889,7 +942,9 @@ static void refresh_card(Window *window)
 	const SessionIcon *icon = selected_icon(window);
 
 	g_autofree char *program = g_path_get_basename(dockapp->program);
-	g_autofree char *title = g_strdup_printf("%s (%s)", dockapp->name, program);
+	g_autofree char *title = g_str_equal(program, dockapp->name) ?
+					 g_strdup(program) :
+					 g_strdup_printf("%s (%s)", dockapp->name, program);
 	set_label(window->name, title);
 	set_label(window->description, dockapp->comment ?: "");
 	g_autofree char *state = describe_state(window, dockapp, icon);
@@ -898,6 +953,7 @@ static void refresh_card(Window *window)
 	set_label(window->authors, authors ? authors : _("Not known"));
 	const PackageDetails *details = window->package_details;
 	g_autofree char *package =
+		dockapp->source || is_built_here(dockapp) ? g_strdup(_("None: built here from its source")) :
 		dockapp->local ? g_strdup(dockapp->command[0]) :
 		details	       ? g_strdup_printf("%s, %s", dockapp->package, details->installed_size ?: _("size not known")) :
 				 g_strdup(dockapp->package);
@@ -971,7 +1027,9 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 		   gboolean locked, Job *job)
 {
 	gboolean wayland = session_is_wayland(window->session);
-	g_autofree char *name = dockapp_tile_name(dockapp);
+	g_autofree char *first_name = dockapp_tile_name(dockapp);
+	g_autofree char *name = session_free_name(window->session, first_name);
+	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
 	/* Written also when it is the default: the login then starts it whatever
 	 * else has the same function. */
 	job->save_autostart = wayland;
@@ -981,6 +1039,7 @@ static void add_at(Window *window, const Dockapp *dockapp, const SessionSpot *sp
 		.name = name,
 		.wm_class = dockapp->wm_class,
 		.argv = (const char *const *)dockapp_command(dockapp, wayland),
+		.copies = icons->len + 1,
 		.autostart = autostart,
 		.locked = locked,
 	};
@@ -1267,7 +1326,156 @@ static void install_selected(Window *window)
 	Job *job = new_job(window, dockapp, success);
 	set_status(window, _("Installing…"));
 	set_busy(window, TRUE);
-	packages_change_async(dockapp->package, FALSE, NULL, on_installed, job);
+	packages_change_async((const char *[]){dockapp->package, NULL}, FALSE, NULL, on_installed, job);
+}
+
+/* Dockapps that no package has */
+
+/* A job that is not about icons. */
+static void end_job(Job *job, const char *status)
+{
+	Window *window = job->window;
+	set_status(window, status);
+	g_free(job->id);
+	g_free(job->success);
+	g_free(job);
+	set_busy(window, FALSE);
+}
+
+static void show_build_log(Window *window)
+{
+	g_autofree char *path = source_log_path();
+	g_autofree char *uri = g_filename_to_uri(path, NULL, NULL);
+	g_autoptr(GError) error = NULL;
+	if (!gtk_show_uri_on_window(GTK_WINDOW(window->window), uri, GDK_CURRENT_TIME, &error))
+		set_status(window, error->message);
+}
+
+/* Those of packages that are not installed, or NULL. */
+static char **lacking(const Window *window, char *const *packages)
+{
+	g_autoptr(GStrvBuilder) builder = g_strv_builder_new();
+	for (; packages && *packages; packages++)
+		if (!packages_version(window->packages, *packages))
+			g_strv_builder_add(builder, *packages);
+	char **names = g_strv_builder_end(builder);
+	if (!*names)
+		g_clear_pointer(&names, g_strfreev);
+	return names;
+}
+
+static void on_source_built(GObject *source, GAsyncResult *result, gpointer data)
+{
+	Job *job = data;
+	Window *window = job->window;
+	g_autoptr(GError) error = NULL;
+	g_autoptr(SourceBuild) build = source_build_finish(result, &error);
+	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
+	if (!build || !dockapp) {
+		g_autofree char *id = g_strdup(job->id);
+		gboolean log = error && !g_error_matches(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND);
+		end_job(job, error ? error->message : "");
+		if (log)
+			set_offer(window, _("What it _said"), show_build_log, id, NULL);
+		return;
+	}
+	/* The catalog says which program, and with what arguments. */
+	const char *program = build->programs[0];
+	for (char **path = build->programs; *path; path++) {
+		g_autofree char *name = g_path_get_basename(*path);
+		if (g_str_equal(name, dockapp->command[0]))
+			program = *path;
+	}
+	if (!store_install_source(dockapp, program, &error)) {
+		end_job(job, error->message);
+		return;
+	}
+	load_catalog(window);
+	dockapp = catalog_find(window->catalog, job->id);
+	g_auto(GStrv) missing = lacking(window, build->packages);
+	g_autofree char *names = missing ? g_strjoinv(", ", missing) : NULL;
+	g_autofree char *status = missing ? g_strdup_printf(_("It is built, and needs these packages to run: %s"), names) :
+					    g_strdup(job->success);
+	g_autofree char *id = g_strdup(job->id);
+	end_job(job, status);
+	/* What its tile is called is seen in the test. */
+	if (!missing && !dockapp->wm_class && dockapp == selected_dockapp(window))
+		start_preview(window, dockapp);
+	else if (!missing && dockapp == selected_dockapp(window) && dockapp->preview != PREVIEW_IMAGE)
+		set_offer(window, _("_Test here"), on_test_offer, id, NULL);
+}
+
+static void build_source(Job *job)
+{
+	Window *window = job->window;
+	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
+	set_status(window, _("Downloading and building it…"));
+	source_build_async(dockapp->id, (const char *const *)dockapp->source, dockapp->sha256, dockapp->subdirectory,
+			   on_source_built, job);
+}
+
+static void on_needs_installed(GObject *source, GAsyncResult *result, gpointer data)
+{
+	Job *job = data;
+	Window *window = job->window;
+	g_autofree char *problem = packages_change_finish(result);
+	packages_reload(window->packages);
+	const Dockapp *dockapp = catalog_find(window->catalog, job->id);
+	g_auto(GStrv) missing = dockapp ? lacking(window, dockapp->needs) : NULL;
+	if (!dockapp || missing)
+		end_job(job, problem ?: _("Nothing was installed."));
+	else
+		build_source(job);
+}
+
+static void install_source(Window *window, const Dockapp *dockapp)
+{
+	g_auto(GStrv) missing = lacking(window, dockapp->needs);
+	g_autofree char *names = missing ? g_strjoinv(", ", missing) : NULL;
+	g_autoptr(GUri) uri = g_uri_parse(dockapp->source[0], G_URI_FLAGS_NONE, NULL);
+	g_autoptr(GString) text = g_string_new(NULL);
+	g_string_printf(text,
+			_("No package of this system has it. Its source comes from %s and is built here, apart from your "
+			  "files and the network. It goes only in your home, and leaves with Uninstall.\n\nIt is an old "
+			  "program of other people: in the Dock it can do all that you can."),
+			uri ? g_uri_get_host(uri) : dockapp->source[0]);
+	if (missing)
+		g_string_append_printf(text, _("\n\nIt also needs these packages, for the whole system: %s"), names);
+	if (!confirm(window, _("Install this dockapp from its source?"), text->str, _("_Install")))
+		return;
+	stop_preview(window);
+	g_autofree char *success = g_strdup_printf(_("%s is installed. Test it or add it."), dockapp->name);
+	Job *job = new_job(window, dockapp, success);
+	set_busy(window, TRUE);
+	if (missing) {
+		set_status(window, _("Installing…"));
+		packages_change_async((const char *const *)missing, FALSE, NULL, on_needs_installed, job);
+	} else {
+		build_source(job);
+	}
+}
+
+static void uninstall_source(Window *window, const Dockapp *dockapp)
+{
+	g_autoptr(GPtrArray) icons = icons_of(window, dockapp);
+	if (icons->len) {
+		set_status(window, _("Remove it from the Dock or the Clip first."));
+		return;
+	}
+	if (!confirm(window, _("Uninstall this dockapp?"),
+		     _("What was built from its source is deleted. Its settings in your home stay."), _("_Uninstall")))
+		return;
+	stop_preview(window);
+	g_autofree char *success = g_strdup_printf(_("%s was uninstalled."), dockapp->name);
+	g_autofree char *id = g_strdup(dockapp->id);
+	g_autoptr(GError) error = NULL;
+	if (!store_forget_local(id, &error)) {
+		set_status(window, error->message);
+		return;
+	}
+	source_remove(id);
+	load_catalog(window);
+	set_status(window, success);
 }
 
 static void on_orphan_removed(SessionResult result, gpointer data)
@@ -1354,7 +1562,7 @@ static void uninstall_selected(Window *window)
 	g_set_str(&job->id, dockapp->package);
 	set_status(window, _("Uninstalling…"));
 	set_busy(window, TRUE);
-	packages_change_async(dockapp->package, TRUE, NULL, on_uninstalled, job);
+	packages_change_async((const char *[]){dockapp->package, NULL}, TRUE, NULL, on_uninstalled, job);
 }
 
 static void forget_selected(Window *window)
@@ -1365,15 +1573,23 @@ static void forget_selected(Window *window)
 		set_status(window, _("Remove it from the Dock or the Clip first."));
 		return;
 	}
-	g_autofree char *text = g_strdup_printf(_("It leaves My dockapps. The file stays: %s"), dockapp->command[0]);
+	/* Built here from an archive: the archive is what the user has. */
+	gboolean built = is_built_here(dockapp);
+	g_autofree char *text =
+		built ? g_strdup(_("It leaves My dockapps, and what was built from its source is deleted.")) :
+			g_strdup_printf(_("It leaves My dockapps. The file stays: %s"), dockapp->command[0]);
 	if (!confirm(window, _("Forget this dockapp?"), text, _("_Forget")))
 		return;
 	stop_preview(window);
+	g_autofree char *id = g_strdup(dockapp->id);
 	g_autoptr(GError) error = NULL;
-	if (store_forget_local(dockapp->id, &error))
-		load_catalog(window);
-	else
+	if (!store_forget_local(id, &error)) {
 		set_status(window, error->message);
+		return;
+	}
+	if (built)
+		source_remove(id);
+	load_catalog(window);
 }
 
 static void on_main_action(GtkButton *button, gpointer data)
@@ -1388,8 +1604,21 @@ static void on_main_action(GtkButton *button, gpointer data)
 		remove_selected(window, icon);
 	else if (is_installed(window, dockapp))
 		add_selected(window);
+	else if (dockapp->source)
+		install_source(window, dockapp);
 	else
 		install_selected(window);
+}
+
+/* One more of what is there already, at the first free place. */
+static void on_another(GtkButton *button, gpointer data)
+{
+	Window *window = data;
+	g_autoptr(Catalog) asked = catalog_ref(window->catalog);
+	if (window->busy || !selected_icon(window))
+		return;
+	window->spot.first_free = TRUE;
+	add_selected(window);
 }
 
 static void on_uninstall(GtkButton *button, gpointer data)
@@ -1401,6 +1630,8 @@ static void on_uninstall(GtkButton *button, gpointer data)
 		return;
 	if (dockapp->local)
 		forget_selected(window);
+	else if (dockapp->source)
+		uninstall_source(window, dockapp);
 	else
 		uninstall_selected(window);
 }
@@ -1426,6 +1657,13 @@ static void apply_command(Window *window, const char *const *command)
 	const Dockapp *dockapp = selected_dockapp(window);
 	g_autofree char *id = g_strdup(dockapp->id);
 	g_autoptr(GError) error = NULL;
+	/* Of one built here the user's file is what says where it is. */
+	g_auto(GStrv) defaults = NULL;
+	if (!command && dockapp->source) {
+		defaults = g_strdupv(dockapp->command);
+		g_set_str(&defaults[0], dockapp->program);
+		command = (const char *const *)defaults;
+	}
 	if (!store_set_list(id, "Command", command, &error)) {
 		set_status(window, error->message);
 		return;
@@ -1451,7 +1689,11 @@ static gboolean create_config_file(GFile *file, const Dockapp *dockapp, GError *
 		g_autoptr(GFileOutputStream) empty = g_file_create(file, G_FILE_CREATE_NONE, NULL, error);
 		return empty != NULL;
 	}
-	g_autoptr(GFile) template = g_file_new_for_path(dockapp->config_template);
+	g_autofree char *directory = dockapp->source ? source_directory(dockapp->id) : g_strdup("/");
+	g_autofree char *path = g_build_filename(directory, dockapp->config_template, NULL);
+	g_autoptr(GFile) template = g_file_new_for_path(path);
+	g_autoptr(GFile) parent = g_file_get_parent(file);
+	g_file_make_directory_with_parents(parent, NULL, NULL);
 	return g_file_copy(template, file, G_FILE_COPY_TARGET_DEFAULT_PERMS, NULL, NULL, NULL, error);
 }
 
@@ -1465,7 +1707,7 @@ static void open_config_file(Window *window, const Dockapp *dockapp)
 		return;
 	}
 	/* What was saved in the Center would go on hiding the file. */
-	if (dockapp->command_override)
+	if (dockapp->command_override && !dockapp->source)
 		apply_command(window, NULL);
 	g_autofree char *uri = g_file_get_uri(file);
 	if (!gtk_show_uri_on_window(GTK_WINDOW(window->window), uri, GDK_CURRENT_TIME, &error)) {
@@ -1531,6 +1773,8 @@ static void ask_options(Window *window, const Dockapp *dockapp)
 		const char *wrong = NULL;
 		g_strv_builder_addv(builder, (const char **)dockapp->command);
 		g_auto(GStrv) command = g_strv_builder_end(builder);
+		if (dockapp->source)
+			g_set_str(&command[0], dockapp->program);
 		for (int i = 0; i < DOCKAPP_OPTIONS && entries[i] && !wrong; i++) {
 			const DockappOption *option = &dockapp->options[i];
 			const char *value = gtk_entry_get_text(GTK_ENTRY(entries[i]));
@@ -1614,13 +1858,40 @@ static void on_local_added(const char *id, gpointer data)
 	on_show_all(NULL, window);
 	query_package(window);
 	refresh_card(window);
+	/* It runs apart from everything, and tells what its tile is called. */
+	const Dockapp *dockapp = selected_dockapp(window);
+	if (dockapp && is_built_here(dockapp))
+		start_preview(window, dockapp);
 	set_status(window, _("It is in My dockapps. Test it here before you add it."));
 }
 
 static void on_add_local(GtkMenuItem *item, gpointer data)
 {
 	Window *window = data;
-	local_show_dialog(GTK_WINDOW(window->window), window->catalog, on_local_added, window);
+	local_show_dialog(GTK_WINDOW(window->window), window->catalog, NULL, on_local_added, window);
+}
+
+void window_add_file(GtkWidget *widget, const char *path)
+{
+	Window *window = g_object_get_data(G_OBJECT(widget), "window");
+	if (!window->busy)
+		local_show_dialog(GTK_WINDOW(widget), window->catalog, path, on_local_added, window);
+}
+
+void window_show_dockapp(GtkWidget *widget, const char *id)
+{
+	Window *window = g_object_get_data(G_OBJECT(widget), "window");
+	if (!catalog_find(window->catalog, id)) {
+		set_status(window, _("This version of the Center does not know that dockapp."));
+		return;
+	}
+	stop_preview(window);
+	g_set_str(&window->selected, id);
+	reset_choices(window);
+	on_show_all(NULL, window);
+	query_package(window);
+	refresh_card(window);
+	gtk_widget_queue_draw(window->stage);
 }
 
 static void on_restore_audio(GtkMenuItem *item, gpointer data)
@@ -2020,6 +2291,9 @@ static GtkWidget *build_actions(Window *window)
 	window->main_action = button_new(_("_Add to the Clip"), G_CALLBACK(on_main_action), window);
 	gtk_style_context_add_class(gtk_widget_get_style_context(window->main_action), "suggested-action");
 	gtk_box_pack_end(GTK_BOX(where), window->main_action, FALSE, FALSE, 0);
+	window->another = button_new(_("Add anothe_r"), G_CALLBACK(on_another), window);
+	gtk_widget_set_no_show_all(window->another, TRUE);
+	gtk_box_pack_end(GTK_BOX(where), window->another, FALSE, FALSE, 0);
 	gtk_container_add(GTK_CONTAINER(box), where);
 
 	GtkWidget *bottom = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);

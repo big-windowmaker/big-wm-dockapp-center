@@ -215,6 +215,11 @@ static void take_buffer(Surface *surface)
 	wl_shm_buffer_end_access(shm);
 	cairo_surface_mark_dirty(surface->image);
 	wl_buffer_send_release(surface->pending_buffer);
+	/* As wlmaker does: one that covers the bevel is as large as the tile. */
+	if (surface->role == ROLE_ICON) {
+		surface->x = TILE_OFFSET + (TILE_SIZE - width) / 2;
+		surface->y = TILE_OFFSET + (TILE_SIZE - height) / 2;
+	}
 }
 
 static void surface_commit(struct wl_client *client, struct wl_resource *resource)
@@ -646,7 +651,6 @@ static void icon_manager_get_icon(struct wl_client *client, struct wl_resource *
 	}
 	wl_resource_set_implementation(icon, &icon_implementation, surface, role_destroyed);
 	give_role(surface, ROLE_ICON, icon);
-	surface->x = surface->y = TILE_OFFSET + (TILE_SIZE - DOCKAPP_SIZE) / 2;
 }
 
 static const struct zwlmaker_icon_manager_v1_interface icon_manager_implementation = {

@@ -37,6 +37,11 @@ static void dockapp_free(gpointer data)
 	g_free(dockapp->preview_home);
 	g_strfreev(dockapp->preview_command);
 	g_free(dockapp->icon);
+	g_strfreev(dockapp->source);
+	g_free(dockapp->sha256);
+	g_free(dockapp->subdirectory);
+	g_free(dockapp->version);
+	g_strfreev(dockapp->needs);
 	g_free(dockapp->search);
 	g_free(dockapp);
 }
@@ -120,6 +125,10 @@ static Dockapp *read_dockapp(GKeyFile *file, const char *id)
 	dockapp->name = get_text(file, id, "Name");
 	dockapp->command = get_list(file, id, "Command");
 	dockapp->sessions = read_sessions(file, id);
+	dockapp->source = get_list(file, id, "Source");
+	/* Programs from everywhere, known by what they are called. */
+	if (!dockapp->name && dockapp->source && dockapp->command)
+		dockapp->name = g_strdup(dockapp->command[0]);
 	if (!dockapp->name || !dockapp->command || !dockapp->sessions) {
 		dockapp_free(dockapp);
 		return NULL;
@@ -159,6 +168,12 @@ static Dockapp *read_dockapp(GKeyFile *file, const char *id)
 	dockapp->preview_home = get_string(file, id, "PreviewHome");
 	dockapp->preview_command = get_list(file, id, "PreviewCommand");
 	dockapp->icon = get_string(file, id, "Icon");
+	/* Nobody tried two of each, and nothing says they cannot be. */
+	dockapp->multiple |= dockapp->source && !g_key_file_has_key(file, id, "Multiple", NULL);
+	dockapp->sha256 = get_string(file, id, "Sha256");
+	dockapp->subdirectory = get_string(file, id, "Subdirectory");
+	dockapp->version = get_string(file, id, "Version");
+	dockapp->needs = get_list(file, id, "Needs");
 	dockapp->autostart = TRUE;
 
 	g_autofree char *keywords = get_text(file, id, "Keywords");
@@ -166,6 +181,19 @@ static Dockapp *read_dockapp(GKeyFile *file, const char *id)
 					   dockapp->package ?: "", keywords ?: "", NULL);
 	dockapp->search = catalog_fold(words);
 	return dockapp;
+}
+
+/* What is known of one of sources.ini once it is built here. */
+static void read_installed_source(Dockapp *dockapp, GKeyFile *file)
+{
+	if (dockapp->command_override)
+		g_set_str(&dockapp->program, dockapp->command_override[0]);
+	if (dockapp->wm_class)
+		return;
+	dockapp->wm_class = get_string(file, dockapp->id, "Class");
+	dockapp->wm_instance = get_string(file, dockapp->id, "Instance") ?:
+			       dockapp->wm_class ? g_strndup(dockapp->wm_class, strcspn(dockapp->wm_class, ".")) :
+						   NULL;
 }
 
 static void apply_user_file(Catalog *catalog, GKeyFile *file)
@@ -178,14 +206,44 @@ static void apply_user_file(Catalog *catalog, GKeyFile *file)
 			if (!dockapp)
 				continue;
 			dockapp->local = TRUE;
+			dockapp->multiple = TRUE;
 			dockapp->trusted = g_key_file_get_boolean(file, *id, "Trusted", NULL);
 			g_ptr_array_add(catalog->dockapps, dockapp);
 		} else {
 			dockapp->command_override = get_list(file, *id, "Command");
+			if (dockapp->source)
+				read_installed_source(dockapp, file);
 		}
 		if (g_key_file_has_key(file, *id, "Autostart", NULL))
 			dockapp->autostart = g_key_file_get_boolean(file, *id, "Autostart", NULL);
 	}
+}
+
+static void read_dockapps(Catalog *catalog, GKeyFile *file, const char *path)
+{
+	g_auto(GStrv) ids = g_key_file_get_groups(file, NULL);
+	for (char **id = ids; *id; id++) {
+		if (g_str_equal(*id, "Catalog") || g_str_has_prefix(*id, "Group "))
+			continue;
+		Dockapp *dockapp = read_dockapp(file, *id);
+		if (dockapp)
+			g_ptr_array_add(catalog->dockapps, dockapp);
+		else
+			g_warning("%s: [%s] is incomplete", path, *id);
+	}
+}
+
+/* Without it the packaged ones are all there is. */
+static void read_sources(Catalog *catalog, const char *catalog_path)
+{
+	g_autofree char *directory = g_path_get_dirname(catalog_path);
+	g_autofree char *path = g_build_filename(directory, "sources.ini", NULL);
+	g_autoptr(GKeyFile) file = g_key_file_new();
+	g_autoptr(GError) error = NULL;
+	if (g_key_file_load_from_file(file, path, G_KEY_FILE_KEEP_TRANSLATIONS, &error))
+		read_dockapps(catalog, file, path);
+	else if (!g_error_matches(error, G_FILE_ERROR, G_FILE_ERROR_NOENT))
+		g_warning("%s: %s", path, error->message);
 }
 
 Catalog *catalog_load(const char *path, const char *user_path, char **warning, GError **error)
@@ -205,16 +263,8 @@ Catalog *catalog_load(const char *path, const char *user_path, char **warning, G
 		group->name = get_text(file, section, "Name") ?: g_strdup(*id);
 		g_ptr_array_add(catalog->groups, group);
 	}
-	g_auto(GStrv) ids = g_key_file_get_groups(file, NULL);
-	for (char **id = ids; *id; id++) {
-		if (g_str_equal(*id, "Catalog") || g_str_has_prefix(*id, "Group "))
-			continue;
-		Dockapp *dockapp = read_dockapp(file, *id);
-		if (dockapp)
-			g_ptr_array_add(catalog->dockapps, dockapp);
-		else
-			g_warning("%s: [%s] is incomplete", path, *id);
-	}
+	read_dockapps(catalog, file, path);
+	read_sources(catalog, path);
 
 	g_autoptr(GKeyFile) user = g_key_file_new();
 	g_autoptr(GError) user_error = NULL;

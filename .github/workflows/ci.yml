@@ -42,7 +42,7 @@ jobs:
         run: |
           chown -R builder: "$GITHUB_WORKSPACE"
           su builder -c 'meson setup build && meson compile -C build && meson test -C build --print-errorlogs'
-          shellcheck src/fetch-package.sh
+          shellcheck src/fetch-package.sh data/build/dockapp-install data/build/dockapp-build
           for f in po/*.po; do msgfmt --check --statistics -o /dev/null "$f"; done
 
       - name: Catálogo x pacotes x ISO

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /* The dockapps the Center knows: catalog/dockapps.desktop.in, installed as
- * dockapps.ini, and over it the user's dockapps.ini. The session's scripts
- * read the same two files.
+ * dockapps.ini; beside it sources.ini, those that no package has and that are
+ * built from their source; and over them the user's dockapps.ini. The session's
+ * scripts read the first and the last.
  *
  * [Catalog] has Groups; [Group ID] its Name. Every other group is a dockapp:
  *   Product            the entry it is a variant of (its own id by default)
@@ -13,19 +14,26 @@
  *   WaylandReason      why there is no variant for the Wayland session
  *   Class              WM_CLASS of the tile, "instance.Class"
  *   Instance           its instance, when that has a dot
- *   Requires           hardware: battery, cpufreq, sensors, wifi
+ *   Requires           hardware: battery, cpufreq, sensors, wifi, camera
  *   Gtk                draws with GTK (the session sets its scale apart)
  *   Essential          its package is part of the session: never uninstalled here
- *   Multiple           more than one can run on Window Maker
+ *   Multiple           more than one can run
  *   OptionN, OptionNName, OptionNPattern
  *                      an argument the user fills in, and the whole pattern
  *   ConfigFile, ConfigTemplate
- *                      a file in the home directory, and what it starts from
+ *                      a file in the home directory, and what it starts from; of a
+ *                      source, that is below where it was built
  *   Configure          command that opens its preferences
  *   Preview            live, demo or image; PreviewNote says why not live
  *   PreviewCommand, PreviewDemo, PreviewHome
  *                      what to run instead, preview-init's DEMO, data/demo/home
+ * Only in sources.ini:
+ *   Source, Sha256     where to download it from, in order of preference
+ *   Subdirectory       where it is in that archive
+ *   Version            of that source
+ *   Needs              packages it needs to run
  * Only in the user's file:
+ *   Command            of one of sources.ini: it is installed, and this is it
  *   Autostart          whether a login starts it (the Wayland session)
  *   Icon               picture of a local dockapp
  *   Trusted            the user let this local dockapp run outside the preview */
@@ -61,6 +69,7 @@ typedef struct {
 	PreviewMode preview;
 	char *preview_note, *preview_demo, *preview_home, **preview_command;
 	char *icon;
+	char **source, *sha256, *subdirectory, *version, **needs; /* source: of no package */
 	char *search; /* folded name, program, keywords and package */
 } Dockapp;
 

@@ -15,6 +15,12 @@ typedef struct {
 	gboolean places[2];
 } WaylandState;
 
+/* Of a request: the program to start once its tile has a place. */
+typedef struct {
+	char *id;
+	guint copies;
+} Program;
+
 static void on_place(void *data, struct zwlmaker_dock_control_v1 *control, uint32_t place)
 {
 	WaylandState *wayland = ((Session *)data)->state;
@@ -51,10 +57,11 @@ static void on_done(void *data, struct zwlmaker_dock_control_v1 *control)
 	session_updated(session);
 }
 
-static SessionResult start_program(const char *id)
+static SessionResult start_program(const Program *program)
 {
 	const char *starter = g_getenv("DOCKAPP_CENTER_STARTER") ?: "big-wm-dockapps";
-	const char *argv[] = {starter, "--start", id, NULL};
+	g_autofree char *copies = g_strdup_printf("%u", program->copies);
+	const char *argv[] = {starter, "--start", program->id, copies, NULL};
 	g_autoptr(GError) error = NULL;
 	if (g_spawn_async(NULL, (char **)argv, NULL,
 			  G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL,
@@ -99,7 +106,8 @@ static void on_global(void *data, struct wl_registry *registry, uint32_t name, c
 	WaylandState *wayland = session->state;
 	if (!g_str_equal(interface, zwlmaker_dock_control_v1_interface.name) || wayland->control)
 		return;
-	wayland->control = wl_registry_bind(registry, name, &zwlmaker_dock_control_v1_interface, 1);
+	wayland->control = wl_registry_bind(registry, name, &zwlmaker_dock_control_v1_interface, MIN(version, 2));
+	session->copies = version >= 2;
 	zwlmaker_dock_control_v1_add_listener(wayland->control, &control_listener, session);
 }
 
@@ -119,7 +127,10 @@ static void put(Session *session, const char *name, const SessionSpot *spot)
 static void wayland_add(Session *session, const SessionDockapp *dockapp, const SessionSpot *spot,
 			SessionRequest *request)
 {
-	request->backend = g_strdup(dockapp->id);
+	Program *program = g_new(Program, 1);
+	program->id = g_strdup(dockapp->id);
+	program->copies = dockapp->copies;
+	request->backend = program;
 	put(session, dockapp->name, spot);
 }
 
@@ -142,7 +153,11 @@ static void wayland_set_autostart(Session *session, const SessionIcon *icon, gbo
 
 static void wayland_forget(Session *session, SessionRequest *request)
 {
-	g_clear_pointer(&request->backend, g_free);
+	Program *program = g_steal_pointer(&request->backend);
+	if (!program)
+		return;
+	g_free(program->id);
+	g_free(program);
 }
 
 static void wayland_free(Session *session)

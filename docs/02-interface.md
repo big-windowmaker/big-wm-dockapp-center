@@ -34,7 +34,7 @@ o nome: a Central o põe no item escolhido.
 
 ## Traduções
 
-Inglês, português do Brasil e espanhol, 436 mensagens cada, sem pendência.
+Inglês, português do Brasil e espanhol, 601 mensagens cada, sem pendência.
 
 ## Verificado
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 project('big-wm-dockapp-center', 'c',
-  version: '0.1.0',
+  version: '0.2.0',
   license: 'GPL-2.0-or-later',
   meson_version: '>= 1.0',
   default_options: ['c_std=gnu17', 'warning_level=2', 'buildtype=debugoptimized', 'b_ndebug=if-release'])
@@ -20,6 +20,7 @@ add_project_arguments(
   '-DPREVIEW_INIT="@0@"'.format(libexecdir / 'preview-init'),
   '-DDEMO_DIR="@0@"'.format(pkgdatadir / 'demo'),
   '-DFETCH_PACKAGE="@0@"'.format(libexecdir / 'fetch-package'),
+  '-DINSTALL_SOURCE="@0@"'.format(libexecdir / 'build' / 'dockapp-install'),
   '-DCATALOG_PATH="@0@"'.format(catalogdir / 'dockapps.ini'),
   '-DPICTURE_DIR="@0@"'.format(catalogdir / 'previews'),
   '-DDOCK_AUDIO="/usr/lib/big-wm/big-wm-dock-audio"',
@@ -62,6 +63,7 @@ preview_dep = declare_dependency(link_with: preview_lib, include_directories: in
 
 executable('preview-init', 'src/preview-init.c', dependencies: [xcb, glib, cairo],
   install: true, install_dir: libexecdir)
+install_subdir('data/build', install_dir: libexecdir, follow_symlinks: false)
 install_data('src/fetch-package.sh', rename: 'fetch-package', install_dir: libexecdir, install_mode: 'rwxr-xr-x')
 install_subdir('data/demo', install_dir: pkgdatadir)
 executable('dockapp-snap', 'tools/dockapp-snap.c', dependencies: preview_dep)
@@ -71,7 +73,7 @@ gtk = dependency('gtk+-3.0', version: '>= 3.24')
 resources = gnome.compile_resources('dockapp-center', 'src/dockapp-center.gresource.xml', source_dir: 'src')
 executable('big-wm-dockapp-center',
   'src/main.c', 'src/window.c', 'src/picker.c', 'src/details.c', 'src/local.c', 'src/pictures.c', 'src/fetch.c',
-  'src/catalog.c', 'src/packages.c', 'src/store.c', 'src/session.c', 'src/session-x11.c', 'src/session-wayland.c',
+  'src/catalog.c', 'src/packages.c', 'src/source.c', 'src/store.c', 'src/session.c', 'src/session-x11.c', 'src/session-wayland.c',
   client_protocols, resources,
   dependencies: [preview_dep, gtk, dependency('atk', version: '>= 2.50'), dependency('cairo-gobject'), dependency('gtk+-x11-3.0'), dependency('gtk+-wayland-3.0'), dependency('x11'),
                  dependency('wayland-client')],
@@ -88,6 +90,8 @@ i18n.merge_file(input: 'data/io.github.big_windowmaker.DockappCenter.desktop.in'
   install: true, install_dir: get_option('datadir') / 'applications')
 catalog = i18n.merge_file(input: 'catalog/dockapps.desktop.in', output: 'dockapps.ini', type: 'desktop', po_dir: 'po',
   args: catalog_keywords, install: true, install_dir: catalogdir)
+sources = i18n.merge_file(input: 'catalog/sources.desktop.in', output: 'sources.ini', type: 'desktop', po_dir: 'po',
+  args: catalog_keywords, install: true, install_dir: catalogdir)
 install_subdir('catalog/previews', install_dir: catalogdir)
 
 icons = get_option('datadir') / 'icons/hicolor'
@@ -100,6 +104,7 @@ install_data('data/big-wm-dockapp-center.svg', install_dir: icons / 'scalable/ap
 test('catalog',
   executable('test-catalog', 'tests/test-catalog.c', 'src/catalog.c', 'src/store.c',
     include_directories: 'src', dependencies: [glib, gio]),
+  depends: sources,
   args: [catalog, meson.current_source_dir() / 'catalog/previews', meson.current_source_dir() / 'data/demo'])
 
 test('session',

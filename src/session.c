@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "session-backend.h"
 
+#include <string.h>
+
 #define ANSWER_TIMEOUT_US (4 * G_USEC_PER_SEC)
 #define START_TIMEOUT_S 12
 
@@ -59,6 +61,35 @@ gboolean session_is_wayland(const Session *session)
 gboolean session_can_control(const Session *session)
 {
 	return session->backend != NULL;
+}
+
+gboolean session_can_copy(const Session *session)
+{
+	return session->backend && session->copies;
+}
+
+gboolean session_is_copy(const char *icon_name, const char *name)
+{
+	if (!g_str_has_prefix(icon_name, name))
+		return FALSE;
+	const char *number = icon_name + strlen(name);
+	return !*number || (*number == ':' && number[1] && strspn(number + 1, "0123456789") == strlen(number + 1));
+}
+
+char *session_free_name(const Session *session, const char *name)
+{
+	if (!session->wayland || !session->copies)
+		return g_strdup(name);
+	for (guint copy = 1;; copy++) {
+		g_autofree char *candidate = copy == 1 ? g_strdup(name) : g_strdup_printf("%s:%u", name, copy);
+		gboolean taken = FALSE;
+		for (guint i = 0; i < session->icons->len && !taken; i++) {
+			const SessionIcon *icon = session->icons->pdata[i];
+			taken = icon->dockapp && g_strcmp0(icon->name, candidate) == 0;
+		}
+		if (!taken)
+			return g_steal_pointer(&candidate);
+	}
 }
 
 gboolean session_has_place(const Session *session, SessionPlace place)

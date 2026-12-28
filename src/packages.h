@@ -32,8 +32,8 @@ void packages_query_async(const Packages *packages, const char *name, GCancellab
 PackageDetails *packages_query_finish(GAsyncResult *result, GError **error);
 
 /* The transaction, reviewed and authorized in the installer's own window.
- * target: a package, or the path of a package file (never with remove). */
-void packages_change_async(const char *target, gboolean remove, GCancellable *cancellable,
+ * targets: packages, or paths of package files (never with remove). */
+void packages_change_async(const char *const *targets, gboolean remove, GCancellable *cancellable,
 			   GAsyncReadyCallback callback, gpointer data);
 /* Why it could not even start, or NULL: what it did, packages_reload tells. */
 char *packages_change_finish(GAsyncResult *result);
