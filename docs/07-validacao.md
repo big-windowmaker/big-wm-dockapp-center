@@ -1,6 +1,6 @@
 # 07 · Validação
 
-Cada linha de `matriz-de-testes.csv` é um programa de pacote numa sessão, com 15 verificações. Os 131 do código-fonte têm
+Cada linha de `matriz-de-testes.csv` é um programa de pacote numa sessão, com 15 verificações. Os 134 do código-fonte têm
 outra prova: baixar, conferir, compilar e desenhar no quadro ([instalação](05-instalacao.md#do-código-fonte)). "passou" só
 aparece no que foi executado.
 
@@ -73,7 +73,7 @@ Fechada, a Central não deixa nada em execução.
 | big-wm `tests/run.sh` | passou |
 | Testes do Meson, também com AddressSanitizer e UBSan | passou, 3 de 3, nenhum erro de memória |
 | Os 53 programas com teste no quadro, um a um | passou, 53 de 53 |
-| Os 131 do código-fonte no Window Maker, com o comando do catálogo | passou: nenhum abre janela além do ícone; os de bateria, som e troca de resolução pedem o aparelho |
+| Os 134 do código-fonte no Window Maker, com o comando do catálogo | passou: nenhum abre janela além do ícone; os de bateria, som e troca de resolução pedem o aparelho |
 | wlmaker `ctest` | passou, 30 de 30 |
 | windowmaker, `makepkg` com os testes do pacote | passou |
 | big-dockapps, `makepkg` | passou |

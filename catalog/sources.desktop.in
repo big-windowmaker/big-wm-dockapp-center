@@ -150,6 +150,17 @@ Sessions=x11;xwayland;
 Class=fookb.DockApp
 Homepage=https://github.com/window-maker/dockapps/tree/master/fookb
 
+[hvclock]
+Comment=Clock with hands, with the calendar on a click.
+Group=clock
+Source=http://www.hugovil.com/repository/hvclock/hvclock-1.1.2.tar.gz;
+Sha256=3086660c57bc371331a20401c36c60bcd0797d05913814880a864ea43fbd3f0f
+Version=1.1.2
+Command=hvclock;
+Sessions=x11;xwayland;
+Class=hvclock.Hvclock
+Homepage=http://www.hugovil.com/en/hvclock/
+
 [lalcal]
 Comment=Clock that opens a calendar.
 Group=clock
@@ -271,7 +282,7 @@ Class=wmalauncher.wmalauncher
 Homepage=https://sourceforge.net/projects/wmalauncher/
 
 [wmapcups]
-Comment=State of an APC power supply, through apcupsd.
+Comment=State of an APC UPS, through apcupsd.
 Group=system
 Source=https://github.com/aniline/wmapcups/archive/d634338e075339942d7460df5ac4c8ea053a8f91.tar.gz;
 Version=d634338e
@@ -785,6 +796,17 @@ Sessions=x11;xwayland;
 Class=wmHexaClock.wmHexaClock
 Homepage=https://github.com/window-maker/dockapps/tree/master/wmhexaclock
 
+[wmhikikomori]
+Comment=Counts the days since you last went out and talked to someone.
+Group=fun
+Source=https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/wmhikikomori/wmhiki-0.0.1.tar.gz;
+Sha256=7640220daea548778b26b07f9219185ffc8d715d289ed9086f4414a6d5b70d46
+Version=0.0.1
+Command=wmhikikomori;
+Sessions=x11;xwayland;
+Class=wmhikikomori.wmhikikomori
+Homepage=https://code.google.com/archive/p/wmhikikomori/
+
 [wmHGmail]
 Comment=Unread messages in Gmail.
 Group=net
@@ -1237,6 +1259,17 @@ Command=wmstickynotes;
 Sessions=x11;xwayland;
 Class=wmstickynotes.Wmstickynotes
 Homepage=https://github.com/bbidulock/dockapps/tree/master/wmstickynotes
+
+[wmstopwatch]
+Comment=Stopwatch: a click pauses it, a right click closes it.
+Group=clock
+Source=http://fccode.free.fr/dockapps/wmstopwatch-0.tbz2;
+Sha256=355d7dc897a2e97534604ef2112c7b7b45995540d3f30b3e14f7af6b0b29a22a
+Version=0
+Command=wmstopwatch;
+Sessions=x11;xwayland;
+Class=wmstopwatch.DockApp
+Homepage=http://fccode.free.fr/dockapps/
 
 [wmsweeper]
 Comment=Minesweeper.

@@ -1,8 +1,9 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: big-wm-dockapp-center\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:46-0300\n"
+"POT-Creation-Date: 2026-12-28 01:10-0300\n"
 "PO-Revision-Date: 2026-12-27 13:00-0300\n"
 "Last-Translator: Rafael Ruscher <rruscher@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -935,6 +936,10 @@ msgid "Shows and switches the keyboard layout."
 msgstr "Muestra y cambia la distribución del teclado."
 
 #: catalog/sources.desktop.in
+msgid "Clock with hands, with the calendar on a click."
+msgstr "Reloj de agujas; un clic muestra el calendario."
+
+#: catalog/sources.desktop.in
 msgid "Clock that opens a calendar."
 msgstr "Reloj que abre un calendario."
 
@@ -983,7 +988,7 @@ msgid "Its picture (.png or .svg)"
 msgstr "Su imagen (.png o .svg)"
 
 #: catalog/sources.desktop.in
-msgid "State of an APC power supply, through apcupsd."
+msgid "State of an APC UPS, through apcupsd."
 msgstr "Estado de un SAI de APC, mediante apcupsd."
 
 #: catalog/sources.desktop.in
@@ -1183,6 +1188,10 @@ msgid "The time in hexadecimal."
 msgstr "La hora en hexadecimal."
 
 #: catalog/sources.desktop.in
+msgid "Counts the days since you last went out and talked to someone."
+msgstr "Cuenta los días desde que saliste de casa y hablaste con alguien."
+
+#: catalog/sources.desktop.in
 msgid "Unread messages in Gmail."
 msgstr "Mensajes sin leer en Gmail."
 
@@ -1349,6 +1358,10 @@ msgstr "El tiempo en el espacio, de los satélites GOES."
 #: catalog/sources.desktop.in
 msgid "Sticky notes on the desktop."
 msgstr "Notas adhesivas en el escritorio."
+
+#: catalog/sources.desktop.in
+msgid "Stopwatch: a click pauses it, a right click closes it."
+msgstr "Cronómetro: un clic lo pausa, el clic derecho lo cierra."
 
 #: catalog/sources.desktop.in
 msgid "Minesweeper."

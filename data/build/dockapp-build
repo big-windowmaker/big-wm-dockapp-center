@@ -67,6 +67,12 @@ fi
 project=${project:-$name}
 chmod -R u+rwX .
 
+# Objects and programs of the author's machine.
+find . -type f \( -name '*.o' -o -name '*.lo' -o -name '*.la' -o -name '*.a' -o -name config.cache \) -delete
+while IFS= read -r -d '' file; do
+	[ "$(head -c4 -- "$file" | tr -d '\0')" = $'\177ELF' ] && rm -f -- "$file"
+done < <(find . -type f -size +2k -print0)
+
 has() { compgen -G "$1" >/dev/null; }
 # The directory with something to build: here, or one below.
 if ! has 'configure*' && ! has '[Mm]akefile*' && ! has GNUmakefile && ! has Imakefile && ! has CMakeLists.txt &&
@@ -75,12 +81,6 @@ if ! has 'configure*' && ! has '[Mm]akefile*' && ! has GNUmakefile && ! has Imak
 		-name CMakeLists.txt -o -name meson.build \) -printf '%d %h\n' | sort -n | head -n1 | cut -d' ' -f2-)
 	[ -z "$inner" ] || cd "$inner" || exit 2
 fi
-
-# Objects and programs of the author's machine.
-find . -type f \( -name '*.o' -o -name '*.lo' -o -name '*.la' -o -name '*.a' -o -name config.cache \) -delete
-while IFS= read -r -d '' file; do
-	[ "$(head -c4 -- "$file" | tr -d '\0')" = $'\177ELF' ] && rm -f -- "$file"
-done < <(find . -type f -size +2k -print0)
 
 # Older than this architecture.
 machine=$(gcc -dumpmachine)

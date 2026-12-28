@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- Mais 131 dockapps na galeria, instalados do código-fonte: a Central baixa,
+- Mais 134 dockapps na galeria, instalados do código-fonte: a Central baixa,
   confere e compila isolado da rede e dos seus arquivos, só para o seu usuário.
 - "Adicionar dockapp local…" aceita o código-fonte baixado da internet
   (`.tar.gz`, `.tar.bz2`, `.tar.xz`, `.zip`), não só o programa pronto.

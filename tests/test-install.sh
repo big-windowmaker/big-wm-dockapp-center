@@ -52,6 +52,19 @@ EOF
 build broken
 expect "nothing before, nothing after" "$(ls "$apps")" ""
 expect "only what is in its place" "$(build good)" "program	$dest/start/good"
+
+# Objects of the author's machine, beside the directory with the Makefile.
+mkdir -p "$work/nested-1/program" "$work/nested-1/common"
+echo stale >"$work/nested-1/common/part.o"
+cat >"$work/nested-1/program/Makefile" <<'EOF'
+all:
+	test ! -e ../common/part.o
+	printf '#!/bin/sh\n' >nested
+	chmod +x nested
+EOF
+tar -C "$work" -czf "$work/nested.tar.gz" nested-1
+expect "objects that came in the archive" "$(build nested)" "program	$dest/start/nested"
+
 echo old >"$dest/mark"
 
 build broken

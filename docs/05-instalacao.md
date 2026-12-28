@@ -23,7 +23,7 @@ Central explica e não abre o instalador: `wmclock`, `wmcpuload`, `wmmemload` e 
 
 ## Do código-fonte
 
-O mesmo caminho serve ao botão Instalar dos 131 do catálogo e a um arquivo baixado pelo usuário
+O mesmo caminho serve ao botão Instalar dos 134 do catálogo e a um arquivo baixado pelo usuário
 (`data/build/dockapp-install` e `dockapp-build`):
 
 1. O arquivo é baixado e conferido pelo SHA-256 do catálogo, quando há um.
@@ -62,6 +62,6 @@ muda nada enquanto uma pergunta da Central espera resposta.
 | Dockapp próprio com espaços e acentos no caminho | passou |
 | Arquivo movido depois do cadastro | passou: a ficha avisa |
 | Pacote local importado | passou |
-| Os 131 do código-fonte: baixar, conferir, compilar e desenhar, um a um | passou |
+| Os 134 do código-fonte: baixar, conferir, compilar e desenhar, um a um | passou |
 | `wmdl-1.4.1.tar.gz` e `wmwebcam-0.3.5.tar.gz` do dockapps.net, como arquivo local | passou; `wmwebcam` sem câmera para mostrar |
 | Código-fonte até o Dock e de volta: instalar, testar, adicionar, adicionar outro, remover os dois, adicionar de novo | passou no X11 e no wlmaker |

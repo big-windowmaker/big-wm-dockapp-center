@@ -22,19 +22,19 @@ compila do código-fonte. O menu e o login não o leem: depois de instalado, o d
 
 ## Do código-fonte
 
-São 131. Cada um foi baixado do endereço do catálogo, compilado pelo próprio `dockapp-install` e visto no quadro da prévia
+São 134. Cada um foi baixado do endereço do catálogo, compilado pelo próprio `dockapp-install` e visto no quadro da prévia
 e no Window Maker. O `wmmon` com vários processadores e o `wmseti` ficaram de fora porque usam o nome de janela de outro da
 lista, e o `wmdaysago`, porque não desenha nada sem um arquivo escrito à mão.
 
 | Categoria | Programas |
 |---|---|
-| 🕒 Relógios e calendário | `asbeats`, `astime`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmtimer` |
+| 🕒 Relógios e calendário | `asbeats`, `astime`, `hvclock`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmstopwatch`, `wmtimer` |
 | 🖥️ Sistema | `allin1`, `asmem`, `asmon`, `bubblefishymon`, `cputnik`, `wmacpi`, `wmapcups`, `wmAppKill`, `wmarchup`, `wmbatteries`, `wmbluecpu`, `wmbubble`, `wmc2d`, `wmcms`, `wmcoremap`, `wmcpu`, `wmcpumon`, `wmdiskmon`, `wmdl`, `wmfan`, `wmfire`, `wmforkplop`, `wmfu`, `wmgpumon`, `wmHBattery`, `wmlaptop`, `wmlenovo`, `wmload`, `wmmemfree`, `wmmemmon`, `wmpixeltemp`, `wmpower`, `wmscript`, `wmsm`, `wmSMPmon`, `wmsysmon`, `wmtemp`, `wmupmon`, `wmvolt` |
 | 🌐 Rede e energia | `btdockapp`, `wmbiff`, `wmbluetooth`, `wmdonkeymon`, `wmDownload`, `wmdropbox`, `wmget`, `wmHGmail`, `wmifs`, `wminet`, `wmjmail`, `wmnd`, `wmnetload`, `wmping`, `wmpop3`, `wmpop3lb`, `wmppp`, `wmqstat`, `wmvpn`, `wmwave`, `wmXName` |
 | 🔊 Som e música | `AlsaMixer.app`, `Mixer.app`, `PulseMixer.app`, `wmcdplay`, `wmmp3`, `wmpmixer`, `wmpwvol`, `wmtube` |
 | 🌤️ Clima e céu | `dwgo`, `Temperature.app`, `wmfrog`, `wmJupiter`, `wmSolar`, `wmSpaceWeather`, `wmufo`, `wmweather+` |
 | 🧰 Ferramentas | `docker`, `fookb`, `paginator`, `peksystray`, `wmalauncher`, `wmbright`, `wmbrightness`, `wmcp`, `wmdia`, `wmempty`, `wmfelica`, `wmkeys`, `wmpasman`, `wmpinboard`, `wmressel`, `wmstickynotes`, `wmsystray`, `wmtext`, `wmwebcam`, `wmxres`, `XScreenSaver.App` |
-| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
+| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmhikikomori`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
 
 - `Source` traz o arquivo original ou um espelho (Gentoo, FreeBSD, Debian); do GitHub, sempre um commit fixo.
 - `Sha256` acompanha todo arquivo que não é do GitHub. O GitHub gera o arquivo na hora e não garante os mesmos bytes; o

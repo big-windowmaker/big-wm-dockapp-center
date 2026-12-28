@@ -44,7 +44,7 @@ reúne todos os do Big WindowMaker numa janela só.
 | ✅ | **Adicionar, mover e remover** | Sem reiniciar o gerenciador de janelas, com **Desfazer** e com a escolha de iniciar ou não com a sessão. |
 | ⚙️ | **Configurar** | Opções como latitude, fuso e aeroporto numa janela; a cópia em uso reinicia com o valor novo. |
 | 📦 | **Instalar e desinstalar** | Pelo instalador do sistema, com a sua senha. O que a sessão exige não é desinstalado. |
-| 🏗️ | **131 do código-fonte** | Dockapps que nenhum pacote traz: a Central baixa, confere e compila isolado, só para você, sem senha. |
+| 🏗️ | **134 do código-fonte** | Dockapps que nenhum pacote traz: a Central baixa, confere e compila isolado, só para você, sem senha. |
 | 🔁 | **Mais de uma cópia** | **Adicionar outro** põe o mesmo dockapp de novo, no Dock ou no Clip. |
 | 🧩 | **Dockapps próprios** | Um programa, o código-fonte baixado da internet, um `.desktop` ou um pacote seu entra em **Meus dockapps**. Nada roda antes de você testar ou adicionar. |
 | 🌗 | **Claro e escuro** | Segue o tema do Big WindowMaker. |
@@ -58,7 +58,7 @@ reúne todos os do Big WindowMaker numa janela só.
 | **Versão** | 0.2.0 ([mudanças](CHANGELOG.md), [Releases](https://github.com/big-windowmaker/big-wm-dockapp-center/releases)) |
 | **Sistema** | Big WindowMaker, BigLinux e Manjaro, `x86_64` |
 | **Sessões** | Window Maker (X11) e wlmaker (Wayland), com ou sem XWayland |
-| **Catálogo** | 187 programas: 56 de 48 pacotes (46 rodam no X11, 41 pelo XWayland e 10 são nativos do wlmaker) e 131 compilados do código-fonte |
+| **Catálogo** | 190 programas: 56 de 48 pacotes (46 rodam no X11, 41 pelo XWayland e 10 são nativos do wlmaker) e 134 compilados do código-fonte |
 | **Teste no quadro** | dos pacotes, 26 ao vivo, 27 com dados de demonstração e 3 só em imagem |
 | **Feito em** | C, GTK 3, cairo e libwayland-server |
 | **Idiomas** | português do Brasil, espanhol e inglês |
@@ -215,17 +215,17 @@ Os que começam com `wlm`, o `big-wm-tray` e o `wmake-zones-wl` são nativos do 
 ### 🏗️ Do código-fonte
 
 <details>
-<summary>Os 131 que a Central baixa e compila</summary>
+<summary>Os 134 que a Central baixa e compila</summary>
 
 | Categoria | Programas |
 |---|---|
-| 🕒 Relógios e calendário | `asbeats`, `astime`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmtimer` |
+| 🕒 Relógios e calendário | `asbeats`, `astime`, `hvclock`, `lalcal`, `washerDryer`, `wmBinClock`, `wmblueclock`, `wmCalClockKbd`, `wmCalendar`, `wmep8`, `wmHexaClock`, `wmitime`, `wmstopwatch`, `wmtimer` |
 | 🖥️ Sistema | `allin1`, `asmem`, `asmon`, `bubblefishymon`, `cputnik`, `wmacpi`, `wmapcups`, `wmAppKill`, `wmarchup`, `wmbatteries`, `wmbluecpu`, `wmbubble`, `wmc2d`, `wmcms`, `wmcoremap`, `wmcpu`, `wmcpumon`, `wmdiskmon`, `wmdl`, `wmfan`, `wmfire`, `wmforkplop`, `wmfu`, `wmgpumon`, `wmHBattery`, `wmlaptop`, `wmlenovo`, `wmload`, `wmmemfree`, `wmmemmon`, `wmpixeltemp`, `wmpower`, `wmscript`, `wmsm`, `wmSMPmon`, `wmsysmon`, `wmtemp`, `wmupmon`, `wmvolt` |
 | 🌐 Rede e energia | `btdockapp`, `wmbiff`, `wmbluetooth`, `wmdonkeymon`, `wmDownload`, `wmdropbox`, `wmget`, `wmHGmail`, `wmifs`, `wminet`, `wmjmail`, `wmnd`, `wmnetload`, `wmping`, `wmpop3`, `wmpop3lb`, `wmppp`, `wmqstat`, `wmvpn`, `wmwave`, `wmXName` |
 | 🔊 Som e música | `AlsaMixer.app`, `Mixer.app`, `PulseMixer.app`, `wmcdplay`, `wmmp3`, `wmpmixer`, `wmpwvol`, `wmtube` |
 | 🌤️ Clima e céu | `dwgo`, `Temperature.app`, `wmfrog`, `wmJupiter`, `wmSolar`, `wmSpaceWeather`, `wmufo`, `wmweather+` |
 | 🧰 Ferramentas | `docker`, `fookb`, `paginator`, `peksystray`, `wmalauncher`, `wmbright`, `wmbrightness`, `wmcp`, `wmdia`, `wmempty`, `wmfelica`, `wmkeys`, `wmpasman`, `wmpinboard`, `wmressel`, `wmstickynotes`, `wmsystray`, `wmtext`, `wmwebcam`, `wmxres`, `XScreenSaver.App` |
-| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
+| 👀 Diversão | `minichess`, `wmbio`, `wmcellauto`, `wmchaosgame`, `wmcirno`, `wmdots`, `wmfortune`, `wmframepic`, `wmhikikomori`, `wmjulia`, `wmlife`, `wmMand`, `wmomikuzi`, `wmpal`, `wmpuzzle`, `wmquincunx`, `wmrandwalk`, `wmsweeper`, `wmtetris`, `wmtunlo`, `wmxss` |
 
 </details>
 
@@ -323,7 +323,7 @@ Traduções ficam em `po/`. Depois de mudar um texto do programa, rode `meson co
 **DockApp Center** finds, tries and places the dockapps of [Big WindowMaker](https://github.com/big-windowmaker), on X11
 (Window Maker) and Wayland (wlmaker). Each dockapp runs live inside the window, in a sandbox, before you use it. A map of
 the Dock and the Clip then lets you pick its place, also between two icons, without restarting the window manager. It also
-installs and uninstalls packages through the system's installer, builds 131 more dockapps from their source in a sandbox, and
+installs and uninstalls packages through the system's installer, builds 134 more dockapps from their source in a sandbox, and
 accepts your own, as a program or as a source archive.
 
 Download both packages from the [latest release](https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest),
