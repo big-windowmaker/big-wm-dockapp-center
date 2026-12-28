@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançada
+
+- A janela encolhe em telas pequenas e com letra grande: as categorias
+  compridas encurtam em vez de alargar a janela.
+
 ## 0.2.0
 
 - Mais 134 dockapps na galeria, instalados do código-fonte: a Central baixa,
