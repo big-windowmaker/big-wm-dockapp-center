@@ -2080,9 +2080,18 @@ static GtkWidget *button_new(const char *label, GCallback callback, Window *wind
 	return button;
 }
 
-static GtkWidget *combo_new(const char *const *items, const char *accessible_name)
+/* The longest item does not set the least width of the window. */
+static GtkWidget *combo_text_new(void)
 {
 	GtkWidget *combo = gtk_combo_box_text_new();
+	g_autoptr(GList) cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(combo));
+	g_object_set(cells->data, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
+	return combo;
+}
+
+static GtkWidget *combo_new(const char *const *items, const char *accessible_name)
+{
+	GtkWidget *combo = combo_text_new();
 	for (; *items; items++)
 		gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), _(*items));
 	gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
@@ -2099,7 +2108,7 @@ static GtkWidget *build_top(Window *window)
 	GtkWidget *show_all = button_new(_("Sho_w all"), G_CALLBACK(on_show_all), window);
 	gtk_box_pack_start(GTK_BOX(box), show_all, FALSE, FALSE, 0);
 
-	window->category = gtk_combo_box_text_new();
+	window->category = combo_text_new();
 	gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(window->category), "", _("Every category"));
 	for (guint i = 0; i < window->catalog->groups->len; i++) {
 		const DockappGroup *group = window->catalog->groups->pdata[i];
@@ -2435,7 +2444,7 @@ GtkWidget *window_new(GtkApplication *application)
 	window->window = gtk_application_window_new(application);
 	gtk_window_set_title(GTK_WINDOW(window->window), _("DockApp Center"));
 	gtk_window_set_icon_name(GTK_WINDOW(window->window), "big-wm-dockapp-center");
-	gtk_window_set_default_size(GTK_WINDOW(window->window), 720, 480);
+	gtk_window_set_default_size(GTK_WINDOW(window->window), 786, 525);
 	g_object_set_data_full(G_OBJECT(window->window), "window", window, window_free);
 
 	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
@@ -2445,7 +2454,12 @@ GtkWidget *window_new(GtkApplication *application)
 	GtkWidget *card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 	gtk_box_pack_start(GTK_BOX(card), build_preview(window), FALSE, FALSE, 0);
 	gtk_box_pack_start(GTK_BOX(card), build_description(window), TRUE, TRUE, 0);
-	gtk_box_pack_start(GTK_BOX(box), card, TRUE, TRUE, 0);
+	GtkWidget *scrolled = gtk_scrolled_window_new(NULL, NULL);
+	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+	gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(scrolled), FALSE);
+	gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scrolled), TRUE);
+	gtk_container_add(GTK_CONTAINER(scrolled), card);
+	gtk_box_pack_start(GTK_BOX(box), scrolled, TRUE, TRUE, 0);
 	gtk_box_pack_start(GTK_BOX(box), build_actions(window), FALSE, FALSE, 0);
 	gtk_container_add(GTK_CONTAINER(window->window), box);
 

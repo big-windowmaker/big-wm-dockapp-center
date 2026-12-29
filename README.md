@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/actions/workflows/ci.yml"><img src="https://github.com/big-windowmaker/big-wm-dockapp-center/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-0.2.0-informational" alt="Versão 0.2.0"></a>
+  <a href="https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-0.2.1-informational" alt="Versão 0.2.1"></a>
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--2.0--or--later-blue" alt="Licença GPL-2.0-or-later">
   <img src="https://img.shields.io/badge/sess%C3%B5es-X11%20%7C%20Wayland-555" alt="X11 e Wayland">
   <img src="https://img.shields.io/badge/GTK-3-4a86cf" alt="GTK 3">
@@ -55,7 +55,7 @@ reúne todos os do Big WindowMaker numa janela só.
 |---|---|
 | **Comando** | `big-wm-dockapp-center` |
 | **Pacotes** | `big-wm-dockapp-center` (o aplicativo) e `big-wm-dockapp-catalog` (a lista, que o menu e o login também leem) |
-| **Versão** | 0.2.0 ([mudanças](CHANGELOG.md), [Releases](https://github.com/big-windowmaker/big-wm-dockapp-center/releases)) |
+| **Versão** | 0.2.1 ([mudanças](CHANGELOG.md), [Releases](https://github.com/big-windowmaker/big-wm-dockapp-center/releases)) |
 | **Sistema** | Big WindowMaker, BigLinux e Manjaro, `x86_64` |
 | **Sessões** | Window Maker (X11) e wlmaker (Wayland), com ou sem XWayland |
 | **Catálogo** | 190 programas: 56 de 48 pacotes (46 rodam no X11, 41 pelo XWayland e 10 são nativos do wlmaker) e 134 compilados do código-fonte |
@@ -105,9 +105,9 @@ reúne todos os do Big WindowMaker numa janela só.
 Baixe e confira os dois pacotes da [última versão](https://github.com/big-windowmaker/big-wm-dockapp-center/releases/latest):
 
 ```sh
-endereco=https://github.com/big-windowmaker/big-wm-dockapp-center/releases/download/v0.2.0
-curl -fLO "$endereco/big-wm-dockapp-center-0.2.0-1-x86_64.pkg.tar.zst"
-curl -fLO "$endereco/big-wm-dockapp-catalog-0.2.0-1-any.pkg.tar.zst"
+endereco=https://github.com/big-windowmaker/big-wm-dockapp-center/releases/download/v0.2.1
+curl -fLO "$endereco/big-wm-dockapp-center-0.2.1-1-x86_64.pkg.tar.zst"
+curl -fLO "$endereco/big-wm-dockapp-catalog-0.2.1-1-any.pkg.tar.zst"
 curl -fLO "$endereco/SHA256SUMS"
 sha256sum -c SHA256SUMS
 sudo pacman -Syu
