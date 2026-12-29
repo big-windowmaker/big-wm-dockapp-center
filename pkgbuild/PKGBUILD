@@ -9,7 +9,7 @@
 #   DOCKAPP_CENTER_SOURCE="git+file://$PWD/.." makepkg
 pkgbase=big-wm-dockapp-center
 pkgname=('big-wm-dockapp-center' 'big-wm-dockapp-catalog')
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 arch=('x86_64')
 url="https://github.com/big-windowmaker/big-wm-dockapp-center"

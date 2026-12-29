@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançada
+## 0.2.1
 
 - A janela encolhe em telas pequenas e com letra grande: as categorias
   compridas encurtam em vez de alargar a janela, e a ficha do dockapp rola
