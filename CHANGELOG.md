@@ -4,7 +4,7 @@
 
 - A janela encolhe em telas pequenas e com letra grande: as categorias
   compridas encurtam em vez de alargar a janela, e a ficha do dockapp rola
-  quando falta altura, com os botões sempre à vista.
+  quando falta altura, com os botões de adicionar e remover sempre à vista.
 
 ## 0.2.0
 
